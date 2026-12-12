@@ -955,3 +955,1706 @@
       <button class="btn-secondary" type="button" onclick="goHome()">Əsas səhifəyə qayıt</button>
     </section>
   </div>
+
+  <script>
+    const MAARIF_FONT_SIZE_KEY = "resulullah_maarif_font_size_v1";
+    let maarifBodyRem = 1.0;
+
+    function applyMaarifFontSize(val) {
+      maarifBodyRem = Math.min(1.65, Math.max(0.85, Number(val.toFixed(2))));
+      document.documentElement.style.setProperty("--maarif-body-size", `${maarifBodyRem}rem`);
+      try {
+        localStorage.setItem(MAARIF_FONT_SIZE_KEY, String(maarifBodyRem));
+      } catch {}
+    }
+
+    function changeMaarifFontSize(delta) {
+      applyMaarifFontSize(maarifBodyRem + delta);
+    }
+
+    function resetMaarifFontSize() {
+      applyMaarifFontSize(1.0);
+    }
+
+    function loadMaarifFontSize() {
+      try {
+        const raw = localStorage.getItem(MAARIF_FONT_SIZE_KEY);
+        const num = Number(raw);
+        if (num >= 0.85 && num <= 1.65) {
+          maarifBodyRem = num;
+        }
+      } catch {}
+      document.documentElement.style.setProperty("--maarif-body-size", `${maarifBodyRem}rem`);
+    }
+
+    loadMaarifFontSize();
+  </script>
+
+  <script>
+    const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
+    const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
+
+    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v30";
+    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v19";
+    const STORAGE_AUTH_KEY = "resulullah_klub_auth_session_v1";
+    const STORAGE_IDENTITY_KEY = "resulullah_maarif_identity_v1";
+    const STORAGE_SEEN_ROUND_KEY = "resulullah_maarif_seen_round_v1";
+    const LETTERS = ["A", "B", "C", "D"];
+    const MAINTENANCE_BANNER_TEXT = "Əziz iştirakçılar, yarışma sualları və səslər yenilənir. Bu, texniki səbəblərə görə bir qədər vaxt apara bilər. Məclislər, elanlar və cüzlər bölmələri aktivdir.";
+
+    const new14Questions = [
+      {
+        question: "Quran-i Kərimdə ən qısa surə hansıdır?",
+        options: ["Əl-İxlas", "Ən-Nəsr", "Əl-Fələq", "Əl-Kövsər"],
+        correct: 3,
+        questionAudio: "./sual1.mp3",
+        explanationAudio: "./izah1.mp3",
+        explanation: "Əl-Kövsər 3 ayədən ibarət ən qısa surədir."
+      },
+      {
+        question: "\"Kim zərrə qədər yaxşılıq etsə, onu görəcək\" (Zilzal, 99:7) ayəsi nəyi göstərir?",
+        options: [
+          "Kiçik xeyir əməllərin belə qarşılıqsız qalmayacağını",
+          "Yalnız böyük sədəqələrin savab sayıldığını",
+          "Əməllərin axirətdə unudulacağını",
+          "Yalnız dünyəvi nəticəni"
+        ],
+        correct: 0,
+        questionAudio: "./sual2.mp3",
+        explanationAudio: "./izah2.mp3",
+        explanation: "İnsanın ən kiçik xeyir işi də ilahi ədalət qarşısında qeyd olunur."
+      },
+      {
+        question: "Cəfəri fiqhinə görə, cümə namazı qılındıqda, həmin günün zöhr namazının hökmü necədir?",
+        options: [
+          "Zöhr namazını da mütləq qılmaq vacibdir",
+          "Cümə namazı qılındıqda zöhr namazı qılınmır",
+          "Yalnız səfərdə olanlara zöhr vacib olur",
+          "Yalnız fərdi qılındıqda zöhr düşür"
+        ],
+        correct: 1,
+        questionAudio: "./sual3.mp3",
+        explanationAudio: "./izah3.mp3",
+        explanation: "Cümə namazı qılındıqda o, zöhr namazını əvəz edir və ayrıca zöhr namazı qılınmır."
+      },
+      {
+        question: "İslam tarixində müsəlmanların ilk hicrəti hansı diyara edilmişdir?",
+        options: ["Şama", "Yəmənə", "Həbəşistana", "Taifə"],
+        correct: 2,
+        questionAudio: "./sual4.mp3",
+        explanationAudio: "./izah4.mp3",
+        explanation: "Məkkədə təzyiqlər artdıqda müsəlmanların ilk hicrəti Həbəşistana baş tutmuşdur."
+      },
+      {
+        question: "Kəlam elmində \"Tövhid\" nə deməkdir?",
+        options: [
+          "Allahın zatında, sifətlərində və ibadətdə tək olması",
+          "Yalnız yaradılışın təsadüf olması",
+          "Peyğəmbərlərin yalnız bir qövmə göndərilməsi",
+          "Qəza-qədərin inkar edilməsi"
+        ],
+        correct: 0,
+        questionAudio: "./sual5.mp3",
+        explanationAudio: "./izah5.mp3",
+        explanation: "Tövhid İslam əqidəsinin əsas dayağıdır."
+      },
+      {
+        question: "Klassik Azərbaycan şairi Seyid Əzim Şirvani əsasən hansı janrda yazdığı əsərləri ilə məşhurdur?",
+        options: [
+          "Dastan və poema",
+          "Roman və hekayə",
+          "Qəzəl, satira və məsnəvi",
+          "Dram və oçerk"
+        ],
+        correct: 2,
+        questionAudio: "./sual6.mp3",
+        explanationAudio: "./izah6.mp3",
+        explanation: "Seyid Əzim Şirvani klassik şeirin qəzəl, məsnəvi və satirik şeir sahələrində dərin iz qoyub."
+      },
+      {
+        question: "Tarixdə ilk daimi universitet sayılan \"Əl-Qaraviyyin\" harada yerləşir?",
+        options: ["Qahirədə", "Bağdadda", "Dəməşqdə", "Fəsdə (Mərakeş)"],
+        correct: 3,
+        questionAudio: "./sual7.mp3",
+        explanationAudio: "./izah7.mp3",
+        explanation: "IX əsrdə Mərakeşin Fəs şəhərində əsası qoyulan Əl-Qaraviyyin fasiləsiz fəaliyyət göstərən ən qədim ali təhsil ocaqlarından sayılır."
+      },
+      {
+        question: "Vətən və haqq yolunda canını fəda edən şəhidin Quran və İslam baxımından ən bariz məqamlarından biri nədir?",
+        options: [
+          "Ölü sayılmaması və Rəbbi yanında ruziləndirilməsi",
+          "Əməl dəftərinin tamamilə bağlanması",
+          "Yalnız dünyəvi şöhrətlə anılması",
+          "Heç bir məsuliyyətinin olmaması"
+        ],
+        correct: 0,
+        questionAudio: "./sual8.mp3",
+        explanationAudio: "./izah8.mp3",
+        explanation: "Quran-i Kərimdə şəhidlərin ölü hesab edilmədiyi, əksinə diri olduqları və ruziləndirildikləri bildirilir."
+      },
+      {
+        question: "Quranda \"Ulul-əzm\" (əzm sahibi olan böyük şəriət sahibi) peyğəmbərlərdən biri hansıdır?",
+        options: [
+          "Həzrət Yusif (ə)",
+          "Həzrət İbrahim (ə)",
+          "Həzrət Süleyman (ə)",
+          "Həzrət Yaqub (ə)"
+        ],
+        correct: 1,
+        questionAudio: "./sual9.mp3",
+        explanationAudio: "./izah9.mp3",
+        explanation: "Ulul-əzm peyğəmbərlər Həzrət Nuh (ə), Həzrət İbrahim (ə), Həzrət Musa (ə), Həzrət İsa (ə) və Həzrət Məhəmməd (s)-dir."
+      },
+      {
+        question: "Cəfəri fiqhinə görə, vacib namazlarda \"Qünut\"un hökmü nədir?",
+        options: [
+          "Namazı batil edən rükn sayılır",
+          "Səfərdə tamamilə qadağandır",
+          "Yalnız cümə namazında oxunur",
+          "Müstəhəbdir (bəyənilən əməldir)"
+        ],
+        correct: 3,
+        questionAudio: "./sual10.mp3",
+        explanationAudio: "./izah10.mp3",
+        explanation: "Vacib gündəlik namazların ikinci rükətində rükudan əvvəl qunut tutmaq müstəhəbdir."
+      },
+      {
+        question: "Quran-i Kərimdə hansı surə \"Bəsmələ\" ilə başlamır?",
+        options: ["Əl-Fəth", "Ət-Tövbə", "Əl-Həşr", "Əl-Mulk"],
+        correct: 1,
+        questionAudio: "./sual11.mp3",
+        explanationAudio: "./izah11.mp3",
+        explanation: "Ət-Tövbə surəsinin əvvəlində Bəsmələ yazılmır; bəzi müfəssirlər bunun səbəbini surənin ümumi məzmunu ilə əlaqələndirirlər."
+      },
+      {
+        question: "Sədi Şirazinin \"Bustan\" və \"Gülüstan\" əsərləri əsasən hansı səpkidədir?",
+        options: [
+          "Tarixi salnamə",
+          "Elmi-astronomik traktat",
+          "Hərbi-strategiya məcmuəsi",
+          "Əxlaqi-didaktik hekayələr və hikmətlər"
+        ],
+        correct: 3,
+        questionAudio: "./sual12.mp3",
+        explanationAudio: "./izah12.mp3",
+        explanation: "Bu əsərlərdə nəsihət, hikmət və insani münasibətlər qısa, təsirli hekayələr vasitəsilə çatdırılır."
+      },
+      {
+        question: "Cəfəri əqidə və tarixində \"Sadiq\" ləqəbi ilə məşhur olan altıncı İmam kimdir?",
+        options: [
+          "İmam Cəfər əs-Sadiq (ə)",
+          "İmam Musa əl-Kazim (ə)",
+          "İmam Məhəmməd əl-Baqir (ə)",
+          "İmam Əli ər-Rza (ə)"
+        ],
+        correct: 0,
+        questionAudio: "./sual13.mp3",
+        explanationAudio: "./izah13.mp3",
+        explanation: "Altıncı İmam həzrət Cəfər ibn Məhəmməd (ə) elmi, təqvada yüksək məqamı və doğruçuluğu ilə \"Sadiq\" ləqəbi ilə tanınıb."
+      },
+      {
+        question: "Haqq və vətən yolunda canını verən şəhidlər haqqında Quran və İslam dəyərlərinə görə hansı yanaşma doğrudur?",
+        options: [
+          "Onların fədakarlığı yalnız keçici bir hadisədir",
+          "Vətən müdafiəsi hər bir insanın öz ixtiyarına buraxılmış ikinci dərəcəli işdir",
+          "Şəhidlər mənəvi cəhətdən uca məqam sahibləridir və xalqın qəlbində daim yaşayırlar",
+          "Şəhidlik yalnız müəyyən bir dövrə aid idi"
+        ],
+        correct: 2,
+        questionAudio: "./sual14.mp3",
+        explanationAudio: "./izah14.mp3",
+        explanation: "Vətən və haqq uğrunda canını fəda edən şəhidlər uca mənəvi məqam və daimi ehtiram qazanırlar."
+      }
+    ];
+
+    const defaultQuestions = structuredClone(new14Questions);
+
+    const defaultConfig = {
+      quizId: "tur_aktiv_001",
+      audioVersion: "v1",
+      isOpen: false,
+      autoCloseTime: "21:00",
+      timeLimit: 35,
+      questions: structuredClone(defaultQuestions),
+      stagedQuestions: structuredClone(new14Questions)
+    };
+
+    function sanitizeQuestionItem(q, idx = 0) {
+      if (!q || typeof q !== "object") return null;
+      const question = String(q.question || "").trim();
+      const options = Array.isArray(q.options) && q.options.length === 4
+        ? q.options.map(o => String(o || "").trim())
+        : [];
+      if (!question || options.length !== 4 || options.some(o => !o)) {
+        return null;
+      }
+      const correct = [0, 1, 2, 3].includes(Number(q.correct)) ? Number(q.correct) : 0;
+      const rawQAudio = q.questionAudio !== undefined ? String(q.questionAudio).trim() : `./sual${idx + 1}.mp3`;
+      const rawEAudio = q.explanationAudio !== undefined ? String(q.explanationAudio).trim() : `./izah${idx + 1}.mp3`;
+      return {
+        question,
+        options,
+        correct,
+        questionAudio: rawQAudio,
+        explanationAudio: rawEAudio,
+        explanation: String(q.explanation || q.izah || "").trim()
+      };
+    }
+
+    function normalizeConfig(parsed) {
+      if (!parsed || typeof parsed !== "object") return structuredClone(defaultConfig);
+
+      const qArr = Array.isArray(parsed.questions)
+        ? parsed.questions.map((q, i) => sanitizeQuestionItem(q, i)).filter(Boolean)
+        : [];
+
+      const stagedArr = Array.isArray(parsed.stagedQuestions)
+        ? parsed.stagedQuestions.map((q, i) => sanitizeQuestionItem(q, i)).filter(Boolean)
+        : [];
+
+      const timeStr = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(parsed.autoCloseTime || ""))
+        ? String(parsed.autoCloseTime)
+        : "21:00";
+
+      return {
+        quizId: String(parsed.quizId || "tur_aktiv_001"),
+        audioVersion: String(parsed.audioVersion || "v1"),
+        isOpen: typeof parsed.isOpen === "boolean" ? parsed.isOpen : false,
+        autoCloseTime: timeStr,
+        timeLimit: Number(parsed.timeLimit) >= 5 ? Number(parsed.timeLimit) : 35,
+        questions: qArr.length > 0 ? qArr : structuredClone(defaultQuestions),
+        stagedQuestions: stagedArr.length > 0 ? stagedArr : structuredClone(new14Questions)
+      };
+    }
+
+    let adminSession = loadAdminSession();
+    let isAdminTestMode = false;
+    let activeQuizQuestions = [];
+    let activeQuizTimeLimit = 35;
+
+    function loadAdminSession() {
+      try {
+        const raw = sessionStorage.getItem(STORAGE_AUTH_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.idToken || !parsed.expiresAt) return null;
+        if (Date.now() >= Number(parsed.expiresAt)) {
+          sessionStorage.removeItem(STORAGE_AUTH_KEY);
+          return null;
+        }
+        return parsed;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveAdminSession(authResp) {
+      const expiresInSec = Number(authResp.expiresIn) || 3600;
+      const session = {
+        idToken: authResp.idToken,
+        refreshToken: authResp.refreshToken || "",
+        email: authResp.email || "",
+        expiresAt: Date.now() + Math.max(60, expiresInSec - 30) * 1000
+      };
+      adminSession = session;
+      sessionStorage.setItem(STORAGE_AUTH_KEY, JSON.stringify(session));
+    }
+
+    function clearAdminSession() {
+      adminSession = null;
+      sessionStorage.removeItem(STORAGE_AUTH_KEY);
+    }
+
+    async function refreshAdminTokenIfNeeded() {
+      if (!adminSession) return null;
+      if (Date.now() < Number(adminSession.expiresAt)) {
+        return adminSession.idToken;
+      }
+      if (!adminSession.refreshToken || !FIREBASE_API_KEY || FIREBASE_API_KEY.startsWith("BURAYA_")) {
+        clearAdminSession();
+        return null;
+      }
+      try {
+        const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            grant_type: "refresh_token",
+            refresh_token: adminSession.refreshToken
+          })
+        });
+        if (!res.ok) {
+          clearAdminSession();
+          return null;
+        }
+        const data = await res.json();
+        saveAdminSession({
+          idToken: data.id_token,
+          refreshToken: data.refresh_token,
+          expiresIn: data.expires_in,
+          email: adminSession.email
+        });
+        return adminSession.idToken;
+      } catch {
+        return null;
+      }
+    }
+
+    async function signInAdmin() {
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const errEl = document.getElementById("authErr");
+      const loginBtn = document.getElementById("loginBtn");
+
+      errEl.classList.add("hidden");
+
+      if (!FIREBASE_API_KEY || FIREBASE_API_KEY.startsWith("BURAYA_")) {
+        errEl.textContent = "Əvvəlcə kodda FIREBASE_API_KEY dəyərini daxil edin.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      if (!email || !password) {
+        errEl.textContent = "Zəhmət olmasa e-poçt və şifrəni daxil edin.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      loginBtn.disabled = true;
+      try {
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email,
+            password,
+            returnSecureToken: true
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.idToken) {
+          errEl.textContent = "E-poçt və ya şifrə yanlışdır.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        saveAdminSession(data);
+        document.getElementById("authPassword").value = "";
+        await loadAdminPanel();
+        showScreen("adminScreen");
+      } catch {
+        errEl.textContent = "Giriş zamanı şəbəkə xətası baş verdi.";
+        errEl.classList.remove("hidden");
+      } finally {
+        loginBtn.disabled = false;
+      }
+    }
+
+    function signOutAdmin() {
+      clearAdminSession();
+      goHome();
+    }
+
+    function cleanSpaces(str) {
+      return String(str || "").trim().replace(/\s+/g, " ");
+    }
+
+    function validateFullName(rawName) {
+      const cleaned = cleanSpaces(rawName);
+      if (!cleaned) {
+        return { ok: false, error: "Zəhmət olmasa ad və soyadınızı daxil edin." };
+      }
+      const words = cleaned.split(" ").filter(w => w.length >= 2);
+      if (words.length < 2) {
+        return {
+          ok: false,
+          error: "Təkcə ad yazmaq olmaz. Ad və soyadınızı tam daxil edin (məsələn: Mirkazım Kazımlı)."
+        };
+      }
+      return { ok: true, value: cleaned };
+    }
+
+    function canonicalNameKey(name) {
+      const charMap = {
+        "ə": "e",
+        "ı": "i",
+        "ö": "o",
+        "ü": "u",
+        "ğ": "g",
+        "ş": "s",
+        "ç": "c"
+      };
+      return cleanSpaces(name)
+        .toLocaleLowerCase("az")
+        .split("")
+        .map(ch => charMap[ch] || ch)
+        .join("")
+        .replace(/[^a-z0-9\s]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function sortedNameSignature(name) {
+      const canon = canonicalNameKey(name);
+      if (!canon) return "";
+      return canon.split(" ").filter(Boolean).sort().join("|");
+    }
+
+    function normalizeName(name) {
+      return canonicalNameKey(name);
+    }
+
+    function loadSavedIdentity() {
+      try {
+        const raw = localStorage.getItem(STORAGE_IDENTITY_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveBoundIdentity(fullName) {
+      const record = {
+        displayName: fullName,
+        exactKey: canonicalNameKey(fullName),
+        sigKey: sortedNameSignature(fullName)
+      };
+      try {
+        localStorage.setItem(STORAGE_IDENTITY_KEY, JSON.stringify(record));
+      } catch {}
+      return record;
+    }
+
+    function verifyIdentityGuard(rawName, allowFirstBind = true) {
+      const check = validateFullName(rawName);
+      if (!check.ok) {
+        return { ok: false, error: check.error };
+      }
+
+      const currentExact = canonicalNameKey(check.value);
+      const currentSig = sortedNameSignature(check.value);
+      const saved = loadSavedIdentity();
+
+      if (saved && saved.sigKey) {
+        if (currentSig !== saved.sigKey) {
+          return {
+            ok: false,
+            error: `Ad və ya soyadınızda dəyişiklik aşkarlandı. Bu cihazda "${saved.displayName}" adı ilə qeyd olunmusunuz; başqa ad və ya soyadla daxil olmağa icazə verilmir.`
+          };
+        }
+        if (currentExact !== saved.exactKey) {
+          return {
+            ok: false,
+            error: `Ad və ya soyadınızda yazılış dəyişikliyi aşkarlandı. Zəhmət olmasa əvvəl qeyd olunan "${saved.displayName}" yazılışından istifadə edin.`
+          };
+        }
+        return { ok: true, name: saved.displayName };
+      }
+
+      if (!allowFirstBind) {
+        return { ok: false, error: "İştirakçı kimliyi təsdiqlənməyib." };
+      }
+
+      const created = saveBoundIdentity(check.value);
+      return { ok: true, name: created.displayName };
+    }
+
+    function parseTimeToMinutes(hhmm) {
+      const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || "").trim());
+      if (!m) return 21 * 60;
+      const h = Number(m[1]);
+      const min = Number(m[2]);
+      if (h < 0 || h > 23 || min < 0 || min > 59) return 21 * 60;
+      return h * 60 + min;
+    }
+
+    function isPastAutoClose(cfg) {
+      const closeMins = parseTimeToMinutes(cfg && cfg.autoCloseTime ? cfg.autoCloseTime : "21:00");
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      return nowMins >= closeMins;
+    }
+
+    function isSessionAvailable(cfg) {
+      if (!cfg || !cfg.isOpen) return false;
+      return !isPastAutoClose(cfg);
+    }
+
+    function loadLocalConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_CONFIG_KEY);
+        return raw ? normalizeConfig(JSON.parse(raw)) : structuredClone(defaultConfig);
+      } catch {
+        return structuredClone(defaultConfig);
+      }
+    }
+
+    function saveLocalConfig(cfg) {
+      localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(cfg));
+    }
+
+    function loadLocalScores() {
+      try {
+        const raw = localStorage.getItem(STORAGE_SCORES_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalScores(list) {
+      localStorage.setItem(STORAGE_SCORES_KEY, JSON.stringify(list));
+    }
+
+    async function buildDbUrl(path, useAuthToken = false) {
+      let url = `${DB_URL}/${path}.json`;
+      if (useAuthToken) {
+        const token = await refreshAdminTokenIfNeeded();
+        if (!token) {
+          throw new Error("AUTH_REQUIRED");
+        }
+        url += `?auth=${encodeURIComponent(token)}`;
+      }
+      return url;
+    }
+
+    function handleAuthError(err) {
+      if (err && err.message === "AUTH_REQUIRED") {
+        clearAdminSession();
+        alert("İdarəçi sessiyası bitib. Zəhmət olmasa yenidən daxil olun.");
+        openAdminModal();
+        return true;
+      }
+      return false;
+    }
+
+    async function dbGet(path, useAuthToken = false) {
+      const url = await buildDbUrl(path, useAuthToken);
+      const res = await fetch(url, { cache: "no-store" });
+      if (res.status === 401 && useAuthToken) {
+        clearAdminSession();
+        throw new Error("AUTH_REQUIRED");
+      }
+      if (!res.ok) throw new Error("DB oxuma xətası");
+      return await res.json();
+    }
+
+    async function dbPut(path, data, useAuthToken = false) {
+      const url = await buildDbUrl(path, useAuthToken);
+      const res = await fetch(url, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (res.status === 401 && useAuthToken) {
+        clearAdminSession();
+        throw new Error("AUTH_REQUIRED");
+      }
+      if (!res.ok) throw new Error("DB yazma xətası");
+      return await res.json();
+    }
+
+    async function dbPost(path, data, useAuthToken = false) {
+      const url = await buildDbUrl(path, useAuthToken);
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (res.status === 401 && useAuthToken) {
+        clearAdminSession();
+        throw new Error("AUTH_REQUIRED");
+      }
+      if (!res.ok) throw new Error("DB əlavə etmə xətası");
+      return await res.json();
+    }
+
+    async function dbDelete(path, useAuthToken = false) {
+      const url = await buildDbUrl(path, useAuthToken);
+      const res = await fetch(url, {
+        method: "DELETE"
+      });
+      if (res.status === 401 && useAuthToken) {
+        clearAdminSession();
+        throw new Error("AUTH_REQUIRED");
+      }
+      if (!res.ok) throw new Error("DB silmə xətası");
+    }
+
+    async function fetchRemoteConfig() {
+      try {
+        const data = await dbGet("config", false);
+        if (data && typeof data === "object") {
+          const cfg = normalizeConfig(data);
+          saveLocalConfig(cfg);
+          return cfg;
+        }
+        return loadLocalConfig();
+      } catch {
+        return loadLocalConfig();
+      }
+    }
+
+    async function fetchAdminScoresWithKeys() {
+      const data = await dbGet("scores", true);
+      if (!data || typeof data !== "object") {
+        return [];
+      }
+      const entries = Object.entries(data)
+        .filter(([, val]) => val && typeof val === "object")
+        .map(([key, val]) => ({ ...val, _key: key }));
+      entries.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      saveLocalScores(entries);
+      return entries;
+    }
+
+    let config = loadLocalConfig();
+    let editorTarget = "active";
+    let draftActiveQuestions = structuredClone(config.questions);
+    let draftStagedQuestions = structuredClone(config.stagedQuestions);
+    let editingQIndex = -1;
+
+    function getActiveDraftList() {
+      return editorTarget === "staged" ? draftStagedQuestions : draftActiveQuestions;
+    }
+
+    let currentPlayer = "";
+    let currentQuizId = "";
+    let currentQIndex = 0;
+    let score = 0;
+    let answerLog = [];
+    let timer = null;
+    let timeLeft = 35;
+    let answered = false;
+    let isSubmittingQuiz = false;
+
+    const screens = ["homeScreen", "quizScreen", "resultScreen", "authScreen", "adminScreen"];
+
+    function showScreen(id) {
+      screens.forEach(s => {
+        document.getElementById(s).classList.toggle("hidden", s !== id);
+      });
+    }
+
+    function hasActiveAdminSession() {
+      return Boolean(adminSession && Date.now() < Number(adminSession.expiresAt));
+    }
+
+    function applyConfigToHome(cfg) {
+      const qCount = cfg.questions.length;
+      document.getElementById("homeQCount").textContent = `${qCount} Sual`;
+      document.getElementById("homeTimeLimit").textContent = `${cfg.timeLimit} san / sual`;
+
+      const closedBanner = document.getElementById("closedBanner");
+      const newRoundBanner = document.getElementById("newRoundBanner");
+      const previewBanner = document.getElementById("adminPreviewBanner");
+      const startBtn = document.getElementById("startBtn");
+      const sessionAvailable = isSessionAvailable(cfg);
+      const adminCanTest = hasActiveAdminSession() && !sessionAvailable;
+      const activeQuizId = String(cfg.quizId || "tur_aktiv_001");
+      const seenRoundId = localStorage.getItem(STORAGE_SEEN_ROUND_KEY);
+
+      if (newRoundBanner) {
+        if (sessionAvailable && seenRoundId && seenRoundId !== activeQuizId) {
+          newRoundBanner.classList.remove("hidden");
+        } else {
+          newRoundBanner.classList.add("hidden");
+        }
+      }
+      if (sessionAvailable) {
+        localStorage.setItem(STORAGE_SEEN_ROUND_KEY, activeQuizId);
+      }
+
+      if (sessionAvailable) {
+        closedBanner.classList.add("hidden");
+        previewBanner.classList.add("hidden");
+        startBtn.disabled = false;
+        startBtn.textContent = "Yarışmaya başla";
+      } else if (adminCanTest) {
+        closedBanner.classList.add("hidden");
+        previewBanner.classList.remove("hidden");
+        startBtn.disabled = false;
+        startBtn.textContent = "İdarəçi sınağını başlat";
+      } else {
+        previewBanner.classList.add("hidden");
+        closedBanner.textContent = MAINTENANCE_BANNER_TEXT;
+        closedBanner.classList.remove("hidden");
+        startBtn.disabled = true;
+        startBtn.textContent = "Yarışmaya başla";
+      }
+    }
+
+    async function refreshHome() {
+      applyConfigToHome(config);
+      config = await fetchRemoteConfig();
+      applyConfigToHome(config);
+    }
+
+    function goHome() {
+      clearInterval(timer);
+      stopQuizAudio();
+      isSubmittingQuiz = false;
+      isAdminTestMode = false;
+      activeQuizQuestions = [];
+      document.getElementById("homeErr").classList.add("hidden");
+      refreshHome();
+      showScreen("homeScreen");
+    }
+
+    function launchQuizSession(questionsList, timeLimitSec, playerLabel, quizSessionId, testMode) {
+      clearInterval(timer);
+      stopQuizAudio();
+      currentPlayer = playerLabel;
+      currentQuizId = quizSessionId;
+      activeQuizQuestions = structuredClone(questionsList);
+      activeQuizTimeLimit = Number(timeLimitSec) >= 5 ? Number(timeLimitSec) : 35;
+      isAdminTestMode = Boolean(testMode);
+      currentQIndex = 0;
+      score = 0;
+      answerLog = [];
+      isSubmittingQuiz = false;
+      showScreen("quizScreen");
+      renderQuestion();
+    }
+
+    function loadNew14IntoStaged() {
+      draftStagedQuestions = structuredClone(new14Questions);
+      clearQuestionEditor();
+      renderDraftQuestions();
+      const msg = document.getElementById("adminSaveMsg");
+      if (msg) {
+        msg.textContent = "✓ Yeni 14 sual gözləmə siyahısına yükləndi. İndi sınaqdan keçirə və ya 'Ayarları və hazırlanan sualları yadda saxla' ilə bazaya yaza bilərsiniz.";
+        msg.classList.remove("hidden");
+      }
+    }
+
+    function testStagedQuestions() {
+      const pendingItem = buildQuestionFromEditor(
+        editingQIndex >= 0 ? editingQIndex : draftStagedQuestions.length,
+        editingQIndex >= 0 ? draftStagedQuestions[editingQIndex] : null
+      );
+      if (pendingItem) {
+        if (editingQIndex >= 0 && editingQIndex < draftStagedQuestions.length) {
+          draftStagedQuestions[editingQIndex] = pendingItem;
+        } else {
+          draftStagedQuestions.push(pendingItem);
+        }
+        clearQuestionEditor();
+        renderDraftQuestions();
+      }
+
+      if (!Array.isArray(draftStagedQuestions) || draftStagedQuestions.length === 0) {
+        alert("Gözləmədə sınaqdan keçiriləcək sual yoxdur. 'Yeni 14 sualı gözləməyə yüklə' düyməsini basın və ya sual əlavə edin.");
+        return;
+      }
+
+      const tVal = parseInt(document.getElementById("adminTime").value, 10);
+      const tLimit = Number.isFinite(tVal) && tVal >= 5 ? tVal : (config.timeLimit || 35);
+      launchQuizSession(draftStagedQuestions, tLimit, "Gözləmə Sınağı", "staged_preview", true);
+    }
+
+    async function startQuiz() {
+      const errEl = document.getElementById("homeErr");
+      errEl.classList.add("hidden");
+
+      const startBtn = document.getElementById("startBtn");
+      startBtn.disabled = true;
+
+      try {
+        config = await fetchRemoteConfig();
+        applyConfigToHome(config);
+
+        const sessionAvailable = isSessionAvailable(config);
+        const adminCanTest = hasActiveAdminSession() && !sessionAvailable;
+
+        if (!sessionAvailable && !adminCanTest) {
+          errEl.textContent = MAINTENANCE_BANNER_TEXT;
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        const nameInput = document.getElementById("playerName");
+        let rawName = cleanSpaces(nameInput.value);
+        if (!rawName && adminCanTest) {
+          rawName = "İdarəçi Yoxlama";
+        }
+
+        const testMode = adminCanTest;
+        if (!testMode) {
+          const idCheck = verifyIdentityGuard(rawName, true);
+          if (!idCheck.ok) {
+            errEl.textContent = idCheck.error;
+            errEl.classList.remove("hidden");
+            startBtn.disabled = false;
+            nameInput.focus();
+            return;
+          }
+          rawName = idCheck.name;
+        }
+
+        const normName = normalizeName(rawName);
+        const activeQuizId = config.quizId || "tur_aktiv_001";
+
+        if (!testMode) {
+          const localKey = `resulullah_done_${activeQuizId}_${normName}`;
+          if (localStorage.getItem(localKey) === "1") {
+            errEl.textContent = `"${rawName}" adı ilə bu sual turunda artıq iştirak edilib. Yeni tur açıldıqda yenidən qoşula bilərsiniz.`;
+            errEl.classList.remove("hidden");
+            return;
+          }
+
+          const localScores = loadLocalScores();
+          const alreadyPlayedLocal = localScores.some(item =>
+            (item.quizId || "tur_aktiv_001") === activeQuizId &&
+            normalizeName(item.name) === normName
+          );
+
+          if (alreadyPlayedLocal) {
+            localStorage.setItem(localKey, "1");
+            errEl.textContent = `"${rawName}" adı ilə bu sual turunda artıq iştirak edilib. Yeni tur açıldıqda yenidən qoşula bilərsiniz.`;
+            errEl.classList.remove("hidden");
+            return;
+          }
+        }
+
+        launchQuizSession(config.questions, config.timeLimit, rawName, activeQuizId, testMode);
+      } finally {
+        if (isSessionAvailable(config) || hasActiveAdminSession()) {
+          startBtn.disabled = false;
+        }
+      }
+    }
+
+    function formatOptionText(q, idx) {
+      if (idx === null || idx === undefined || idx < 0 || !Array.isArray(q.options) || !q.options[idx]) {
+        return "Vaxt bitdi";
+      }
+      const letter = LETTERS[idx] || String(idx + 1);
+      return `${letter}) ${q.options[idx]}`;
+    }
+
+    const quizAudioPlayer = new Audio();
+    let activeAudioType = null;
+
+    function withAudioVersion(srcUrl) {
+      const ver = encodeURIComponent(config.audioVersion || "v1");
+      const sep = srcUrl.includes("?") ? "&" : "?";
+      return `${srcUrl}${sep}v=${ver}`;
+    }
+
+    function setAudioUiState(type, buttonText, statusText, adminText) {
+      const qBtn = document.getElementById("playQuestionAudioBtn");
+      const qStatus = document.getElementById("questionAudioStatus");
+      const eBtn = document.getElementById("playExplanationAudioBtn");
+      const eStatus = document.getElementById("explanationAudioStatus");
+      const adminStatus = document.getElementById("adminAudioTestStatus");
+
+      if (type === "question") {
+        if (qBtn && buttonText) qBtn.textContent = buttonText;
+        if (qStatus && statusText) qStatus.textContent = statusText;
+      } else if (type === "explanation") {
+        if (eBtn && buttonText) eBtn.textContent = buttonText;
+        if (eStatus && statusText) eStatus.textContent = statusText;
+      }
+
+      if (adminStatus && adminText) {
+        adminStatus.textContent = adminText;
+      }
+    }
+
+    function stopQuizAudio() {
+      quizAudioPlayer.pause();
+      quizAudioPlayer.currentTime = 0;
+      quizAudioPlayer.onended = null;
+      quizAudioPlayer.onerror = null;
+      activeAudioType = null;
+
+      const qBtn = document.getElementById("playQuestionAudioBtn");
+      const qStatus = document.getElementById("questionAudioStatus");
+      if (qBtn) qBtn.textContent = "🔊 Sualı dinlə";
+      if (qStatus) qStatus.textContent = "Səs hazır gözləyir";
+
+      const eBtn = document.getElementById("playExplanationAudioBtn");
+      const eStatus = document.getElementById("explanationAudioStatus");
+      if (eBtn) eBtn.textContent = "🔊 İzahı dinlə";
+      if (eStatus) eStatus.textContent = "İzah səsi hazır gözləyir";
+
+      const adminStatus = document.getElementById("adminAudioTestStatus");
+      if (adminStatus) adminStatus.textContent = "Səs yoxlaması hazırdır";
+    }
+
+    function playAudioSource(srcUrl, type) {
+      if (!srcUrl) return;
+
+      if (activeAudioType === type && !quizAudioPlayer.paused) {
+        stopQuizAudio();
+        return;
+      }
+
+      stopQuizAudio();
+      activeAudioType = type;
+      quizAudioPlayer.src = withAudioVersion(srcUrl);
+      setAudioUiState(type, "⏹ Dayandır", "Səs oxudulur...", `Oxudulur: ${srcUrl}`);
+
+      quizAudioPlayer.onended = () => {
+        stopQuizAudio();
+      };
+      quizAudioPlayer.onerror = () => {
+        activeAudioType = null;
+        setAudioUiState(
+          type,
+          type === "explanation" ? "🔊 İzahı dinlə" : "🔊 Sualı dinlə",
+          "Səs faylı tapılmadı",
+          `✕ Tapılmadı: ${srcUrl}`
+        );
+      };
+
+      const playPromise = quizAudioPlayer.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          activeAudioType = null;
+          setAudioUiState(
+            type,
+            type === "explanation" ? "🔊 İzahı dinlə" : "🔊 Sualı dinlə",
+            "Səs faylı oxunmadı",
+            `✕ Başladılmadı: ${srcUrl}`
+          );
+        });
+      }
+    }
+
+    function testAdminAudio(idx, kind) {
+      const list = getActiveDraftList();
+      const q = list[idx];
+      if (!q) return;
+      const src = kind === "explanation" ? q.explanationAudio : q.questionAudio;
+      if (!src) {
+        alert("Bu hissə üçün səs bağlıdır və ya fayl təyin edilməyib.");
+        return;
+      }
+      playAudioSource(src, `admin_${editorTarget}_${kind}_${idx}`);
+    }
+
+    function toggleAudioMuteQuick(idx) {
+      const list = getActiveDraftList();
+      const q = list[idx];
+      if (!q) return;
+      const hasAnyAudio = Boolean(q.questionAudio || q.explanationAudio);
+      if (hasAnyAudio) {
+        q.questionAudio = "";
+        q.explanationAudio = "";
+      } else {
+        q.questionAudio = `./sual${idx + 1}.mp3`;
+        q.explanationAudio = `./izah${idx + 1}.mp3`;
+      }
+      if (editingQIndex === idx) {
+        document.getElementById("adminAudioPath").value = q.questionAudio || "";
+        document.getElementById("adminExpAudioPath").value = q.explanationAudio || "";
+        document.getElementById("adminMuteQuestionAudio").checked = !q.questionAudio;
+        document.getElementById("adminMuteExpAudio").checked = !q.explanationAudio;
+      }
+      renderDraftQuestions();
+    }
+
+    function syncMuteFromAudioInput(kind) {
+      if (kind === "question") {
+        const val = document.getElementById("adminAudioPath").value.trim();
+        document.getElementById("adminMuteQuestionAudio").checked = !val;
+      } else {
+        const val = document.getElementById("adminExpAudioPath").value.trim();
+        document.getElementById("adminMuteExpAudio").checked = !val;
+      }
+    }
+
+    function toggleAudioInputByMute(kind) {
+      if (kind === "question") {
+        const muted = document.getElementById("adminMuteQuestionAudio").checked;
+        const input = document.getElementById("adminAudioPath");
+        if (muted) {
+          input.value = "";
+        } else if (!input.value.trim()) {
+          const idx = editingQIndex >= 0 ? editingQIndex : getActiveDraftList().length;
+          input.value = `./sual${idx + 1}.mp3`;
+        }
+      } else {
+        const muted = document.getElementById("adminMuteExpAudio").checked;
+        const input = document.getElementById("adminExpAudioPath");
+        if (muted) {
+          input.value = "";
+        } else if (!input.value.trim()) {
+          const idx = editingQIndex >= 0 ? editingQIndex : getActiveDraftList().length;
+          input.value = `./izah${idx + 1}.mp3`;
+        }
+      }
+    }
+
+    function toggleQuestionAudio() {
+      const q = activeQuizQuestions[currentQIndex];
+      if (!q || !q.questionAudio) return;
+      playAudioSource(q.questionAudio, "question");
+    }
+
+    function toggleExplanationAudio() {
+      const q = activeQuizQuestions[currentQIndex];
+      if (!q || !q.explanationAudio) return;
+      playAudioSource(q.explanationAudio, "explanation");
+    }
+
+    function renderQuestion() {
+      clearInterval(timer);
+      stopQuizAudio();
+      answered = false;
+
+      const q = activeQuizQuestions[currentQIndex];
+      const qAudioBar = document.getElementById("questionAudioBar");
+      if (qAudioBar) {
+        qAudioBar.classList.toggle("hidden", !q.questionAudio);
+      }
+      document.getElementById("qProgress").textContent = `Sual ${currentQIndex + 1} / ${activeQuizQuestions.length}`;
+      document.getElementById("questionText").textContent = q.question;
+
+      const feedback = document.getElementById("feedbackBox");
+      feedback.classList.add("hidden");
+      feedback.innerHTML = "";
+
+      const nextBtn = document.getElementById("nextBtn");
+      nextBtn.classList.add("hidden");
+      nextBtn.disabled = false;
+      nextBtn.textContent = currentQIndex + 1 < activeQuizQuestions.length ? "Növbəti sual" : "Nəticəni gör";
+
+      const optionsBox = document.getElementById("optionsBox");
+      optionsBox.innerHTML = "";
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn";
+        btn.textContent = `${LETTERS[idx] || idx + 1}) ${optText}`;
+        btn.onclick = () => selectAnswer(idx);
+        optionsBox.appendChild(btn);
+      });
+
+      timeLeft = activeQuizTimeLimit;
+      const timerEl = document.getElementById("timerDisplay");
+      timerEl.textContent = `${timeLeft} san`;
+
+      timer = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = `${timeLeft} san`;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          selectAnswer(-1);
+        }
+      }, 1000);
+    }
+
+    function selectAnswer(chosenIdx) {
+      if (answered) return;
+      answered = true;
+      clearInterval(timer);
+
+      const q = activeQuizQuestions[currentQIndex];
+      const btns = document.querySelectorAll(".opt-btn");
+      btns.forEach(b => (b.disabled = true));
+
+      if (btns[q.correct]) {
+        btns[q.correct].classList.add("correct");
+      }
+
+      const feedback = document.getElementById("feedbackBox");
+      feedback.classList.remove("hidden");
+
+      const isCorrect = chosenIdx === q.correct;
+      const isTimeout = chosenIdx === -1;
+
+      let statusHtml = "";
+      if (isCorrect) {
+        score++;
+        statusHtml = `<div class="feedback-status detail-ok">✓ Düzgün cavabdır!</div>`;
+      } else if (isTimeout) {
+        statusHtml = `<div class="feedback-status detail-err">⏱ Vaxt bitdi. Düzgün cavab: ${escapeHtml(formatOptionText(q, q.correct))}</div>`;
+      } else {
+        btns[chosenIdx].classList.add("wrong");
+        statusHtml = `<div class="feedback-status detail-err">✕ Cavab səhvdir. Düzgün cavab: ${escapeHtml(formatOptionText(q, q.correct))}</div>`;
+      }
+
+      const expText = String(q.explanation || "").trim();
+      const expAudioHtml = q.explanationAudio
+        ? `<div class="audio-bar" style="margin-top:10px; margin-bottom:0;">
+             <button class="audio-btn" type="button" id="playExplanationAudioBtn" onclick="toggleExplanationAudio()">🔊 İzahı dinlə</button>
+             <span class="audio-status" id="explanationAudioStatus">İzah səsi hazır gözləyir</span>
+           </div>`
+        : "";
+      const expHtml = (expText || expAudioHtml)
+        ? `<div class="feedback-explanation">${expText ? `<strong>Qısa izah:</strong> ${escapeHtml(expText)}` : ""}${expAudioHtml}</div>`
+        : "";
+
+      feedback.innerHTML = statusHtml + expHtml;
+
+      answerLog.push({
+        qNum: currentQIndex + 1,
+        question: q.question,
+        chosen: isTimeout ? null : chosenIdx,
+        chosenLabel: isTimeout ? "Vaxt bitdi" : (LETTERS[chosenIdx] || String(chosenIdx + 1)),
+        chosenText: isTimeout ? "Vaxt bitdi" : formatOptionText(q, chosenIdx),
+        correct: q.correct,
+        correctLabel: LETTERS[q.correct] || String(q.correct + 1),
+        correctText: formatOptionText(q, q.correct),
+        explanation: expText,
+        status: isCorrect ? "correct" : (isTimeout ? "timeout" : "wrong")
+      });
+
+      document.getElementById("nextBtn").classList.remove("hidden");
+    }
+
+    function renderParticipantReview(log) {
+      const reviewBox = document.getElementById("reviewBox");
+      reviewBox.innerHTML = "";
+
+      if (!Array.isArray(log) || log.length === 0) {
+        return;
+      }
+
+      log.forEach(item => {
+        const isOk = item.status === "correct";
+        const card = document.createElement("div");
+        card.className = `review-card ${isOk ? "is-correct" : "is-wrong"}`;
+
+        const userAnswerText = item.chosenText || item.chosenLabel || "Cavab verilməyib";
+        const correctAnswerText = item.correctText || item.correctLabel || "";
+        const statusBadge = isOk
+          ? `<span class="detail-ok">✓ Düzgün</span>`
+          : (item.status === "timeout"
+            ? `<span class="detail-err">⏱ Vaxt bitdi</span>`
+            : `<span class="detail-err">✕ Səhv</span>`);
+
+        const expBlock = item.explanation
+          ? `<div class="review-exp"><strong>Qısa izah:</strong> ${escapeHtml(item.explanation)}</div>`
+          : "";
+
+        card.innerHTML = `
+          <div class="review-q">${escapeHtml(item.qNum)}. ${escapeHtml(item.question)} — ${statusBadge}</div>
+          <div class="review-ans"><strong>Sizin cavabınız:</strong> <span class="${isOk ? "detail-ok" : "detail-err"}">${escapeHtml(userAnswerText)}</span></div>
+          ${!isOk ? `<div class="review-ans"><strong>Düzgün cavab:</strong> <span class="detail-ok">${escapeHtml(correctAnswerText)}</span></div>` : ""}
+          ${expBlock}
+        `;
+        reviewBox.appendChild(card);
+      });
+    }
+
+    function nextQuestion() {
+      currentQIndex++;
+      if (currentQIndex < activeQuizQuestions.length) {
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    async function finishQuiz() {
+      if (isSubmittingQuiz) return;
+      isSubmittingQuiz = true;
+      const nextBtn = document.getElementById("nextBtn");
+      if (nextBtn) nextBtn.disabled = true;
+
+      const total = activeQuizQuestions.length;
+      const normName = normalizeName(currentPlayer);
+      const localKey = `resulullah_done_${currentQuizId}_${normName}`;
+
+      if (!isAdminTestMode && localStorage.getItem(localKey) !== "1") {
+        localStorage.setItem(localKey, "1");
+
+        const now = new Date();
+        const dateStr = now.toLocaleDateString("az-AZ") + " " + now.toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" });
+
+        const entry = {
+          name: currentPlayer,
+          score: score,
+          total: total,
+          details: answerLog,
+          quizId: currentQuizId,
+          date: dateStr,
+          ts: Date.now()
+        };
+
+        const localList = loadLocalScores();
+        const existsLocal = localList.some(
+          item => (item.quizId || "tur_aktiv_001") === currentQuizId && normalizeName(item.name) === normName
+        );
+        if (!existsLocal) {
+          localList.push(entry);
+          saveLocalScores(localList);
+        }
+
+        try {
+          await dbPost("scores", entry, false);
+        } catch {}
+      }
+
+      document.getElementById("finalScoreTitle").textContent = `${score} / ${total} xal`;
+      document.getElementById("finalScoreSub").textContent = isAdminTestMode
+        ? "İdarəçi sınağı başa çatdı (nəticə bazaya yazılmadı). Aşağıda sualları və qısa izahları nəzərdən keçirə bilərsiniz."
+        : "Cavabınız qeydə alındı. Aşağıda sualları, öz cavabınızı və qısa izahları nəzərdən keçirərək səhvlərinizi dəqiqləşdirə bilərsiniz.";
+      renderParticipantReview(answerLog);
+      showScreen("resultScreen");
+    }
+
+    async function openAdminModal() {
+      clearInterval(timer);
+      stopQuizAudio();
+      const token = await refreshAdminTokenIfNeeded();
+      if (token) {
+        await loadAdminPanel();
+        showScreen("adminScreen");
+        return;
+      }
+      document.getElementById("authPassword").value = "";
+      document.getElementById("authErr").classList.add("hidden");
+      showScreen("authScreen");
+    }
+
+    function clearQuestionEditor() {
+      editingQIndex = -1;
+      document.getElementById("editorHeading").textContent = editorTarget === "staged"
+        ? "Yeni tur üçün sual əlavə et"
+        : "Aktiv tura sual əlavə et";
+      document.getElementById("addOrUpdateQBtn").textContent = "➕ Sualı siyahıya əlavə et";
+      document.getElementById("cancelEditQBtn").classList.add("hidden");
+      document.getElementById("adminQuestion").value = "";
+      document.getElementById("adminOpt0").value = "";
+      document.getElementById("adminOpt1").value = "";
+      document.getElementById("adminOpt2").value = "";
+      document.getElementById("adminOpt3").value = "";
+      document.getElementById("adminCorrect").value = "0";
+      document.getElementById("adminAudioPath").value = "";
+      document.getElementById("adminExpAudioPath").value = "";
+      document.getElementById("adminMuteQuestionAudio").checked = false;
+      document.getElementById("adminMuteExpAudio").checked = false;
+      document.getElementById("adminExplanation").value = "";
+    }
+
+    function switchEditorTarget(target) {
+      if (editorTarget === target) return;
+      editorTarget = target;
+      document.getElementById("tabActiveQuestions").classList.toggle("active", target === "active");
+      document.getElementById("tabStagedQuestions").classList.toggle("active", target === "staged");
+      document.getElementById("stagedBanner").classList.toggle("hidden", target !== "staged");
+      document.getElementById("loadNew14ToStagedBtn").classList.toggle("hidden", target !== "staged");
+      document.getElementById("testStagedBtn").classList.toggle("hidden", target !== "staged");
+      document.getElementById("editorListLabel").textContent = target === "staged"
+        ? "Yeni tur hazırlığı (Gözləmədə)"
+        : "Aktiv tur sualları";
+      clearQuestionEditor();
+      renderDraftQuestions();
+    }
+
+    function renderDraftQuestions() {
+      const list = getActiveDraftList();
+      const listEl = document.getElementById("adminQuestionsList");
+      document.getElementById("adminQTotal").textContent = String(list.length);
+      listEl.innerHTML = "";
+
+      if (list.length === 0) {
+        listEl.innerHTML = `<div style="color:#b9a892; font-size:0.96rem; padding:6px;">${
+          editorTarget === "staged"
+            ? "Yeni tur hazırlığında hələ sual yoxdur. 'Yeni 14 sualı gözləməyə yüklə' düyməsini basın və ya sual əlavə edin."
+            : "Aktiv siyahıda sual yoxdur. Aşağıdan ən azı bir sual əlavə edin."
+        }</div>`;
+        return;
+      }
+
+      list.forEach((q, idx) => {
+        const row = document.createElement("div");
+        row.className = "q-item";
+        const expBadge = q.explanation
+          ? ` <span style="color:#7ee0b3; font-size:0.86rem;">(İzahlı)</span>`
+          : "";
+        const mutedBadge = (!q.questionAudio && !q.explanationAudio)
+          ? ` <span style="color:#ff9c92; font-size:0.86rem;">(Səssiz)</span>`
+          : (!q.questionAudio
+            ? ` <span style="color:#c9a266; font-size:0.86rem;">(Sual səssiz)</span>`
+            : (!q.explanationAudio ? ` <span style="color:#c9a266; font-size:0.86rem;">(İzah səssiz)</span>` : ""));
+        const hasAnyAudio = Boolean(q.questionAudio || q.explanationAudio);
+
+        row.innerHTML = `
+          <div>
+            <strong>${idx + 1}.</strong> ${escapeHtml(q.question)}
+            <span style="color:#c9a266; font-size:0.9rem;"> [${LETTERS[q.correct] || "A"}]</span>${expBadge}${mutedBadge}
+          </div>
+          <div class="q-item-actions">
+            ${q.questionAudio ? `<button type="button" class="btn-small" onclick="testAdminAudio(${idx}, 'question')">🔊 Sual</button>` : ""}
+            ${q.explanationAudio ? `<button type="button" class="btn-small" onclick="testAdminAudio(${idx}, 'explanation')">🔊 İzah</button>` : ""}
+            <button type="button" class="btn-small-mute" onclick="toggleAudioMuteQuick(${idx})">${hasAnyAudio ? "🔇 Səsi bağla" : "🔊 Səsi aç"}</button>
+            <button type="button" class="btn-small" onclick="editQuestion(${idx})">Dəyiş</button>
+            <button type="button" class="btn-small-del" onclick="deleteQuestion(${idx})">Sil</button>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    function buildQuestionFromEditor(targetIdx, prevQ) {
+      const qText = document.getElementById("adminQuestion").value.trim();
+      const opts = [
+        document.getElementById("adminOpt0").value.trim(),
+        document.getElementById("adminOpt1").value.trim(),
+        document.getElementById("adminOpt2").value.trim(),
+        document.getElementById("adminOpt3").value.trim()
+      ];
+      const correct = parseInt(document.getElementById("adminCorrect").value, 10) || 0;
+      const explanation = document.getElementById("adminExplanation").value.trim();
+      const muteQ = document.getElementById("adminMuteQuestionAudio").checked;
+      const muteE = document.getElementById("adminMuteExpAudio").checked;
+      const rawQAudio = document.getElementById("adminAudioPath").value.trim();
+      const rawEAudio = document.getElementById("adminExpAudioPath").value.trim();
+
+      if (!qText || opts.some(o => !o)) {
+        return null;
+      }
+
+      const nextNum = targetIdx + 1;
+      const questionAudio = muteQ
+        ? ""
+        : (rawQAudio || (prevQ && prevQ.questionAudio ? prevQ.questionAudio : (prevQ ? "" : `./sual${nextNum}.mp3`)));
+      const explanationAudio = muteE
+        ? ""
+        : (rawEAudio || (prevQ && prevQ.explanationAudio ? prevQ.explanationAudio : (prevQ ? "" : `./izah${nextNum}.mp3`)));
+
+      return {
+        question: qText,
+        options: opts,
+        correct,
+        questionAudio,
+        explanationAudio,
+        explanation
+      };
+    }
+
+    function addOrUpdateQuestion() {
+      const list = getActiveDraftList();
+      const prevQ = editingQIndex >= 0 ? list[editingQIndex] : null;
+      const targetIdx = editingQIndex >= 0 ? editingQIndex : list.length;
+      const item = buildQuestionFromEditor(targetIdx, prevQ);
+
+      if (!item) {
+        alert("Zəhmət olmasa sualı və bütün 4 variantı doldurun.");
+        return;
+      }
+
+      if (editingQIndex >= 0 && editingQIndex < list.length) {
+        list[editingQIndex] = item;
+      } else {
+        list.push(item);
+      }
+
+      clearQuestionEditor();
+      renderDraftQuestions();
+    }
+
+    function editQuestion(idx) {
+      const list = getActiveDraftList();
+      const q = list[idx];
+      if (!q) return;
+      editingQIndex = idx;
+      document.getElementById("editorHeading").textContent = `Sual #${idx + 1} redaktə olunur`;
+      document.getElementById("addOrUpdateQBtn").textContent = "✓ Sual dəyişikliyini tətbiq et";
+      document.getElementById("cancelEditQBtn").classList.remove("hidden");
+
+      document.getElementById("adminQuestion").value = q.question;
+      document.getElementById("adminOpt0").value = q.options[0] || "";
+      document.getElementById("adminOpt1").value = q.options[1] || "";
+      document.getElementById("adminOpt2").value = q.options[2] || "";
+      document.getElementById("adminOpt3").value = q.options[3] || "";
+      document.getElementById("adminCorrect").value = String(q.correct ?? 0);
+      document.getElementById("adminAudioPath").value = q.questionAudio || "";
+      document.getElementById("adminExpAudioPath").value = q.explanationAudio || "";
+      document.getElementById("adminMuteQuestionAudio").checked = !q.questionAudio;
+      document.getElementById("adminMuteExpAudio").checked = !q.explanationAudio;
+      document.getElementById("adminExplanation").value = q.explanation || "";
+    }
+
+    function cancelEditQuestion() {
+      clearQuestionEditor();
+    }
+
+    function deleteQuestion(idx) {
+      const list = getActiveDraftList();
+      if (editorTarget === "active" && list.length <= 1) {
+        alert("Aktiv yarışmada ən azı 1 sual qalmalıdır.");
+        return;
+      }
+      list.splice(idx, 1);
+      if (editingQIndex === idx) {
+        clearQuestionEditor();
+      }
+      renderDraftQuestions();
+    }
+
+    async function loadAdminPanel() {
+      config = await fetchRemoteConfig();
+      draftActiveQuestions = structuredClone(config.questions);
+      draftStagedQuestions = Array.isArray(config.stagedQuestions) && config.stagedQuestions.length > 0
+        ? structuredClone(config.stagedQuestions)
+        : structuredClone(new14Questions);
+      clearQuestionEditor();
+
+      document.getElementById("adminStatus").value = config.isOpen ? "open" : "closed";
+      document.getElementById("adminAutoCloseTime").value = config.autoCloseTime || "21:00";
+      document.getElementById("adminTime").value = config.timeLimit;
+      document.getElementById("adminSaveMsg").classList.add("hidden");
+
+      renderDraftQuestions();
+      await renderAdminLeaderboards();
+    }
+
+    async function persistConfigState({ launchStaged = false } = {}) {
+      const list = getActiveDraftList();
+      const prevQ = editingQIndex >= 0 ? list[editingQIndex] : null;
+      const targetIdx = editingQIndex >= 0 ? editingQIndex : list.length;
+      const pendingItem = buildQuestionFromEditor(targetIdx, prevQ);
+
+      if (pendingItem) {
+        if (editingQIndex >= 0 && editingQIndex < list.length) {
+          list[editingQIndex] = pendingItem;
+        } else {
+          list.push(pendingItem);
+        }
+        clearQuestionEditor();
+        renderDraftQuestions();
+      }
+
+      if (draftActiveQuestions.length === 0) {
+        alert("Zəhmət olmasa aktiv yarışmada ən azı bir sual saxlayın.");
+        return;
+      }
+
+      if (launchStaged) {
+        if (draftStagedQuestions.length === 0) {
+          alert("Yeni tur kimi işə salmaq üçün əvvəlcə 'Yeni tur hazırlığı' bölməsinə suallar əlavə edin.");
+          return;
+        }
+        if (!confirm(`Hazırlanan ${draftStagedQuestions.length} sualı yeni aktiv tur kimi işə salmaq istəyirsiniz?`)) {
+          return;
+        }
+      }
+
+      const tVal = parseInt(document.getElementById("adminTime").value, 10);
+      const closeVal = document.getElementById("adminAutoCloseTime").value;
+      const closeTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(closeVal) ? closeVal : "21:00";
+
+      const nextActiveQuestions = launchStaged
+        ? structuredClone(draftStagedQuestions)
+        : structuredClone(draftActiveQuestions);
+      const nextStagedQuestions = launchStaged
+        ? []
+        : structuredClone(draftStagedQuestions);
+      const nextQuizId = launchStaged
+        ? "tur_" + Date.now().toString(36)
+        : (config.quizId || "tur_aktiv_001");
+      const nextAudioVersion = launchStaged
+        ? "v_" + Date.now().toString(36)
+        : (config.audioVersion || "v1");
+
+      const updated = {
+        quizId: nextQuizId,
+        audioVersion: nextAudioVersion,
+        isOpen: launchStaged ? true : document.getElementById("adminStatus").value === "open",
+        autoCloseTime: closeTime,
+        timeLimit: Number.isFinite(tVal) && tVal >= 5 ? tVal : 35,
+        questions: nextActiveQuestions,
+        stagedQuestions: nextStagedQuestions
+      };
+
+      const msg = document.getElementById("adminSaveMsg");
+      try {
+        await dbPut("config", updated, true);
+        config = updated;
+        draftActiveQuestions = structuredClone(updated.questions);
+        draftStagedQuestions = structuredClone(updated.stagedQuestions);
+        document.getElementById("adminStatus").value = updated.isOpen ? "open" : "closed";
+        saveLocalConfig(updated);
+        applyConfigToHome(updated);
+        renderDraftQuestions();
+        msg.textContent = launchStaged
+          ? `✓ Yeni tur işə salındı (${updated.questions.length} sual aktivdir, gözləmə siyahısı təmizləndi).`
+          : `✓ Yadda saxlanıldı: Aktiv turda ${updated.questions.length} sual, gözləmədə ${updated.stagedQuestions.length} sual var.`;
+        msg.classList.remove("hidden");
+      } catch (err) {
+        if (handleAuthError(err)) return;
+        msg.textContent = "✕ Bazaya yazmaq mümkün olmadı. Firebase Rules və girişi yoxlayın.";
+        msg.classList.remove("hidden");
+      }
+    }
+
+    async function saveAdminSettings() {
+      await persistConfigState({ launchStaged: false });
+    }
+
+    async function launchStagedRound() {
+      await persistConfigState({ launchStaged: true });
+    }
+
+    function formatDetailsHtml(item) {
+      if (!Array.isArray(item.details) || item.details.length === 0) {
+        return `<div style="color:#b9a892;">Bu köhnə qeyd üçün sual-sual təfərrüat saxlanılmayıb.</div>`;
+      }
+
+      return item.details.map(d => {
+        const num = escapeHtml(d.qNum);
+        const corr = escapeHtml(d.correctLabel || "A");
+        if (d.status === "correct") {
+          return `<div class="detail-ok">${num}-ci sual: ✓ Düz (${escapeHtml(d.chosenLabel)})</div>`;
+        }
+        if (d.status === "timeout") {
+          return `<div class="detail-err">${num}-ci sual: ⏱ Vaxt bitdi (Düzgün: ${corr})</div>`;
+        }
+        return `<div class="detail-err">${num}-ci sual: ✕ Səhv — ${escapeHtml(d.chosenLabel)} seçdi (Düzgün: ${corr})</div>`;
+      }).join("");
+    }
+
+    function toggleDetailRow(index) {
+      const box = document.getElementById(`detailBox_${index}`);
+      if (!box) return;
+      box.classList.toggle("hidden");
+    }
+
+    function buildCumulativeRows(scores) {
+      const map = new Map();
+      scores.forEach(item => {
+        const display = cleanSpaces(item.name);
+        const norm = normalizeName(display);
+        if (!norm) return;
+        const pts = Number(item.score) || 0;
+        const maxPts = Number(item.total) || 0;
+        if (!map.has(norm)) {
+          map.set(norm, {
+            name: display,
+            totalScore: 0,
+            totalPossible: 0,
+            sessions: 0
+          });
+        }
+        const rec = map.get(norm);
+        rec.totalScore += pts;
+        rec.totalPossible += maxPts;
+        rec.sessions += 1;
+      });
+
+      return Array.from(map.values()).sort(
+        (a, b) => b.totalScore - a.totalScore || b.sessions - a.sessions
+      );
+    }
+
+    async function renderAdminLeaderboards() {
+      const cumBody = document.getElementById("adminCumulativeBody");
+      const tbody = document.getElementById("adminLeaderboardBody");
+
+      cumBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#b9a892;">Yüklənir...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#b9a892;">Yüklənir...</td></tr>`;
+
+      let scores = [];
+      try {
+        scores = await fetchAdminScoresWithKeys();
+      } catch (err) {
+        if (handleAuthError(err)) return;
+        cumBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#ff9c92;">Nəticələri oxumaq mümkün olmadı</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#ff9c92;">Nəticələri oxumaq mümkün olmadı</td></tr>`;
+        return;
+      }
+
+      const cumRows = buildCumulativeRows(scores);
+      cumBody.innerHTML = "";
+      if (cumRows.length === 0) {
+        cumBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#b9a892;">Hələ nəticə yoxdur</td></tr>`;
+      } else {
+        cumRows.forEach((row, idx) => {
+          const tr = document.createElement("tr");
+          const medal = idx === 0 ? "🥇 " : idx === 1 ? "🥈 " : idx === 2 ? "🥉 " : "";
+          tr.innerHTML = `
+            <td>${idx + 1}</td>
+            <td>${medal}<strong>${escapeHtml(row.name)}</strong></td>
+            <td><strong>${row.totalScore}</strong> / ${row.totalPossible}</td>
+            <td>${row.sessions} gün/tur</td>
+          `;
+          cumBody.appendChild(tr);
+        });
+      }
+
+      tbody.innerHTML = "";
+      if (scores.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#b9a892;">Hələ nəticə yoxdur</td></tr>`;
+        return;
+      }
+
+      scores.forEach((item, index) => {
+        const tr = document.createElement("tr");
+        const safeKey = escapeHtml(item._key || "");
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td>
+            <div><strong>${escapeHtml(item.name)}</strong></div>
+            <button type="button" class="btn-small" style="margin-top:5px;" onclick="toggleDetailRow(${index})">Cavabları göstər</button>
+            <div id="detailBox_${index}" class="detail-box hidden">${formatDetailsHtml(item)}</div>
+          </td>
+          <td>${item.score} / ${item.total}</td>
+          <td>${escapeHtml(item.date || "")}</td>
+          <td><button type="button" class="btn-small" onclick="allowReentry('${safeKey}')">İcazə ver</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function allowReentry(recordKey) {
+      if (!recordKey) return;
+      if (!confirm("Bu iştirakçının həmin turdakı qeydini silib təkrar girişinə icazə vermək istəyirsiniz?")) return;
+
+      try {
+        await dbDelete(`scores/${recordKey}`, true);
+        const list = loadLocalScores().filter(x => x._key !== recordKey);
+        saveLocalScores(list);
+        await renderAdminLeaderboards();
+      } catch (err) {
+        if (handleAuthError(err)) return;
+        alert("Qeydi silmək mümkün olmadı.");
+      }
+    }
+
+    async function clearLeaderboard() {
+      if (!confirm("Bütün nəticələri silmək istəyirsiniz?")) return;
+      try {
+        await dbDelete("scores", true);
+        saveLocalScores([]);
+        await renderAdminLeaderboards();
+      } catch (err) {
+        if (handleAuthError(err)) return;
+        alert("Nəticələri silmək mümkün olmadı.");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    refreshHome();
+    setInterval(() => {
+      applyConfigToHome(config);
+    }, 30000);
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.error("Service Worker qeydiyyat xətası:", err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
