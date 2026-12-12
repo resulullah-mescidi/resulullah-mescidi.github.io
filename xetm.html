@@ -16,6 +16,7 @@
       --muted: #a6bdb2;
       --ok: #2e7d5b;
       --taken: #8a6428;
+      --xetm-body-size: 1rem;
     }
 
     * {
@@ -113,6 +114,48 @@
       margin-bottom: 14px;
     }
 
+    .size-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.94rem;
+    }
+
+    .size-label {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .size-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .size-btn {
+      background: var(--card);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .size-btn:hover {
+      border-color: var(--gold);
+      background: rgba(235, 208, 162, 0.14);
+    }
+
     .khatm-tabs {
       display: flex;
       gap: 8px;
@@ -177,13 +220,14 @@
     .deceased-name {
       color: var(--gold);
       font-weight: 700;
-      font-size: 1.08rem;
+      font-size: calc(var(--xetm-body-size) + 0.08rem);
       margin-bottom: 6px;
     }
 
     .deadline-text {
-      font-size: 0.95rem;
+      font-size: calc(var(--xetm-body-size) - 0.04rem);
       color: var(--text);
+      line-height: 1.5;
     }
 
     .deadline-text strong {
@@ -351,11 +395,11 @@
     .juz-num {
       font-weight: 700;
       color: var(--gold);
-      font-size: 1.1rem;
+      font-size: calc(var(--xetm-body-size) + 0.1rem);
     }
 
     .juz-range {
-      font-size: 0.8rem;
+      font-size: calc(var(--xetm-body-size) - 0.18rem);
       color: var(--muted);
       line-height: 1.4;
       background: rgba(9, 24, 18, 0.55);
@@ -365,24 +409,26 @@
     }
 
     .juz-holder {
-      font-size: 0.9rem;
+      font-size: calc(var(--xetm-body-size) - 0.08rem);
       color: var(--text);
       min-height: 2.3em;
       word-break: break-word;
+      line-height: 1.45;
     }
 
     .juz-dedication-tag {
-      font-size: 0.82rem;
+      font-size: calc(var(--xetm-body-size) - 0.16rem);
       color: var(--gold-soft);
       background: rgba(9, 24, 18, 0.65);
       border: 1px solid rgba(235, 208, 162, 0.22);
       border-radius: 6px;
       padding: 4px 7px;
       word-break: break-word;
+      line-height: 1.4;
     }
 
     .juz-free {
-      font-size: 0.9rem;
+      font-size: calc(var(--xetm-body-size) - 0.08rem);
       color: var(--muted);
       min-height: 2.3em;
     }
@@ -520,6 +566,15 @@
       <h1>Rəsulullah Məscidi</h1>
       <p class="subtitle" id="xetmTitle">Xətm Lövhəsi (30 Cüz)</p>
 
+      <div class="size-toolbar">
+        <span class="size-label">Mətn ölçüsü</span>
+        <div class="size-btns" role="group" aria-label="Xətm mətn ölçüsü">
+          <button type="button" class="size-btn" onclick="changeXetmFontSize(-0.08)">M-</button>
+          <button type="button" class="size-btn" onclick="resetXetmFontSize()">Standart</button>
+          <button type="button" class="size-btn" onclick="changeXetmFontSize(0.08)">M+</button>
+        </div>
+      </div>
+
       <div class="khatm-tabs" id="khatmTabs"></div>
 
       <div class="dedication-box">
@@ -633,6 +688,43 @@
       </div>
     </section>
   </div>
+
+  <script>
+    const XETM_FONT_SIZE_KEY = "resulullah_xetm_font_size_v1";
+    let xetmBodyRem = 1.0;
+
+    function applyXetmFontSize(val) {
+      xetmBodyRem = Math.min(1.65, Math.max(0.85, Number(val.toFixed(2))));
+      document.documentElement.style.setProperty("--xetm-body-size", `${xetmBodyRem}rem`);
+      try {
+        localStorage.setItem(XETM_FONT_SIZE_KEY, String(xetmBodyRem));
+      } catch {}
+    }
+
+    function changeXetmFontSize(delta) {
+      applyXetmFontSize(xetmBodyRem + delta);
+    }
+
+    function resetXetmFontSize() {
+      applyXetmFontSize(1.0);
+    }
+
+    function loadXetmFontSize() {
+      try {
+        const raw = localStorage.getItem(XETM_FONT_SIZE_KEY);
+        const num = Number(raw);
+        if (num >= 0.85 && num <= 1.65) {
+          xetmBodyRem = num;
+        }
+      } catch {}
+      document.documentElement.style.setProperty("--xetm-body-size", `${xetmBodyRem}rem`);
+    }
+
+    window.changeXetmFontSize = changeXetmFontSize;
+    window.resetXetmFontSize = resetXetmFontSize;
+
+    loadXetmFontSize();
+  </script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
