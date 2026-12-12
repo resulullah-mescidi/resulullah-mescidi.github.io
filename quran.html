@@ -387,7 +387,6 @@
           <label for="translationSelect">Tərcümə</label>
           <select id="translationSelect" onchange="onTranslationChange()">
             <option value="default_tr">Əsas tərcümə</option>
-            <option value="custom_tr">Əvəz olunmuş tərcümə</option>
           </select>
         </div>
       </div>
@@ -442,8 +441,10 @@
     const POS_STORAGE_KEY = "resulullah_quran_last_pos_v1";
     const PREF_STORAGE_KEY = "resulullah_quran_prefs_v1";
 
-    // Hər hansı ayənin tərcüməsini əvəz etmək üçün "surah:ayah": "Tərcümə mətni"
-    const CUSTOM_AYAH_TRANSLATIONS = {};
+    // Əsas tərcümədə əvəz olunmuş ayələr ("surah:ayah": "Tərcümə mətni")
+    const CUSTOM_AYAH_TRANSLATIONS = {
+      "5:6": "Ey iman gətirənlər, namaza durarkən (dəstəmazınız olmayanda) üzlərinizi və dirsəklərinizə qədər əllərinizi yuyun və başınızavə iki ayaqlarınızın üzərinə hər iki ayağınızın üstündəki qabarıq yerə kimi məsh edin. Əgər cənabətli olsanız yuyunun (qüsledin). Əgər xəstə və ya səfərdə ikən sizlərdən biri ayaqyolundan gəlmiş, yaxud qadınlarla yaxınlıq etmiş olsa və su tapmasanız,onda pak torpaq axtarın. (Hər iki əlinizin içini ona vurduqdan sonra) həmin torpaqdan üzünüzə və əllərinizə çəkin (təyəmmümedin). Allah əsla sizə çətinlik yaratmaq istəmir, lakin sizi paklaşdırmaq və Öz nemətini sizə tamamlamaq istəyir (ki,) bəlkə şükredəsiniz."
+    };
 
     const RECITER_LABELS = {
       "ar.alafasy": "Mişari Rəşid əl-Afasi",
@@ -619,16 +620,11 @@
 
     function resolveAyahTranslation(surahNum, ayahNum, baseText) {
       const key = `${Number(surahNum)}:${Number(ayahNum)}`;
-      const custom = CUSTOM_AYAH_TRANSLATIONS[key];
-      if (selectedTranslation === "custom_tr") {
-        return custom || baseText;
-      }
-      return custom || baseText;
+      return CUSTOM_AYAH_TRANSLATIONS[key] || baseText;
     }
 
     async function onTranslationChange() {
-      const val = document.getElementById("translationSelect").value;
-      selectedTranslation = val === "custom_tr" ? "custom_tr" : "default_tr";
+      selectedTranslation = "default_tr";
       savePrefs();
       await loadSurah(currentSurahNum, null);
     }
@@ -671,11 +667,9 @@
           if (p.reciter && RECITER_LABELS[p.reciter]) {
             selectedReciter = p.reciter;
           }
-          if (["default_tr", "custom_tr"].includes(p.translation)) {
-            selectedTranslation = p.translation;
-          }
         }
       } catch {}
+      selectedTranslation = "default_tr";
       document.documentElement.style.setProperty("--arabic-size", `${arabicRemSize}rem`);
       document.getElementById("reciterSelect").value = selectedReciter;
       document.getElementById("translationSelect").value = selectedTranslation;
