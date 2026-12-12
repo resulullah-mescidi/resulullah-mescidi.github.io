@@ -320,7 +320,7 @@
 
     .juz-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
       gap: 10px;
       margin-top: 16px;
     }
@@ -334,7 +334,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
 
     .juz-card.taken {
@@ -351,6 +351,16 @@
       font-weight: 700;
       color: var(--gold);
       font-size: 1rem;
+    }
+
+    .juz-range {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.35;
+      background: rgba(9, 24, 18, 0.55);
+      border: 1px solid rgba(235, 208, 162, 0.16);
+      border-radius: 7px;
+      padding: 4px 6px;
     }
 
     .juz-holder {
@@ -551,7 +561,7 @@
       </div>
 
       <div class="toolbar-row">
-        <input type="text" id="searchInput" placeholder="Cüz nömrəsi və ya oxuyan şəxsin adı üzrə axtar..." oninput="render()" />
+        <input type="text" id="searchInput" placeholder="Cüz, surə, ad və ya ruhuna oxunan şəxs üzrə axtar..." oninput="render()" />
         <label class="filter-check">
           <input type="checkbox" id="onlyFreeCheck" onchange="render()" />
           <span>Yalnız boş cüzlər</span>
@@ -636,6 +646,39 @@
     const LEGACY_KEY = "maarif_xetm_v1";
     const GENERAL_INTENTION = "Ümumi mərhum və mərhumələrin ruhuna";
 
+    const JUZ_RANGES = {
+      1: "Fatihə (1):1 – Bəqərə (2):141",
+      2: "Bəqərə (2):142 – Bəqərə (2):252",
+      3: "Bəqərə (2):253 – Ali-İmran (3):92",
+      4: "Ali-İmran (3):93 – Nisa (4):23",
+      5: "Nisa (4):24 – Nisa (4):147",
+      6: "Nisa (4):148 – Maidə (5):81",
+      7: "Maidə (5):82 – Ənam (6):110",
+      8: "Ənam (6):111 – Əraf (7):87",
+      9: "Əraf (7):88 – Ənfal (8):40",
+      10: "Ənfal (8):41 – Tövbə (9):92",
+      11: "Tövbə (9):93 – Hud (11):5",
+      12: "Hud (11):6 – Yusif (12):52",
+      13: "Yusif (12):53 – İbrahim (14):52",
+      14: "Hicr (15):1 – Nəhl (16):128",
+      15: "İsra (17):1 – Kəhf (18):74",
+      16: "Kəhf (18):75 – Taha (20):135",
+      17: "Ənbiya (21):1 – Həcc (22):78",
+      18: "Müminun (23):1 – Furqan (25):20",
+      19: "Furqan (25):21 – Nəml (27):55",
+      20: "Nəml (27):56 – Ənkəbut (29):45",
+      21: "Ənkəbut (29):46 – Əhzab (33):30",
+      22: "Əhzab (33):31 – Yasin (36):27",
+      23: "Yasin (36):28 – Zumər (39):31",
+      24: "Zumər (39):32 – Fussilət (41):46",
+      25: "Fussilət (41):47 – Casiyə (45):37",
+      26: "Əhqaf (46):1 – Zariyat (51):30",
+      27: "Zariyat (51):31 – Hədid (57):29",
+      28: "Mücadilə (58):1 – Təhrim (66):12",
+      29: "Mülk (67):1 – Mursəlat (77):50",
+      30: "Nəbə (78):1 – Nas (114):6"
+    };
+
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const firebaseConfig = {
       apiKey: FIREBASE_API_KEY,
@@ -661,7 +704,6 @@
         .replace(/\s+/g, " ");
     }
 
-    // Ad və soyad məcburiyyəti: ən azı iki ayrı söz (hər biri ən azı 2 hərf)
     function validateFullName(rawStr) {
       const cleaned = cleanWhitespace(rawStr);
       if (!cleaned) {
@@ -677,7 +719,6 @@
       return { ok: true, value: cleaned };
     }
 
-    // Ad/soyaddakı kiçik dəyişiklikləri (hərf/boşluq/əvəzləmə) tutmaq üçün normallaşdırma
     function canonicalNameKey(str) {
       const map = {
         "ə": "e",
@@ -698,7 +739,6 @@
         .trim();
     }
 
-    // Söz sırası fərqi olsa belə (Ad Soyad / Soyad Ad) eyni şəxsi tanımaq üçün
     function sortedIdentitySignature(str) {
       const canon = canonicalNameKey(str);
       if (!canon) return "";
@@ -1028,6 +1068,7 @@
         const item = khatm.juz[key];
         const isTaken = Boolean(item && item.name);
         const isDone = Boolean(isTaken && item.done);
+        const rangeText = JUZ_RANGES[i] || "";
 
         if (isTaken) takenCount++;
         if (isDone) doneCount++;
@@ -1036,9 +1077,10 @@
 
         if (searchVal) {
           const numMatch = `${i}-ci cüz`.includes(searchVal) || String(i) === searchVal;
+          const rangeMatch = rangeText.toLowerCase().includes(searchVal);
           const holderMatch = isTaken && String(item.name).toLowerCase().includes(searchVal);
           const dedMatch = isTaken && String(item.dedication || "").toLowerCase().includes(searchVal);
-          if (!numMatch && !holderMatch && !dedMatch) continue;
+          if (!numMatch && !rangeMatch && !holderMatch && !dedMatch) continue;
         }
 
         const card = document.createElement("div");
@@ -1048,6 +1090,13 @@
         numEl.className = "juz-num";
         numEl.textContent = `${i}-ci cüz`;
         card.appendChild(numEl);
+
+        if (rangeText) {
+          const rangeEl = document.createElement("div");
+          rangeEl.className = "juz-range";
+          rangeEl.textContent = rangeText;
+          card.appendChild(rangeEl);
+        }
 
         if (!isTaken) {
           const freeEl = document.createElement("div");
@@ -1161,7 +1210,6 @@
         const typedSig = sortedIdentitySignature(check.value);
         const holderSig = sortedIdentitySignature(current.name);
 
-        // Dəqiq uyğunluq və ya ad-soyadda kiçik dəyişiklik aşkarlanarsa icazə verilmir
         if (typedCanon !== holderCanon) {
           if (typedSig && holderSig && typedSig === holderSig) {
             showErr(
