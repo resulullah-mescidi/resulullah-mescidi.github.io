@@ -16,6 +16,7 @@
       --gold-soft: #c9a76e;
       --text: #f3f7f4;
       --muted: #a6bdb2;
+      --majlis-body-size: 1rem;
     }
 
     * {
@@ -107,6 +108,48 @@
       margin-bottom: 16px;
     }
 
+    .size-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.94rem;
+    }
+
+    .size-label {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .size-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .size-btn {
+      background: var(--card);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .size-btn:hover {
+      border-color: var(--gold);
+      background: rgba(235, 208, 162, 0.14);
+    }
+
     .item-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -130,7 +173,7 @@
     }
 
     .majlis-title {
-      font-size: 1.15rem;
+      font-size: calc(var(--majlis-body-size) + 0.15rem);
       font-weight: 700;
       color: var(--gold);
     }
@@ -154,7 +197,7 @@
       border-radius: 10px;
       padding: 11px 13px;
       margin-bottom: 9px;
-      font-size: 0.95rem;
+      font-size: calc(var(--majlis-body-size) - 0.05rem);
       color: var(--muted);
     }
 
@@ -168,8 +211,9 @@
     }
 
     .majlis-note {
-      font-size: 1rem;
+      font-size: var(--majlis-body-size);
       color: var(--text);
+      line-height: 1.6;
     }
 
     .empty-box {
@@ -312,6 +356,16 @@
       <div class="badge">✦ Məclislər ✦</div>
       <h1>Rəsulullah Məscidi</h1>
       <p class="subtitle">Məclislər Cədvəli</p>
+
+      <div class="size-toolbar">
+        <span class="size-label">Mətn ölçüsü</span>
+        <div class="size-btns" role="group" aria-label="Məclis mətn ölçüsü">
+          <button type="button" class="size-btn" onclick="changeMajlisFontSize(-0.08)">M-</button>
+          <button type="button" class="size-btn" onclick="resetMajlisFontSize()">Standart</button>
+          <button type="button" class="size-btn" onclick="changeMajlisFontSize(0.08)">M+</button>
+        </div>
+      </div>
+
       <div class="item-grid" id="majlisList"></div>
     </section>
 
@@ -369,6 +423,43 @@
       </div>
     </section>
   </div>
+
+  <script>
+    const MAJLIS_FONT_SIZE_KEY = "resulullah_majlis_font_size_v1";
+    let majlisBodyRem = 1.0;
+
+    function applyMajlisFontSize(val) {
+      majlisBodyRem = Math.min(1.65, Math.max(0.85, Number(val.toFixed(2))));
+      document.documentElement.style.setProperty("--majlis-body-size", `${majlisBodyRem}rem`);
+      try {
+        localStorage.setItem(MAJLIS_FONT_SIZE_KEY, String(majlisBodyRem));
+      } catch {}
+    }
+
+    function changeMajlisFontSize(delta) {
+      applyMajlisFontSize(majlisBodyRem + delta);
+    }
+
+    function resetMajlisFontSize() {
+      applyMajlisFontSize(1.0);
+    }
+
+    function loadMajlisFontSize() {
+      try {
+        const raw = localStorage.getItem(MAJLIS_FONT_SIZE_KEY);
+        const num = Number(raw);
+        if (num >= 0.85 && num <= 1.65) {
+          majlisBodyRem = num;
+        }
+      } catch {}
+      document.documentElement.style.setProperty("--majlis-body-size", `${majlisBodyRem}rem`);
+    }
+
+    window.changeMajlisFontSize = changeMajlisFontSize;
+    window.resetMajlisFontSize = resetMajlisFontSize;
+
+    loadMajlisFontSize();
+  </script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
