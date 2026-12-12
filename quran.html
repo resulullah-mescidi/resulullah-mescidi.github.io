@@ -384,10 +384,10 @@
         </div>
 
         <div>
-          <label for="translationSelect">Tərcümə mənbəyi</label>
+          <label for="translationSelect">Tərcümə</label>
           <select id="translationSelect" onchange="onTranslationChange()">
-            <option value="az.musayev">Əlixan Musayev (Onlayn API)</option>
-            <option value="local_shia">Şiə tərcüməsi (Yerli JSON / Əlavə mətn)</option>
+            <option value="default_tr">Əsas tərcümə</option>
+            <option value="custom_tr">Əvəz olunmuş tərcümə</option>
           </select>
         </div>
       </div>
@@ -439,16 +439,11 @@
   <script>
     const API_BASE = "https://api.alquran.cloud/v1";
     const AUDIO_CDN_BASE = "https://cdn.islamic.network/quran/audio/128";
-    const LOCAL_SHIA_JSON_URL = "./quran_az_shia.json";
     const POS_STORAGE_KEY = "resulullah_quran_last_pos_v1";
     const PREF_STORAGE_KEY = "resulullah_quran_prefs_v1";
 
-    // İstəsəniz, əlinizdə olan seçilmiş ayə tərcümələrini "surah:ayah" formatında bura yaza bilərsiniz:
-    // Məsələn: "1:1": "..."
-    const EMBEDDED_SHIA_OVERRIDES = {};
-
-    let externalShiaMap = null;
-    let externalShiaLoadAttempted = false;
+    // Hər hansı ayənin tərcüməsini əvəz etmək üçün "surah:ayah": "Tərcümə mətni"
+    const CUSTOM_AYAH_TRANSLATIONS = {};
 
     const RECITER_LABELS = {
       "ar.alafasy": "Mişari Rəşid əl-Afasi",
@@ -485,7 +480,7 @@
     let displayMode = "both";
     let arabicRemSize = 1.95;
     let selectedReciter = "ar.alafasy";
-    let selectedTranslation = "az.musayev";
+    let selectedTranslation = "default_tr";
     let savedPos = loadSavedPos();
 
     const audioPlayer = document.getElementById("quranAudioPlayer");
@@ -622,58 +617,18 @@
       }
     }
 
-    async function ensureExternalShiaMap() {
-      if (externalShiaLoadAttempted) return externalShiaMap;
-      externalShiaLoadAttempted = true;
-      try {
-        const res = await fetch(LOCAL_SHIA_JSON_URL, { cache: "no-store" });
-        if (!res.ok) return null;
-        const data = await res.json();
-        const map = {};
-
-        // Dəstəklənən JSON formatları:
-        // 1) { "1:1": "Tərcümə mətni", ... }
-        // 2) [ { "surah": 1, "ayah": 1, "text": "..." }, ... ]
-        if (data && typeof data === "object" && !Array.isArray(data)) {
-          Object.entries(data).forEach(([k, v]) => {
-            if (typeof v === "string" && v.trim()) map[k] = v.trim();
-          });
-        } else if (Array.isArray(data)) {
-          data.forEach(row => {
-            const s = row?.surah ?? row?.sura;
-            const a = row?.ayah ?? row?.aya;
-            const txt = row?.text ?? row?.translation;
-            if (s && a && typeof txt === "string" && txt.trim()) {
-              map[`${Number(s)}:${Number(a)}`] = txt.trim();
-            }
-          });
-        }
-
-        externalShiaMap = Object.keys(map).length ? map : null;
-        return externalShiaMap;
-      } catch {
-        return null;
-      }
-    }
-
-    async function resolveAyahTranslation(surahNum, ayahNum, fallbackMusayevText) {
-      if (selectedTranslation !== "local_shia") {
-        return fallbackMusayevText;
-      }
+    function resolveAyahTranslation(surahNum, ayahNum, baseText) {
       const key = `${Number(surahNum)}:${Number(ayahNum)}`;
-      if (EMBEDDED_SHIA_OVERRIDES[key]) {
-        return EMBEDDED_SHIA_OVERRIDES[key];
+      const custom = CUSTOM_AYAH_TRANSLATIONS[key];
+      if (selectedTranslation === "custom_tr") {
+        return custom || baseText;
       }
-      const shiaMap = await ensureExternalShiaMap();
-      if (shiaMap && shiaMap[key]) {
-        return shiaMap[key];
-      }
-      return fallbackMusayevText;
+      return custom || baseText;
     }
 
     async function onTranslationChange() {
       const val = document.getElementById("translationSelect").value;
-      selectedTranslation = val === "local_shia" ? "local_shia" : "az.musayev";
+      selectedTranslation = val === "custom_tr" ? "custom_tr" : "default_tr";
       savePrefs();
       await loadSurah(currentSurahNum, null);
     }
@@ -716,7 +671,7 @@
           if (p.reciter && RECITER_LABELS[p.reciter]) {
             selectedReciter = p.reciter;
           }
-          if (["az.musayev", "local_shia"].includes(p.translation)) {
+          if (["default_tr", "custom_tr"].includes(p.translation)) {
             selectedTranslation = p.translation;
           }
         }
@@ -830,18 +785,16 @@
         const bismillahBox = document.getElementById("bismillahBox");
         bismillahBox.classList.toggle("hidden", num === 1 || num === 9);
 
-        currentAyahItems = await Promise.all(
-          arEdition.ayahs.map(async (arAyah, idx) => {
-            const musayevText = azEdition?.ayahs?.[idx]?.text || "Tərcümə yüklənmədi.";
-            const finalTrText = await resolveAyahTranslation(num, arAyah.numberInSurah, musayevText);
-            return {
-              numberInSurah: arAyah.numberInSurah,
-              globalNumber: arAyah.number,
-              arText: arAyah.text,
-              trText: finalTrText
-            };
-          })
-        );
+        currentAyahItems = arEdition.ayahs.map((arAyah, idx) => {
+          const baseText = azEdition?.ayahs?.[idx]?.text || "Tərcümə yüklənmədi.";
+          const finalTrText = resolveAyahTranslation(num, arAyah.numberInSurah, baseText);
+          return {
+            numberInSurah: arAyah.numberInSurah,
+            globalNumber: arAyah.number,
+            arText: arAyah.text,
+            trText: finalTrText
+          };
+        });
 
         const frag = document.createDocumentFragment();
         currentAyahItems.forEach(item => {
