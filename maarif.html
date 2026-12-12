@@ -634,6 +634,17 @@
       font-size: 0.92rem;
     }
 
+    .new-round-banner {
+      background: rgba(46, 125, 91, 0.22);
+      border: 1px solid #48b887;
+      color: #c8f7e1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+    }
+
     .preview-banner {
       background: rgba(230, 195, 140, 0.14);
       border: 1px solid var(--gold-soft);
@@ -689,6 +700,10 @@
 
       <div id="closedBanner" class="closed-banner hidden">
         Əziz iştirakçılar, yarışma sualları və səslər yenilənir. Bu, texniki səbəblərə görə bir qədər vaxt apara bilər. Məclislər, elanlar və cüzlər bölmələri aktivdir.
+      </div>
+
+      <div id="newRoundBanner" class="new-round-banner hidden">
+        ✨ Yeni suallar tura əlavə edildi və yeni tur işə salındı! Uğurlar arzulayırıq.
       </div>
 
       <div id="adminPreviewBanner" class="preview-banner hidden">
@@ -896,6 +911,7 @@
     const STORAGE_SCORES_KEY = "resulullah_klub_scores_v19";
     const STORAGE_AUTH_KEY = "resulullah_klub_auth_session_v1";
     const STORAGE_IDENTITY_KEY = "resulullah_maarif_identity_v1";
+    const STORAGE_SEEN_ROUND_KEY = "resulullah_maarif_seen_round_v1";
     const LETTERS = ["A", "B", "C", "D"];
     const MAINTENANCE_BANNER_TEXT = "Əziz iştirakçılar, yarışma sualları və səslər yenilənir. Bu, texniki səbəblərə görə bir qədər vaxt apara bilər. Məclislər, elanlar və cüzlər bölmələri aktivdir.";
 
@@ -1347,7 +1363,7 @@
         if (currentExact !== saved.exactKey) {
           return {
             ok: false,
-            error: `Ad və soyadınızda yazılış dəyişikliyi aşkarlandı. Zəhmət olmasa əvvəl qeyd olunan "${saved.displayName}" yazılışından istifadə edin.`
+            error: `Ad və ya soyadınızda yazılış dəyişikliyi aşkarlandı. Zəhmət olmasa əvvəl qeyd olunan "${saved.displayName}" yazılışından istifadə edin.`
           };
         }
         return { ok: true, name: saved.displayName };
@@ -1549,10 +1565,24 @@
       document.getElementById("homeTimeLimit").textContent = `${cfg.timeLimit} san / sual`;
 
       const closedBanner = document.getElementById("closedBanner");
+      const newRoundBanner = document.getElementById("newRoundBanner");
       const previewBanner = document.getElementById("adminPreviewBanner");
       const startBtn = document.getElementById("startBtn");
       const sessionAvailable = isSessionAvailable(cfg);
       const adminCanTest = hasActiveAdminSession() && !sessionAvailable;
+      const activeQuizId = String(cfg.quizId || "tur_aktiv_001");
+      const seenRoundId = localStorage.getItem(STORAGE_SEEN_ROUND_KEY);
+
+      if (newRoundBanner) {
+        if (sessionAvailable && seenRoundId && seenRoundId !== activeQuizId) {
+          newRoundBanner.classList.remove("hidden");
+        } else {
+          newRoundBanner.classList.add("hidden");
+        }
+      }
+      if (sessionAvailable) {
+        localStorage.setItem(STORAGE_SEEN_ROUND_KEY, activeQuizId);
+      }
 
       if (sessionAvailable) {
         closedBanner.classList.add("hidden");
