@@ -119,7 +119,7 @@
 
     .controls-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 12px;
       margin-bottom: 14px;
     }
@@ -382,6 +382,14 @@
             <option value="ar.abdurrahmaansudais">Əbdürrəhman əs-Sudeys</option>
           </select>
         </div>
+
+        <div>
+          <label for="translationSelect">Tərcümə mənbəyi</label>
+          <select id="translationSelect" onchange="onTranslationChange()">
+            <option value="az.musayev">Əlixan Musayev (Onlayn API)</option>
+            <option value="local_shia">Şiə tərcüməsi (Yerli JSON / Əlavə mətn)</option>
+          </select>
+        </div>
       </div>
 
       <div class="toolbar-row">
@@ -431,8 +439,16 @@
   <script>
     const API_BASE = "https://api.alquran.cloud/v1";
     const AUDIO_CDN_BASE = "https://cdn.islamic.network/quran/audio/128";
+    const LOCAL_SHIA_JSON_URL = "./quran_az_shia.json";
     const POS_STORAGE_KEY = "resulullah_quran_last_pos_v1";
     const PREF_STORAGE_KEY = "resulullah_quran_prefs_v1";
+
+    // İstəsəniz, əlinizdə olan seçilmiş ayə tərcümələrini "surah:ayah" formatında bura yaza bilərsiniz:
+    // Məsələn: "1:1": "..."
+    const EMBEDDED_SHIA_OVERRIDES = {};
+
+    let externalShiaMap = null;
+    let externalShiaLoadAttempted = false;
 
     const RECITER_LABELS = {
       "ar.alafasy": "Mişari Rəşid əl-Afasi",
@@ -469,6 +485,7 @@
     let displayMode = "both";
     let arabicRemSize = 1.95;
     let selectedReciter = "ar.alafasy";
+    let selectedTranslation = "az.musayev";
     let savedPos = loadSavedPos();
 
     const audioPlayer = document.getElementById("quranAudioPlayer");
@@ -605,6 +622,62 @@
       }
     }
 
+    async function ensureExternalShiaMap() {
+      if (externalShiaLoadAttempted) return externalShiaMap;
+      externalShiaLoadAttempted = true;
+      try {
+        const res = await fetch(LOCAL_SHIA_JSON_URL, { cache: "no-store" });
+        if (!res.ok) return null;
+        const data = await res.json();
+        const map = {};
+
+        // Dəstəklənən JSON formatları:
+        // 1) { "1:1": "Tərcümə mətni", ... }
+        // 2) [ { "surah": 1, "ayah": 1, "text": "..." }, ... ]
+        if (data && typeof data === "object" && !Array.isArray(data)) {
+          Object.entries(data).forEach(([k, v]) => {
+            if (typeof v === "string" && v.trim()) map[k] = v.trim();
+          });
+        } else if (Array.isArray(data)) {
+          data.forEach(row => {
+            const s = row?.surah ?? row?.sura;
+            const a = row?.ayah ?? row?.aya;
+            const txt = row?.text ?? row?.translation;
+            if (s && a && typeof txt === "string" && txt.trim()) {
+              map[`${Number(s)}:${Number(a)}`] = txt.trim();
+            }
+          });
+        }
+
+        externalShiaMap = Object.keys(map).length ? map : null;
+        return externalShiaMap;
+      } catch {
+        return null;
+      }
+    }
+
+    async function resolveAyahTranslation(surahNum, ayahNum, fallbackMusayevText) {
+      if (selectedTranslation !== "local_shia") {
+        return fallbackMusayevText;
+      }
+      const key = `${Number(surahNum)}:${Number(ayahNum)}`;
+      if (EMBEDDED_SHIA_OVERRIDES[key]) {
+        return EMBEDDED_SHIA_OVERRIDES[key];
+      }
+      const shiaMap = await ensureExternalShiaMap();
+      if (shiaMap && shiaMap[key]) {
+        return shiaMap[key];
+      }
+      return fallbackMusayevText;
+    }
+
+    async function onTranslationChange() {
+      const val = document.getElementById("translationSelect").value;
+      selectedTranslation = val === "local_shia" ? "local_shia" : "az.musayev";
+      savePrefs();
+      await loadSurah(currentSurahNum, null);
+    }
+
     function toggleSurahAutoPlay() {
       if (autoPlaySurah) {
         stopAudio();
@@ -643,10 +716,14 @@
           if (p.reciter && RECITER_LABELS[p.reciter]) {
             selectedReciter = p.reciter;
           }
+          if (["az.musayev", "local_shia"].includes(p.translation)) {
+            selectedTranslation = p.translation;
+          }
         }
       } catch {}
       document.documentElement.style.setProperty("--arabic-size", `${arabicRemSize}rem`);
       document.getElementById("reciterSelect").value = selectedReciter;
+      document.getElementById("translationSelect").value = selectedTranslation;
       setAudioStatus(`Tilavət: Hazırdır (${getReciterName(selectedReciter)})`);
       updateModeButtons();
     }
@@ -656,7 +733,8 @@
         localStorage.setItem(PREF_STORAGE_KEY, JSON.stringify({
           displayMode,
           arabicRemSize,
-          reciter: selectedReciter
+          reciter: selectedReciter,
+          translation: selectedTranslation
         }));
       } catch {}
     }
@@ -752,12 +830,18 @@
         const bismillahBox = document.getElementById("bismillahBox");
         bismillahBox.classList.toggle("hidden", num === 1 || num === 9);
 
-        currentAyahItems = arEdition.ayahs.map((arAyah, idx) => ({
-          numberInSurah: arAyah.numberInSurah,
-          globalNumber: arAyah.number,
-          arText: arAyah.text,
-          trText: azEdition?.ayahs?.[idx]?.text || "Tərcümə yüklənmədi."
-        }));
+        currentAyahItems = await Promise.all(
+          arEdition.ayahs.map(async (arAyah, idx) => {
+            const musayevText = azEdition?.ayahs?.[idx]?.text || "Tərcümə yüklənmədi.";
+            const finalTrText = await resolveAyahTranslation(num, arAyah.numberInSurah, musayevText);
+            return {
+              numberInSurah: arAyah.numberInSurah,
+              globalNumber: arAyah.number,
+              arText: arAyah.text,
+              trText: finalTrText
+            };
+          })
+        );
 
         const frag = document.createDocumentFragment();
         currentAyahItems.forEach(item => {
@@ -839,7 +923,7 @@
     window.changeArabicSize = changeArabicSize;
     window.onSurahSelectChange = onSurahSelectChange;
     window.onJuzSelectChange = onJuzSelectChange;
-    window.onReciterChange = onReciterChange;
+    window.onTranslationChange = onTranslationChange;
     window.stepSurah = stepSurah;
     window.savePosition = savePosition;
     window.jumpToSavedPosition = jumpToSavedPosition;
@@ -860,4 +944,3 @@
   </script>
 </body>
 </html>
-
