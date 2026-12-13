@@ -22,7 +22,6 @@
       --muted: #b9a892;
       --ok: #2e7d5b;
       --err: #9e3b33;
-      --maarif-body-size: 1rem;
     }
 
     * {
@@ -36,24 +35,24 @@
       background: radial-gradient(circle at top, #271b12 0%, var(--bg) 65%);
       color: var(--text);
       min-height: 100vh;
-      padding: 16px 14px 40px;
+      padding: 20px 14px 44px;
       font-size: 17px;
       line-height: 1.55;
     }
 
     .container {
+      width: 100%;
       max-width: 760px;
       margin: 0 auto;
     }
 
     .site-header {
       text-align: center;
-      margin-bottom: 12px;
-      padding-top: 4px;
+      margin-bottom: 14px;
     }
 
     .site-brand {
-      font-size: 1.05rem;
+      font-size: 1.06rem;
       font-weight: 700;
       letter-spacing: 2.5px;
       color: var(--gold);
@@ -64,93 +63,48 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 12px;
+      margin-bottom: 16px;
     }
 
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: var(--card-2);
-      color: var(--gold);
-      border: 1px solid var(--border);
-      padding: 8px 15px;
-      border-radius: 999px;
-      font-size: 0.94rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      transition: 0.2s;
-    }
-
-    .back-link:hover {
-      border-color: var(--gold-soft);
-      background: rgba(230, 195, 140, 0.12);
-    }
-
+    .back-link,
     .admin-btn {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      background: rgba(230, 195, 140, 0.12);
-      color: var(--gold);
-      border: 1px solid var(--border);
-      padding: 8px 15px;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 9px 16px;
       border-radius: 999px;
       font-size: 0.94rem;
       font-weight: 600;
+      line-height: 1.2;
       cursor: pointer;
       text-decoration: none;
-      transition: 0.2s;
+      transition: 0.2s ease;
+    }
+
+    .back-link {
+      background: var(--card-2);
+      color: var(--gold);
+      border: 1px solid var(--border);
+    }
+
+    .back-link:hover {
+      border-color: var(--gold);
+      background: rgba(230, 195, 140, 0.14);
+    }
+
+    .admin-btn {
+      background: rgba(230, 195, 140, 0.12);
+      color: var(--gold);
+      border: 1px solid var(--border);
     }
 
     .admin-btn:hover {
       background: rgba(230, 195, 140, 0.22);
-      border-color: var(--gold-soft);
-    }
-
-    .size-toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 16px;
-      font-size: 0.94rem;
-    }
-
-    .size-label {
-      color: var(--gold);
-      font-weight: 600;
-    }
-
-    .size-btns {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .size-btn {
-      background: var(--card-2);
-      color: var(--gold);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .size-btn:hover {
       border-color: var(--gold);
-      background: rgba(230, 195, 140, 0.14);
     }
 
     .card {
@@ -164,7 +118,7 @@
 
     .badge {
       text-align: center;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       letter-spacing: 2px;
       color: var(--gold-soft);
       text-transform: uppercase;
@@ -174,14 +128,17 @@
     h1 {
       text-align: center;
       font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.3;
       color: var(--gold);
       margin-bottom: 10px;
     }
 
     h2 {
-      font-size: 1.3rem;
+      font-size: 1.25rem;
+      font-weight: 700;
       color: var(--gold);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     h3 {
@@ -192,7 +149,7 @@
 
     .motto {
       text-align: center;
-      font-size: 1.38rem;
+      font-size: 1.32rem;
       color: var(--gold-soft);
       margin-bottom: 18px;
       letter-spacing: 4px;
@@ -208,7 +165,7 @@
     }
 
     .info-box p {
-      font-size: var(--maarif-body-size);
+      font-size: 1.02rem;
       color: var(--muted);
     }
 
@@ -484,7 +441,7 @@
     }
 
     .question-text {
-      font-size: calc(var(--maarif-body-size) + 0.24rem);
+      font-size: 1.24rem;
       font-weight: 600;
       margin-bottom: 16px;
       color: var(--text);
@@ -503,7 +460,7 @@
       color: var(--text);
       padding: 13px 16px;
       border-radius: 12px;
-      font-size: calc(var(--maarif-body-size) + 0.04rem);
+      font-size: 1.04rem;
       cursor: pointer;
       transition: 0.15s;
     }
@@ -527,7 +484,7 @@
       margin-top: 14px;
       padding: 13px 15px;
       border-radius: 10px;
-      font-size: var(--maarif-body-size);
+      font-size: 1rem;
       background: var(--card-2);
       border: 1px solid var(--border);
     }
@@ -541,7 +498,7 @@
       padding-top: 8px;
       border-top: 1px dashed var(--border);
       color: #f3e5c8;
-      font-size: calc(var(--maarif-body-size) - 0.02rem);
+      font-size: 0.98rem;
       line-height: 1.6;
     }
 
@@ -576,11 +533,11 @@
       font-weight: 600;
       color: var(--text);
       margin-bottom: 8px;
-      font-size: calc(var(--maarif-body-size) + 0.04rem);
+      font-size: 1.04rem;
     }
 
     .review-ans {
-      font-size: calc(var(--maarif-body-size) - 0.04rem);
+      font-size: 0.96rem;
       margin-bottom: 4px;
     }
 
@@ -590,7 +547,7 @@
       border-radius: 8px;
       background: rgba(230, 195, 140, 0.08);
       color: #f3e5c8;
-      font-size: calc(var(--maarif-body-size) - 0.05rem);
+      font-size: 0.95rem;
       line-height: 1.55;
     }
 
@@ -675,7 +632,7 @@
       border-radius: 12px;
       text-align: center;
       margin-bottom: 14px;
-      font-size: var(--maarif-body-size);
+      font-size: 1rem;
     }
 
     .new-round-banner {
@@ -686,7 +643,7 @@
       border-radius: 12px;
       text-align: center;
       margin-bottom: 14px;
-      font-size: var(--maarif-body-size);
+      font-size: 1rem;
     }
 
     .preview-banner {
@@ -697,7 +654,7 @@
       border-radius: 12px;
       text-align: center;
       margin-bottom: 14px;
-      font-size: calc(var(--maarif-body-size) - 0.04rem);
+      font-size: 0.96rem;
     }
 
     .stage-note {
@@ -736,15 +693,6 @@
     <div class="top-bar">
       <a class="back-link" href="./index.html">← Əsas menyu</a>
       <button class="admin-btn" type="button" onclick="openAdminModal()">🔒 İdarəçi</button>
-    </div>
-
-    <div class="size-toolbar">
-      <span class="size-label">Mətn ölçüsü</span>
-      <div class="size-btns" role="group" aria-label="Bilik yarışması mətn ölçüsü">
-        <button type="button" class="size-btn" onclick="changeMaarifFontSize(-0.08)">M-</button>
-        <button type="button" class="size-btn" onclick="resetMaarifFontSize()">Standart</button>
-        <button type="button" class="size-btn" onclick="changeMaarifFontSize(0.08)">M+</button>
-      </div>
     </div>
 
     <section id="homeScreen" class="card">
@@ -955,40 +903,6 @@
       <button class="btn-secondary" type="button" onclick="goHome()">Əsas səhifəyə qayıt</button>
     </section>
   </div>
-
-  <script>
-    const MAARIF_FONT_SIZE_KEY = "resulullah_maarif_font_size_v1";
-    let maarifBodyRem = 1.0;
-
-    function applyMaarifFontSize(val) {
-      maarifBodyRem = Math.min(1.65, Math.max(0.85, Number(val.toFixed(2))));
-      document.documentElement.style.setProperty("--maarif-body-size", `${maarifBodyRem}rem`);
-      try {
-        localStorage.setItem(MAARIF_FONT_SIZE_KEY, String(maarifBodyRem));
-      } catch {}
-    }
-
-    function changeMaarifFontSize(delta) {
-      applyMaarifFontSize(maarifBodyRem + delta);
-    }
-
-    function resetMaarifFontSize() {
-      applyMaarifFontSize(1.0);
-    }
-
-    function loadMaarifFontSize() {
-      try {
-        const raw = localStorage.getItem(MAARIF_FONT_SIZE_KEY);
-        const num = Number(raw);
-        if (num >= 0.85 && num <= 1.65) {
-          maarifBodyRem = num;
-        }
-      } catch {}
-      document.documentElement.style.setProperty("--maarif-body-size", `${maarifBodyRem}rem`);
-    }
-
-    loadMaarifFontSize();
-  </script>
 
   <script>
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
