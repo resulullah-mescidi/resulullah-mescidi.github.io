@@ -4,20 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rəsulullah Məscidi — Elanlar</title>
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#081510" />
+  <meta name="theme-color" content="#0f291e" />
   <style>
     :root {
-      --bg: #081510;
-      --card: #0f241c;
-      --card-2: #163328;
-      --border: #285241;
-      --gold: #ebd0a2;
-      --gold-soft: #c9a76e;
-      --text: #f3f7f4;
-      --muted: #a6bdb2;
-      --urgent-bg: rgba(158, 59, 51, 0.22);
-      --urgent-border: rgba(255, 130, 118, 0.45);
+      --bg: #0b1c15;
+      --card: #122a20;
+      --card-2: #173528;
+      --border: #25523e;
+      --gold: #e6c38c;
+      --gold-soft: #c9a266;
+      --text: #f3f7f5;
+      --muted: #b5c7be;
+      --urgent: #e0655a;
+      --font-scale: 1;
     }
 
     * {
@@ -28,16 +27,17 @@
 
     body {
       font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-      background: radial-gradient(circle at top, #15382b 0%, var(--bg) 68%);
+      background: radial-gradient(circle at top, #17382a 0%, var(--bg) 68%);
       color: var(--text);
       min-height: 100vh;
-      padding: 20px 14px 48px;
-      font-size: 17px;
+      padding: 20px 14px 44px;
+      font-size: calc(16px * var(--font-scale));
       line-height: 1.55;
     }
 
     .container {
-      max-width: 860px;
+      width: 100%;
+      max-width: 760px;
       margin: 0 auto;
     }
 
@@ -46,29 +46,47 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
-    .back-link, .admin-btn {
+    .nav-btn,
+    .zoom-btn {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      background: rgba(235, 208, 162, 0.14);
-      color: var(--gold);
-      border: 1px solid var(--border);
-      padding: 8px 15px;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 14px;
       border-radius: 999px;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       font-weight: 600;
+      line-height: 1.2;
       cursor: pointer;
       text-decoration: none;
-      transition: 0.2s;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      transition: 0.2s ease;
     }
 
-    .back-link:hover, .admin-btn:hover {
-      background: rgba(235, 208, 162, 0.25);
+    .nav-btn:hover,
+    .zoom-btn:hover {
       border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(230, 195, 140, 0.12);
+    }
+
+    .zoom-btn {
+      min-width: 40px;
+      padding: 8px 11px;
     }
 
     .card {
@@ -76,7 +94,7 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 24px 20px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
       margin-bottom: 18px;
     }
 
@@ -91,95 +109,93 @@
 
     h1 {
       text-align: center;
-      font-size: 1.7rem;
-      color: var(--gold);
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text);
       margin-bottom: 6px;
-    }
-
-    h2 {
-      font-size: 1.28rem;
-      color: var(--gold);
-      margin-bottom: 12px;
     }
 
     .subtitle {
       text-align: center;
-      color: var(--muted);
       font-size: 1rem;
-      margin-bottom: 16px;
+      color: var(--muted);
+      margin-bottom: 18px;
     }
 
-    .item-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
+    .announcements-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    .notice-card {
+    .announcement-item {
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 15px 17px;
+      padding: 16px;
     }
 
-    .notice-card.urgent {
-      background: var(--urgent-bg);
-      border-color: var(--urgent-border);
+    .announcement-item.is-urgent {
+      border-left: 4px solid var(--urgent);
     }
 
-    .notice-header {
+    .announcement-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 7px;
-    }
-
-    .notice-title {
-      font-size: 1.14rem;
-      font-weight: 700;
-      color: var(--gold);
-    }
-
-    .notice-date {
       font-size: 0.88rem;
-      color: var(--muted);
+      color: var(--gold-soft);
+      margin-bottom: 6px;
     }
 
     .urgent-tag {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #ffd1cc;
-      background: rgba(158, 59, 51, 0.45);
-      border: 1px solid rgba(255, 130, 118, 0.5);
-      padding: 3px 9px;
+      background: rgba(224, 101, 90, 0.2);
+      color: #ffb8b2;
+      border: 1px solid rgba(224, 101, 90, 0.45);
       border-radius: 999px;
-      margin-right: 6px;
+      padding: 2px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
     }
 
-    .notice-text {
-      font-size: 1.02rem;
+    .announcement-title {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .announcement-body {
+      font-size: 1rem;
       color: var(--text);
       white-space: pre-line;
     }
 
-    .empty-box {
+    .empty-board {
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 17px;
+      border-radius: 14px;
+      padding: 22px 16px;
       text-align: center;
       color: var(--muted);
       font-size: 1rem;
     }
 
+    h2 {
+      font-size: 1.24rem;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
     label {
       display: block;
-      font-size: 0.98rem;
+      font-size: 0.95rem;
       color: var(--gold);
-      margin-bottom: 5px;
-      margin-top: 10px;
+      margin-top: 12px;
+      margin-bottom: 6px;
     }
 
     input[type="text"],
@@ -187,7 +203,7 @@
     input[type="password"],
     textarea {
       width: 100%;
-      background: #091812;
+      background: #0b1913;
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 10px;
@@ -206,174 +222,493 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-top: 11px;
-      font-size: 0.98rem;
-      color: var(--gold);
+      margin-top: 12px;
+      font-size: 0.95rem;
+      color: var(--muted);
       cursor: pointer;
-      user-select: none;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--gold);
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 16px;
+      background: linear-gradient(135deg, #ebd0a2, #c89d5e);
+      color: #15241c;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .btn-secondary {
+      width: 100%;
+      margin-top: 10px;
       background: var(--card-2);
       color: var(--gold);
       border: 1px solid var(--border);
-      padding: 11px 15px;
-      border-radius: 10px;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.96rem;
       cursor: pointer;
-      margin-top: 12px;
-      font-size: 0.95rem;
-      font-weight: 600;
     }
 
-    .btn-secondary:hover {
-      border-color: var(--gold);
-    }
-
-    .admin-entry {
-      background: #0b1c15;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 13px;
-      margin-top: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .admin-status-bar {
+    .admin-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
-      background: #0b1c15;
+      background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 13px;
-      margin-bottom: 14px;
-      font-size: 0.94rem;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .admin-item-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-small {
+      background: #10251c;
+      color: var(--gold);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.86rem;
+      cursor: pointer;
     }
 
     .btn-small-del {
-      background: rgba(158, 59, 51, 0.22);
-      color: #ffb4ac;
-      border: 1px solid rgba(255, 130, 118, 0.35);
-      border-radius: 7px;
+      background: rgba(224, 101, 90, 0.18);
+      color: #ffb8b2;
+      border: 1px solid rgba(224, 101, 90, 0.4);
+      border-radius: 8px;
       padding: 6px 10px;
       font-size: 0.86rem;
       cursor: pointer;
     }
 
     .msg-err {
-      color: #ff9c92;
-      font-size: 0.95rem;
+      color: #ffb8b2;
+      font-size: 0.94rem;
       margin-top: 8px;
     }
 
     .msg-ok {
-      color: #7ee0b3;
-      font-size: 0.95rem;
+      color: #8ce0b7;
+      font-size: 0.94rem;
       margin-top: 8px;
     }
 
     .hidden {
       display: none !important;
     }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 18px 14px;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="top-bar">
-      <a class="back-link" href="./index.html">← Əsas menyu</a>
-      <button class="admin-btn" id="topAdminBtn" type="button" onclick="toggleAdminBox()">🔒 İdarəçi</button>
+      <a class="nav-btn" href="./index.html">← Əsas menyu</a>
+      <div class="top-actions">
+        <button class="zoom-btn" type="button" onclick="changeFontScale(-0.1)" title="Yazını kiçilt">A-</button>
+        <button class="zoom-btn" type="button" onclick="changeFontScale(0.1)" title="Yazını böyüt">A+</button>
+        <button class="nav-btn" type="button" onclick="openAdmin()">🔒 İdarəçi</button>
+      </div>
     </div>
 
-    <section class="card">
-      <div class="badge">✦ Elanlar ✦</div>
+    <section id="boardScreen" class="card">
+      <div class="badge">✦ ELANLAR ✦</div>
       <h1>Rəsulullah Məscidi</h1>
-      <p class="subtitle">Elanlar Lövhəsi</p>
-      <div class="item-grid" id="noticesList"></div>
+      <div class="subtitle">Elanlar Lövhəsi</div>
+      <div id="announcementsContainer" class="announcements-list"></div>
     </section>
 
-    <section id="adminBox" class="card hidden">
-      <h2>Elan İdarəetməsi</h2>
+    <section id="authScreen" class="card hidden">
+      <h2>İdarəçi girişi</h2>
+      <label for="authEmail">İdarəçi e-poçtu</label>
+      <input type="email" id="authEmail" placeholder="admin@example.com" autocomplete="username" />
 
-      <div id="loginStep">
-        <label for="adminEmailInput">İdarəçi E-poçtu</label>
-        <input type="email" id="adminEmailInput" value="rasulullah2014@gmail.com" autocomplete="username" />
+      <label for="authPassword">Şifrə</label>
+      <input type="password" id="authPassword" placeholder="Şifrənizi daxil edin" autocomplete="current-password" />
 
-        <label for="adminPasswordInput">Şifrə</label>
-        <input type="password" id="adminPasswordInput" placeholder="Şifrənizi daxil edin" autocomplete="current-password" />
+      <div id="authErr" class="msg-err hidden"></div>
+      <button class="btn-primary" type="button" onclick="signInAdmin()">Daxil ol</button>
+      <button class="btn-secondary" type="button" onclick="showBoard()">Geri qayıt</button>
+    </section>
 
-        <div id="loginErr" class="msg-err hidden"></div>
-        <button class="btn-secondary" id="loginBtn" type="button" onclick="loginAdmin()">Daxil ol</button>
+    <section id="adminScreen" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <h2 style="margin-bottom:0;">Elanların idarə olunması</h2>
+        <button class="btn-small" type="button" onclick="signOutAdmin()">Çıxış et</button>
       </div>
 
-      <div id="adminControls" class="hidden">
-        <div class="admin-status-bar">
-          <div>Daxil olundu: <strong id="loggedAdminEmail">rasulullah2014@gmail.com</strong></div>
-          <button type="button" class="btn-small-del" onclick="logoutAdmin()">Çıxış et</button>
-        </div>
+      <label for="annTitle">Elan başlığı</label>
+      <input type="text" id="annTitle" placeholder="Məsələn: Cümə məclisi barədə məlumat" />
 
-        <label for="noticeTitleInput">Elanın başlığı</label>
-        <input type="text" id="noticeTitleInput" placeholder="Məsələn: Cümə xətmi və bilik yarışması" />
+      <label for="annDate">Tarix və vaxt (istəyə bağlı)</label>
+      <input type="text" id="annDate" placeholder="Məsələn: 18.12.2026 • Saat 19:00" />
 
-        <label for="noticeTextInput">Elanın mətni</label>
-        <textarea id="noticeTextInput" rows="2" placeholder="Elan mətnini yazın..."></textarea>
+      <label for="annText">Elan mətni</label>
+      <textarea id="annText" rows="4" placeholder="Elan mətnini yazın..."></textarea>
 
-        <label class="check-row">
-          <input type="checkbox" id="noticeUrgentInput" />
-          <span>Vacib elan kimi işarələ</span>
-        </label>
+      <label class="check-row">
+        <input type="checkbox" id="annUrgent" />
+        <span>Vacib elan kimi işarələ</span>
+      </label>
 
-        <button class="btn-secondary" type="button" onclick="addNoticeItem()">📢 Elanı əlavə et</button>
-        <div id="adminNoticesList"></div>
-        <div id="adminMsg" class="msg-ok hidden"></div>
-      </div>
+      <button class="btn-primary" type="button" onclick="addAnnouncement()">➕ Elanı əlavə et</button>
+      <div id="adminMsg" class="msg-ok hidden"></div>
+
+      <div id="adminItemsList" style="margin-top:16px;"></div>
+      <button class="btn-secondary" type="button" onclick="showBoard()">Elanlar lövhəsinə qayıt</button>
     </section>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
+  <script>
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
-    const ADMIN_EMAIL = "rasulullah2014@gmail.com";
-    const LOCAL_KEY = "maarif_elanlar_v1";
+    const STORAGE_ANN_KEY = "resulullah_announcements_v1";
+    const STORAGE_SCALE_KEY = "resulullah_announcements_font_scale_v1";
+    const STORAGE_AUTH_KEY = "resulullah_klub_auth_session_v1";
 
-    const firebaseConfig = {
-      apiKey: FIREBASE_API_KEY,
-      authDomain: "resulullah-klub.firebaseapp.com",
-      databaseURL: DB_URL,
-      projectId: "resulullah-klub"
-    };
+    let announcements = [];
+    let fontScale = loadFontScale();
+    let adminSession = loadAdminSession();
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    let currentUser = null;
+    function loadFontScale() {
+      try {
+        const val = parseFloat(localStorage.getItem(STORAGE_SCALE_KEY));
+        return Number.isFinite(val) && val >= 0.85 && val <= 1.45 ? val : 1;
+      } catch {
+        return 1;
+      }
+    }
 
-    let boardData = {
-      majlis: [],
-      notices: []
-    };
+    function applyFontScale() {
+      document.documentElement.style.setProperty("--font-scale", String(fontScale));
+      try {
+        localStorage.setItem(STORAGE_SCALE_KEY, String(fontScale));
+      } catch {}
+    }
 
-    function isAuthorizedAdmin(user) {
-      return Boolean(
-        user &&
-        user.email &&
-        user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()
-      );
+    function changeFontScale(delta) {
+      const next = Math.min(1.4, Math.max(0.85, Number((fontScale + delta).toFixed(2))));
+      fontScale = next;
+      applyFontScale();
+    }
+
+    function loadAdminSession() {
+      try {
+        const raw = sessionStorage.getItem(STORAGE_AUTH_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.idToken || Date.now() >= Number(parsed.expiresAt)) return null;
+        return parsed;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveAdminSession(data) {
+      const expiresIn = Number(data.expiresIn) || 3600;
+      const sess = {
+        idToken: data.idToken,
+        refreshToken: data.refreshToken || "",
+        email: data.email || "",
+        expiresAt: Date.now() + Math.max(60, expiresIn - 30) * 1000
+      };
+      adminSession = sess;
+      sessionStorage.setItem(STORAGE_AUTH_KEY, JSON.stringify(sess));
+    }
+
+    function clearAdminSession() {
+      adminSession = null;
+      sessionStorage.removeItem(STORAGE_AUTH_KEY);
+    }
+
+    async function getAdminToken() {
+      if (!adminSession) return null;
+      if (Date.now() < Number(adminSession.expiresAt)) return adminSession.idToken;
+      if (!adminSession.refreshToken) {
+        clearAdminSession();
+        return null;
+      }
+      try {
+        const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            grant_type: "refresh_token",
+            refresh_token: adminSession.refreshToken
+          })
+        });
+        if (!res.ok) {
+          clearAdminSession();
+          return null;
+        }
+        const refreshed = await res.json();
+        saveAdminSession({
+          idToken: refreshed.id_token,
+          refreshToken: refreshed.refresh_token,
+          expiresIn: refreshed.expires_in,
+          email: adminSession.email
+        });
+        return adminSession.idToken;
+      } catch {
+        return null;
+      }
+    }
+
+    function normalizeAnnouncements(raw) {
+      if (!Array.isArray(raw)) return [];
+      return raw
+        .filter(item => item && typeof item === "object")
+        .map(item => ({
+          id: String(item.id || Date.now() + Math.random()),
+          title: String(item.title || "").trim(),
+          body: String(item.body || "").trim(),
+          date: String(item.date || "").trim(),
+          urgent: Boolean(item.urgent)
+        }))
+        .filter(item => item.title || item.body);
+    }
+
+    function loadLocalAnnouncements() {
+      try {
+        const raw = localStorage.getItem(STORAGE_ANN_KEY);
+        return raw ? normalizeAnnouncements(JSON.parse(raw)) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalAnnouncements(list) {
+      try {
+        localStorage.setItem(STORAGE_ANN_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
+    async function fetchAnnouncements() {
+      const local = loadLocalAnnouncements();
+      announcements = local;
+      renderBoard();
+      try {
+        const res = await fetch(`${DB_URL}/announcements.json`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          announcements = normalizeAnnouncements(data);
+          saveLocalAnnouncements(announcements);
+          renderBoard();
+        } else if (data && typeof data === "object") {
+          announcements = normalizeAnnouncements(Object.values(data));
+          saveLocalAnnouncements(announcements);
+          renderBoard();
+        }
+      } catch {}
+    }
+
+    async function persistAnnouncements(list) {
+      saveLocalAnnouncements(list);
+      const token = await getAdminToken();
+      if (!token) return false;
+      const res = await fetch(`${DB_URL}/announcements.json?auth=${encodeURIComponent(token)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(list)
+      });
+      return res.ok;
+    }
+
+    function renderBoard() {
+      const container = document.getElementById("announcementsContainer");
+      container.innerHTML = "";
+
+      if (!announcements.length) {
+        container.innerHTML = `<div class="empty-board">Elan lövhəsi boşdur.</div>`;
+        return;
+      }
+
+      announcements.forEach(item => {
+        const div = document.createElement("div");
+        div.className = `announcement-item ${item.urgent ? "is-urgent" : ""}`;
+        div.innerHTML = `
+          <div class="announcement-meta">
+            <span>${escapeHtml(item.date || "")}</span>
+            ${item.urgent ? `<span class="urgent-tag">Vacib</span>` : ""}
+          </div>
+          ${item.title ? `<div class="announcement-title">${escapeHtml(item.title)}</div>` : ""}
+          ${item.body ? `<div class="announcement-body">${escapeHtml(item.body)}</div>` : ""}
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function showSection(id) {
+      ["boardScreen", "authScreen", "adminScreen"].forEach(sec => {
+        document.getElementById(sec).classList.toggle("hidden", sec !== id);
+      });
+    }
+
+    function showBoard() {
+      renderBoard();
+      showSection("boardScreen");
+    }
+
+    async function openAdmin() {
+      const token = await getAdminToken();
+      if (token) {
+        renderAdminItems();
+        showSection("adminScreen");
+        return;
+      }
+      document.getElementById("authPassword").value = "";
+      document.getElementById("authErr").classList.add("hidden");
+      showSection("authScreen");
+    }
+
+    async function signInAdmin() {
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const errEl = document.getElementById("authErr");
+      errEl.classList.add("hidden");
+
+      if (!email || !password) {
+        errEl.textContent = "Zəhmət olmasa e-poçt və şifrəni daxil edin.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, returnSecureToken: true })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.idToken) {
+          errEl.textContent = "Giriş məlumatları yanlışdır.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        saveAdminSession(data);
+        document.getElementById("authPassword").value = "";
+        renderAdminItems();
+        showSection("adminScreen");
+      } catch {
+        errEl.textContent = "Şəbəkə xətası baş verdi.";
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    function signOutAdmin() {
+      clearAdminSession();
+      showBoard();
+    }
+
+    async function addAnnouncement() {
+      const title = document.getElementById("annTitle").value.trim();
+      const date = document.getElementById("annDate").value.trim();
+      const body = document.getElementById("annText").value.trim();
+      const urgent = document.getElementById("annUrgent").checked;
+      const msg = document.getElementById("adminMsg");
+      msg.classList.add("hidden");
+
+      if (!title && !body) {
+        alert("Zəhmət olmasa elan başlığını və ya mətnini yazın.");
+        return;
+      }
+
+      const nowStr = new Date().toLocaleDateString("az-AZ");
+      announcements.unshift({
+        id: String(Date.now()),
+        title: title || "Elan",
+        body,
+        date: date || nowStr,
+        urgent
+      });
+
+      const savedRemote = await persistAnnouncements(announcements);
+      document.getElementById("annTitle").value = "";
+      document.getElementById("annDate").value = "";
+      document.getElementById("annText").value = "";
+      document.getElementById("annUrgent").checked = false;
+
+      renderAdminItems();
+      renderBoard();
+      msg.textContent = savedRemote
+        ? "✓ Elan yadda saxlanıldı və lövhədə dərc olundu."
+        : "✓ Elan bu cihazda yadda saxlanıldı.";
+      msg.classList.remove("hidden");
+    }
+
+    async function moveAnnouncement(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= announcements.length) return;
+      const temp = announcements[idx];
+      announcements[idx] = announcements[target];
+      announcements[target] = temp;
+      await persistAnnouncements(announcements);
+      renderAdminItems();
+      renderBoard();
+    }
+
+    async function deleteAnnouncement(idx) {
+      if (!confirm("Bu elanı silmək istəyirsiniz?")) return;
+      announcements.splice(idx, 1);
+      await persistAnnouncements(announcements);
+      renderAdminItems();
+      renderBoard();
+    }
+
+    function renderAdminItems() {
+      const listEl = document.getElementById("adminItemsList");
+      listEl.innerHTML = "";
+      if (!announcements.length) {
+        listEl.innerHTML = `<div style="color:#b5c7be; font-size:0.94rem;">Əlavə edilmiş elan yoxdur.</div>`;
+        return;
+      }
+
+      announcements.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "admin-item";
+        row.innerHTML = `
+          <div>
+            <strong>${escapeHtml(item.title)}</strong>
+            ${item.date ? `<span style="color:#c9a266; font-size:0.86rem;"> (${escapeHtml(item.date)})</span>` : ""}
+          </div>
+          <div class="admin-item-actions">
+            <button class="btn-small" type="button" onclick="moveAnnouncement(${idx}, -1)">↑</button>
+            <button class="btn-small" type="button" onclick="moveAnnouncement(${idx}, 1)">↓</button>
+            <button class="btn-small-del" type="button" onclick="deleteAnnouncement(${idx})">Sil</button>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
     }
 
     function escapeHtml(str) {
-      return String(str || "")
+      return String(str)
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
@@ -381,301 +716,8 @@
         .replaceAll("'", "&#39;");
     }
 
-    function parseFlexibleDate(rawStr) {
-      const str = String(rawStr || "").trim();
-      if (!str) return null;
-
-      const dmyMatch = /(\d{1,2})[./-](\d{1,2})[./-](\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(str);
-      if (dmyMatch) {
-        const day = Number(dmyMatch[1]);
-        const month = Number(dmyMatch[2]);
-        const year = Number(dmyMatch[3]);
-        const hour = dmyMatch[4] !== undefined ? Number(dmyMatch[4]) : 0;
-        const min = dmyMatch[5] !== undefined ? Number(dmyMatch[5]) : 0;
-        const dt = new Date(year, month - 1, day, hour, min, 0, 0);
-        if (dt.getFullYear() === year && dt.getMonth() === month - 1 && dt.getDate() === day) {
-          return dt.getTime();
-        }
-      }
-
-      const ymdMatch = /(\d{4})[./-](\d{1,2})[./-](\d{1,2})(?:[T\s](\d{1,2}):(\d{2}))?/.exec(str);
-      if (ymdMatch) {
-        const year = Number(ymdMatch[1]);
-        const month = Number(ymdMatch[2]);
-        const day = Number(ymdMatch[3]);
-        const hour = ymdMatch[4] !== undefined ? Number(ymdMatch[4]) : 0;
-        const min = ymdMatch[5] !== undefined ? Number(ymdMatch[5]) : 0;
-        const dt = new Date(year, month - 1, day, hour, min, 0, 0);
-        if (dt.getFullYear() === year && dt.getMonth() === month - 1 && dt.getDate() === day) {
-          return dt.getTime();
-        }
-      }
-
-      const parsed = Date.parse(str);
-      return Number.isFinite(parsed) ? parsed : null;
-    }
-
-    function sortNoticesOldestFirst(list) {
-      return [...list].map((item, origIdx) => ({ item, origIdx })).sort((a, b) => {
-        const tsA = parseFlexibleDate(a.item.createdAt);
-        const tsB = parseFlexibleDate(b.item.createdAt);
-
-        if (tsA !== null && tsB !== null && tsA !== tsB) {
-          return tsA - tsB;
-        }
-        return b.origIdx - a.origIdx;
-      }).map(entry => entry.item);
-    }
-
-    function showLoginErr(text) {
-      const el = document.getElementById("loginErr");
-      el.textContent = text;
-      el.classList.remove("hidden");
-    }
-
-    function clearLoginErr() {
-      document.getElementById("loginErr").classList.add("hidden");
-    }
-
-    function showAdminMsg(text) {
-      const el = document.getElementById("adminMsg");
-      el.textContent = text;
-      el.classList.remove("hidden");
-    }
-
-    function normalizeBoardData(raw) {
-      if (!raw || typeof raw !== "object") {
-        return { majlis: [], notices: [] };
-      }
-      return {
-        majlis: Array.isArray(raw.majlis) ? raw.majlis : [],
-        notices: Array.isArray(raw.notices) ? raw.notices : []
-      };
-    }
-
-    async function loadBoard() {
-      try {
-        const res = await fetch(`${DB_URL}/elanlar.json`, { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && typeof data === "object") {
-            boardData = normalizeBoardData(data);
-            localStorage.setItem(LOCAL_KEY, JSON.stringify(boardData));
-            renderBoard();
-            return;
-          }
-        }
-      } catch {}
-
-      try {
-        const cached = localStorage.getItem(LOCAL_KEY);
-        if (cached) {
-          boardData = normalizeBoardData(JSON.parse(cached));
-        }
-      } catch {}
-
-      renderBoard();
-    }
-
-    async function saveBoard() {
-      if (!isAuthorizedAdmin(currentUser)) {
-        showAdminMsg("");
-        alert("Bu əməliyyat yalnız daxil olmuş idarəçi (rasulullah2014@gmail.com) üçün icazəlidir.");
-        return false;
-      }
-
-      try {
-        const idToken = await currentUser.getIdToken();
-        const res = await fetch(`${DB_URL}/elanlar.json?auth=${encodeURIComponent(idToken)}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(boardData)
-        });
-
-        if (!res.ok) {
-          alert("Bazaya yazma zamanı icazə xətası baş verdi.");
-          return false;
-        }
-
-        localStorage.setItem(LOCAL_KEY, JSON.stringify(boardData));
-        renderBoard();
-        if (!document.getElementById("adminControls").classList.contains("hidden")) {
-          renderAdminNotices();
-        }
-        return true;
-      } catch {
-        alert("Şəbəkə və ya Firebase bağlantısında xəta baş verdi.");
-        return false;
-      }
-    }
-
-    function renderBoard() {
-      const orderedNotices = sortNoticesOldestFirst(boardData.notices);
-      const noticesEl = document.getElementById("noticesList");
-      noticesEl.innerHTML = "";
-
-      if (!orderedNotices.length) {
-        noticesEl.innerHTML = `<div class="empty-box">Hazırda yeni elan yoxdur.</div>`;
-        return;
-      }
-
-      orderedNotices.forEach(item => {
-        const card = document.createElement("div");
-        card.className = `notice-card ${item.urgent ? "urgent" : ""}`;
-        card.innerHTML = `
-          <div class="notice-header">
-            <div class="notice-title">
-              ${item.urgent ? `<span class="urgent-tag">VACİB</span>` : ""}
-              ${escapeHtml(item.title)}
-            </div>
-            <div class="notice-date">${escapeHtml(item.createdAt || "")}</div>
-          </div>
-          <div class="notice-text">${escapeHtml(item.text || "")}</div>
-        `;
-        noticesEl.appendChild(card);
-      });
-    }
-
-    function toggleAdminBox() {
-      const box = document.getElementById("adminBox");
-      const willOpen = box.classList.contains("hidden");
-      box.classList.toggle("hidden");
-
-      if (willOpen) {
-        clearLoginErr();
-        document.getElementById("adminMsg").classList.add("hidden");
-        box.scrollIntoView({ behavior: "smooth", block: "start" });
-        if (!isAuthorizedAdmin(currentUser)) {
-          setTimeout(() => document.getElementById("adminPasswordInput").focus(), 120);
-        }
-      }
-    }
-
-    async function loginAdmin() {
-      clearLoginErr();
-      const email = document.getElementById("adminEmailInput").value.trim();
-      const password = document.getElementById("adminPasswordInput").value;
-
-      if (!email || !password) {
-        showLoginErr("Zəhmət olmasa e-poçt və şifrəni daxil edin.");
-        return;
-      }
-
-      try {
-        const cred = await signInWithEmailAndPassword(auth, email, password);
-        if (!isAuthorizedAdmin(cred.user)) {
-          await signOut(auth);
-          showLoginErr("Bu hesab idarəçi (rasulullah2014@gmail.com) deyil.");
-          return;
-        }
-        document.getElementById("adminPasswordInput").value = "";
-      } catch {
-        showLoginErr("Giriş uğursuz oldu. E-poçt və ya şifrə yanlışdır.");
-      }
-    }
-
-    async function logoutAdmin() {
-      clearLoginErr();
-      await signOut(auth);
-    }
-
-    async function addNoticeItem() {
-      const title = document.getElementById("noticeTitleInput").value.trim();
-      const text = document.getElementById("noticeTextInput").value.trim();
-      const urgent = document.getElementById("noticeUrgentInput").checked;
-
-      if (!title || !text) {
-        alert("Zəhmət olmasa elanın başlığını və mətnini yazın.");
-        return;
-      }
-
-      const prevNotices = [...boardData.notices];
-      const now = new Date();
-      const createdAt = now.toLocaleDateString("az-AZ") + " " + now.toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" });
-
-      boardData.notices.push({
-        id: "n_" + Date.now().toString(36),
-        title,
-        text,
-        urgent,
-        createdAt
-      });
-
-      const saved = await saveBoard();
-      if (saved) {
-        document.getElementById("noticeTitleInput").value = "";
-        document.getElementById("noticeTextInput").value = "";
-        document.getElementById("noticeUrgentInput").checked = false;
-        showAdminMsg("✓ Yeni elan əlavə edildi.");
-      } else {
-        boardData.notices = prevNotices;
-      }
-    }
-
-    async function deleteNoticeItem(id) {
-      if (!confirm("Bu elanı silmək istəyirsiniz?")) return;
-      const prevNotices = [...boardData.notices];
-      boardData.notices = boardData.notices.filter(x => x.id !== id);
-      const saved = await saveBoard();
-      if (saved) {
-        showAdminMsg("✓ Elan silindi.");
-      } else {
-        boardData.notices = prevNotices;
-      }
-    }
-
-    function renderAdminNotices() {
-      const orderedNotices = sortNoticesOldestFirst(boardData.notices);
-      const nList = document.getElementById("adminNoticesList");
-      nList.innerHTML = "";
-      orderedNotices.forEach(item => {
-        const div = document.createElement("div");
-        div.className = "admin-entry";
-        div.innerHTML = `
-          <div style="font-size:0.92rem;">
-            <strong style="color:var(--gold);">${escapeHtml(item.title)}</strong>
-            <div style="color:var(--muted);">${escapeHtml(item.text || "")}</div>
-          </div>
-          <button type="button" class="btn-small-del" onclick="deleteNoticeItem('${escapeHtml(item.id)}')">Sil</button>
-        `;
-        nList.appendChild(div);
-      });
-    }
-
-    onAuthStateChanged(auth, (user) => {
-      currentUser = isAuthorizedAdmin(user) ? user : null;
-      const loginStep = document.getElementById("loginStep");
-      const adminControls = document.getElementById("adminControls");
-      const topAdminBtn = document.getElementById("topAdminBtn");
-      const loggedEmailEl = document.getElementById("loggedAdminEmail");
-
-      if (currentUser) {
-        loginStep.classList.add("hidden");
-        adminControls.classList.remove("hidden");
-        loggedEmailEl.textContent = currentUser.email;
-        topAdminBtn.textContent = "🔓 İdarəçi (Aktiv)";
-        renderAdminNotices();
-      } else {
-        loginStep.classList.remove("hidden");
-        adminControls.classList.add("hidden");
-        topAdminBtn.textContent = "🔒 İdarəçi";
-      }
-    });
-
-    document.getElementById("adminPasswordInput").addEventListener("keydown", function (e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        loginAdmin();
-      }
-    });
-
-    window.toggleAdminBox = toggleAdminBox;
-    window.loginAdmin = loginAdmin;
-    window.logoutAdmin = logoutAdmin;
-    window.addNoticeItem = addNoticeItem;
-    window.deleteNoticeItem = deleteNoticeItem;
-
-    loadBoard();
+    applyFontScale();
+    fetchAnnouncements();
   </script>
 </body>
 </html>
