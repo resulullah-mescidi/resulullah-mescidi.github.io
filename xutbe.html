@@ -478,7 +478,6 @@
   </div>
 
   <script>
-    // Köhnə PWA / Service Worker keşini təmizləyir ki, yenilənmiş kod dərhal işləsin
     if ("caches" in window) {
       caches.keys().then(keys => keys.forEach(k => caches.delete(k))).catch(() => {});
     }
@@ -613,70 +612,46 @@
       return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(str || "");
     }
 
-    // İstənilən dırnaq və ya mötərizə formatında olan tərcüməni bitdiyi nöqtədən dəqiq ayırır
     function splitTranslationAndCommentary(textBlock) {
       const normalized = String(textBlock || "").replace(/\r\n?/g, "\n").trim();
-      if (!normalized) {
-        return { translation: "", commentary: "" };
-      }
+      if (!normalized) return { translation: "", commentary: "" };
 
       if (/^tərcümə\s*:/i.test(normalized)) {
         const openQuotes = ['"', '«', '„', '“', '”', "'"];
         const closeQuotes = ['"', '»', '“', '”', "'"];
-        let inQuote = false;
-        let quoteChar = "";
-        let inParen = false;
-        let sawContent = false;
-        let splitIndex = -1;
-
+        let inQuote = false, quoteChar = "", inParen = false, sawContent = false, splitIndex = -1;
         const colonIdx = normalized.indexOf(":");
+
         for (let i = colonIdx + 1; i < normalized.length; i++) {
           const ch = normalized[i];
           if (!sawContent && /\s/.test(ch)) continue;
-
           if (!sawContent) {
             sawContent = true;
-            if (openQuotes.includes(ch)) {
-              inQuote = true;
-              quoteChar = ch;
-              continue;
-            }
+            if (openQuotes.includes(ch)) { inQuote = true; quoteChar = ch; continue; }
           }
-
           if (inQuote) {
             if (closeQuotes.includes(ch) && (ch !== "'" || quoteChar === "'")) {
               inQuote = false;
-              // Bağlanan dırnaqdan sonra gələn "(Tövbə surəsi, 36)" və ya "." hissəsini də tərcüməyə daxil et
               let j = i + 1;
               while (j < normalized.length && normalized[j] === " ") j++;
               if (normalized[j] === "(") {
                 const closeP = normalized.indexOf(")", j);
-                if (closeP !== -1) {
-                  j = closeP + 1;
-                }
+                if (closeP !== -1) j = closeP + 1;
               }
-              if (normalized[j] === ".") {
-                j++;
-              }
+              if (normalized[j] === ".") j++;
               splitIndex = j;
               break;
             }
             continue;
           }
-
-          // Dırnaqsız tərcümə cümləsi üçün
           if (ch === "(") inParen = true;
           else if (ch === ")") inParen = false;
-
           if (!inParen && (ch === "." || ch === "!" || ch === "?" || ch === "\n")) {
             let j = i + 1;
             while (j < normalized.length && normalized[j] === " ") j++;
             if (normalized[j] === "(") {
               const closeP = normalized.indexOf(")", j);
-              if (closeP !== -1) {
-                j = closeP + 1;
-                if (normalized[j] === ".") j++;
-              }
+              if (closeP !== -1) { j = closeP + 1; if (normalized[j] === ".") j++; }
             }
             splitIndex = j;
             break;
@@ -691,28 +666,21 @@
         }
       }
 
-      // Digər hallar üçün sətir/abzas üzrə ayırma
       const lines = normalized.split("\n");
-      const transLines = [];
-      const commentLines = [];
+      const transLines = [], commentLines = [];
       let inCommentary = false;
 
       lines.forEach((line, idx) => {
         const trimmed = line.trim();
         if (!trimmed) {
-          if (transLines.length > 0 && idx < lines.length - 1) {
-            inCommentary = true;
-          }
+          if (transLines.length > 0 && idx < lines.length - 1) inCommentary = true;
           return;
         }
         if (!inCommentary && transLines.length > 0 && /^(\d+[\.)]|[IVX]+\.)\s+/.test(trimmed)) {
           inCommentary = true;
         }
-        if (inCommentary) {
-          commentLines.push(trimmed);
-        } else {
-          transLines.push(trimmed);
-        }
+        if (inCommentary) commentLines.push(trimmed);
+        else transLines.push(trimmed);
       });
 
       return {
