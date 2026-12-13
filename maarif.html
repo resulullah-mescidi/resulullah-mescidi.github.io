@@ -151,8 +151,21 @@
       text-align: center;
       font-size: 1.32rem;
       color: var(--gold-soft);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       letter-spacing: 4px;
+    }
+
+    .dedication-box {
+      background: rgba(230, 195, 140, 0.08);
+      border: 1px solid rgba(230, 195, 140, 0.26);
+      border-left: 4px solid var(--gold);
+      border-radius: 14px;
+      padding: 13px 16px;
+      margin-bottom: 18px;
+      text-align: center;
+      color: #f3e5c8;
+      font-size: 0.98rem;
+      line-height: 1.6;
     }
 
     .info-box {
@@ -759,6 +772,10 @@
       <h1>Bilik Yarışması</h1>
       <div class="motto">ن &nbsp; ق &nbsp; 📖 &nbsp; م &nbsp; ؟</div>
 
+      <div class="dedication-box">
+        Bu bölmə Vətənimizin azadlığı uğrunda canından keçmiş Şəhid Rüstəm Fərman oğlu Turabovun əziz xatirəsinə ehtiramla həsr olunur.
+      </div>
+
       <div id="closedBanner" class="closed-banner hidden">
         Əziz iştirakçılar, yarışma sualları və səslər yenilənir. Bu, texniki səbəblərə görə bir qədər vaxt apara bilər. Məclislər, elanlar və cüzlər bölmələri aktivdir.
       </div>
@@ -989,7 +1006,7 @@
   </div>
 
   <script>
-    const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
+    const FIREBASE_API_KEY = "AIzaSyALW0hM-ObvvcWdfTELDHusDWwbjX9t5bA";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
 
     const STORAGE_CONFIG_KEY = "resulullah_klub_config_v31";
@@ -1468,8 +1485,6 @@
       return { ok: true, name: created.displayName };
     }
 
-    // Yalnız yarışma bağlı rejimdə və ya xüsusi autoCloseTime təyin edildikdə yoxlanır;
-    // isOpen açıq qoyulduqda istifadəçini əl ilə saxlamağa imkan verir.
     function isSessionAvailable(cfg) {
       if (!cfg) return false;
       return Boolean(cfg.isOpen);
