@@ -87,25 +87,19 @@
 
     .badge {
       text-align: center;
-      font-size: 0.85rem;
-      letter-spacing: 2px;
-      color: var(--gold-soft);
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
-
-    h1 {
-      text-align: center;
-      font-size: 1.72rem;
+      font-size: 0.9rem;
+      letter-spacing: 2.2px;
       color: var(--gold);
+      text-transform: uppercase;
       margin-bottom: 6px;
+      font-weight: 700;
     }
 
     .subtitle {
       text-align: center;
       color: var(--muted);
-      font-size: 1rem;
-      margin-bottom: 16px;
+      font-size: 0.98rem;
+      margin-bottom: 20px;
     }
 
     .resume-bar {
@@ -118,22 +112,22 @@
       border: 1px solid var(--gold-soft);
       border-radius: 14px;
       padding: 13px 16px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
       font-size: 0.96rem;
     }
 
     .controls-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-bottom: 14px;
+      gap: 16px;
+      margin-bottom: 18px;
     }
 
     label {
       display: block;
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       color: var(--gold);
-      margin-bottom: 6px;
+      margin-bottom: 7px;
       font-weight: 600;
     }
 
@@ -142,8 +136,8 @@
       background: #091812;
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 11px 13px;
+      border-radius: 12px;
+      padding: 12px 14px;
       font-size: 0.98rem;
       font-family: inherit;
     }
@@ -153,13 +147,26 @@
       border-color: var(--gold);
     }
 
+    .toolbar-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(40, 82, 65, 0.7);
+    }
+
     .toolbar-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
-      margin-top: 8px;
+    }
+
+    .toolbar-caption {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
     }
 
     .mode-group {
@@ -175,7 +182,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px 13px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
       transition: 0.2s;
@@ -187,9 +194,9 @@
     }
 
     .audio-status {
-      margin-top: 12px;
-      padding: 10px 14px;
-      border-radius: 11px;
+      margin-top: 16px;
+      padding: 12px 15px;
+      border-radius: 12px;
       background: #0b1c15;
       border: 1px solid var(--border);
       color: var(--muted);
@@ -197,7 +204,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
@@ -346,6 +353,12 @@
     @media (max-width: 720px) {
       .controls-grid {
         grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .toolbar-row {
+        flex-direction: column;
+        align-items: flex-start;
       }
     }
   </style>
@@ -359,7 +372,6 @@
 
     <main class="card">
       <div class="badge">✦ Qurani-Kərim ✦</div>
-      <h1>Quran Bölməsi</h1>
       <p class="subtitle">Surələr, cüzlər, ərəbcə mətn, tərcümə və audio tilavət</p>
 
       <div id="resumeBar" class="resume-bar hidden">
@@ -397,18 +409,24 @@
         </div>
       </div>
 
-      <div class="toolbar-row">
-        <div class="mode-group" role="group" aria-label="Görünüş rejimi">
-          <button type="button" class="mini-btn active" id="modeBothBtn" onclick="setDisplayMode('both')">Ərəbcə + Tərcümə</button>
-          <button type="button" class="mini-btn" id="modeArBtn" onclick="setDisplayMode('ar')">Yalnız Ərəbcə</button>
-          <button type="button" class="mini-btn" id="modeTrBtn" onclick="setDisplayMode('tr')">Yalnız Tərcümə</button>
+      <div class="toolbar-stack">
+        <div class="toolbar-row">
+          <span class="toolbar-caption">Görünüş rejimi</span>
+          <div class="mode-group" role="group" aria-label="Görünüş rejimi">
+            <button type="button" class="mini-btn active" id="modeBothBtn" onclick="setDisplayMode('both')">Ərəbcə + Tərcümə</button>
+            <button type="button" class="mini-btn" id="modeArBtn" onclick="setDisplayMode('ar')">Yalnız Ərəbcə</button>
+            <button type="button" class="mini-btn" id="modeTrBtn" onclick="setDisplayMode('tr')">Yalnız Tərcümə</button>
+          </div>
         </div>
 
-        <div class="mode-group" role="group" aria-label="Şrift ölçüləri">
-          <button type="button" class="mini-btn" onclick="changeArabicSize(-0.2)">Ərəb A-</button>
-          <button type="button" class="mini-btn" onclick="changeArabicSize(0.2)">Ərəb A+</button>
-          <button type="button" class="mini-btn" onclick="changeTranslationSize(-0.08)">Tərcümə A-</button>
-          <button type="button" class="mini-btn" onclick="changeTranslationSize(0.08)">Tərcümə A+</button>
+        <div class="toolbar-row">
+          <span class="toolbar-caption">Şrift ölçüsü</span>
+          <div class="mode-group" role="group" aria-label="Şrift ölçüləri">
+            <button type="button" class="mini-btn" onclick="changeArabicSize(-0.2)">Ərəb A-</button>
+            <button type="button" class="mini-btn" onclick="changeArabicSize(0.2)">Ərəb A+</button>
+            <button type="button" class="mini-btn" onclick="changeTranslationSize(-0.08)">Tərcümə A-</button>
+            <button type="button" class="mini-btn" onclick="changeTranslationSize(0.08)">Tərcümə A+</button>
+          </div>
         </div>
       </div>
 
