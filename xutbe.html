@@ -202,7 +202,6 @@
       white-space: pre-line;
     }
 
-    /* Ərəb mətni və tərcüməsinin eyni qrafada birləşmiş bloku */
     .bilingual-qrafa {
       background: rgba(230, 195, 140, 0.06);
       border: 1px solid rgba(230, 195, 140, 0.24);
@@ -606,23 +605,32 @@
       return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(str || "");
     }
 
-    // Tərcümə cümləsindən sonra gələn şərh/davam hissəsini ayırır
     function splitTranslationAndCommentary(textBlock) {
       const normalized = String(textBlock || "").replace(/\r\n?/g, "\n").trim();
       if (!normalized) {
         return { translation: "", commentary: "" };
       }
 
-      // "Tərcümə: ..." ifadəsindən başlayaraq ilk tam tərcümə cümləsini (və varsa bitişik mötərizə/nöqtəsini) götürür
+      // 1) "Tərcümə: ..." dırnaqlı cümləsi və varsa ardından gələn "(... surəsi, 36)" və ya "(birləşdirər)."
       const quotedTransMatch = /^(Tərcümə\s*:\s*["«„][\s\S]*?["»“”](?:\s*\([^)\n]+\))?\.?)\s*([\s\S]*)$/i.exec(normalized);
       if (quotedTransMatch) {
+        const firstPart = quotedTransMatch[1].trim();
+        let restPart = (quotedTransMatch[2] || "").trim();
+        // Əgər "Tərcümə: "...""-dan dərhal sonra nöqtə/mötərizə bağlanmamış qalıbsa, onu da tamamlayırıq
+        const trailingParenMatch = /^(\([^)\n]+\)\.?)\s*([\s\S]*)$/.exec(restPart);
+        if (trailingParenMatch && !/\([^)\n]+\)$/.test(firstPart)) {
+          return {
+            translation: `${firstPart} ${trailingParenMatch[1].trim()}`.trim(),
+            commentary: (trailingParenMatch[2] || "").trim()
+          };
+        }
         return {
-          translation: quotedTransMatch[1].trim(),
-          commentary: (quotedTransMatch[2] || "").trim()
+          translation: firstPart,
+          commentary: restPart
         };
       }
 
-      // Dırnaqsız "Tərcümə: ..." cümləsi varsa, ilk nöqtədən (mötərizə daxilindəki nöqtə istisna olmaqla) sonra ayırır
+      // 2) Dırnaqsız "Tərcümə: ..." cümləsi
       const plainTransMatch = /^(Tərcümə\s*:\s*[^.\n]+(?:\([^)\n]*\))?[^.\n]*\.)\s*([\s\S]*)$/i.exec(normalized);
       if (plainTransMatch) {
         return {
@@ -662,7 +670,6 @@
       };
     }
 
-    // Ərəb mətni və onun tərcüməsini eyni qrafada birləşdirir, şərhləri isə xətdən sonra çıxarır
     function formatRichText(rawText) {
       const normalized = String(rawText || "").replace(/\r\n?/g, "\n").trim();
       if (!normalized) return "";
@@ -772,7 +779,7 @@
 
     async function loadKhutbahs() {
       try {
-        const res = await fetch(`${DB_URL}/xutbeler.json`, { cache: "no-store" });
+        const res = await fetch(`${DB_URL}/xutbeler.json?_t=${Date.now()}`, { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data)) {
