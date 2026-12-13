@@ -17,7 +17,7 @@
       --gold-soft: #c9a266;
       --text: #f7efe2;
       --muted: #b9a892;
-      --xutbe-body-size: 1.04rem;
+      --xutbe-body-size: 1.02rem;
     }
 
     * {
@@ -33,7 +33,7 @@
       min-height: 100vh;
       padding: 20px 14px 48px;
       font-size: 17px;
-      line-height: 1.68;
+      line-height: 1.65;
     }
 
     .container {
@@ -172,40 +172,48 @@
       font-size: 1.24rem;
       font-weight: 700;
       color: var(--gold);
+      text-align: left;
+      direction: ltr;
     }
 
     .khutbah-date {
       font-size: 0.92rem;
       color: var(--gold-soft);
+      direction: ltr;
     }
 
-    .khutbah-body {
+    .khutbah-body,
+    .admin-entry-content {
       font-size: var(--xutbe-body-size);
       color: var(--text);
-      line-height: 1.72;
-      text-align: left;
-    }
-
-    .az-text-line {
-      margin: 6px 0;
+      line-height: 1.68;
       text-align: left;
       direction: ltr;
     }
 
-    .arabic-block {
+    .az-para {
+      direction: ltr;
+      unicode-bidi: isolate;
+      text-align: left;
+      font-size: var(--xutbe-body-size);
+      line-height: 1.68;
+      margin: 6px 0;
+      white-space: pre-line;
+    }
+
+    .arabic-box {
       direction: rtl;
       unicode-bidi: isolate;
       text-align: center;
       font-family: "Geeza Pro", "Al Nile", "Damascus", "Traditional Arabic", "Amiri", "Noto Naskh Arabic", serif;
-      font-size: calc(var(--xutbe-body-size) * 1.32);
-      line-height: 1.9;
+      font-size: calc(var(--xutbe-body-size) * 1.18);
+      line-height: 1.85;
       color: #ffe7b8;
       background: rgba(230, 195, 140, 0.07);
-      border: 1px solid rgba(230, 195, 140, 0.22);
-      border-radius: 12px;
-      padding: 12px 16px;
-      margin: 12px auto;
-      max-width: 100%;
+      border: 1px solid rgba(230, 195, 140, 0.2);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 10px 0;
     }
 
     .advice-box {
@@ -214,14 +222,17 @@
       border-radius: 10px;
       background: rgba(230, 195, 140, 0.08);
       border-left: 3px solid var(--gold);
-      font-size: calc(var(--xutbe-body-size) - 0.02rem);
+      font-size: var(--xutbe-body-size);
       color: #f3e5c8;
       line-height: 1.66;
       text-align: left;
+      direction: ltr;
     }
 
     .advice-box strong {
       color: var(--gold);
+      display: block;
+      margin-bottom: 6px;
     }
 
     .empty-box {
@@ -307,11 +318,6 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-    }
-
-    .admin-entry-content {
-      width: 100%;
-      font-size: 1rem;
     }
 
     .admin-entry-actions {
@@ -473,7 +479,7 @@
     let adminSession = loadSession();
     let khutbahList = structuredClone(defaultKhutbahs);
     let editingId = null;
-    let xutbeBodyRem = 1.04;
+    let xutbeBodyRem = 1.02;
 
     function applyXutbeFontSize(val) {
       xutbeBodyRem = Math.min(1.65, Math.max(0.85, Number(val.toFixed(2))));
@@ -488,7 +494,7 @@
     }
 
     function resetXutbeFontSize() {
-      applyXutbeFontSize(1.04);
+      applyXutbeFontSize(1.02);
     }
 
     function loadXutbeFontSize() {
@@ -578,40 +584,37 @@
         .replaceAll("'", "&#39;");
     }
 
-    function hasArabicScript(str) {
+    function hasArabicChars(str) {
       return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(str || "");
     }
 
+    // Yalnız ərəb mətnlərini («...» və ya ərəb simvolları olan hissələri) sağdan-sola ayırır,
+    // Azərbaycan mətnini isə olduğu kimi sola hizalanmış normal mətn saxlayır.
     function formatRichText(rawText) {
-      const text = String(rawText || "").trim();
-      if (!text) return "";
+      const normalized = String(rawText || "").replace(/\r\n?/g, "\n").trim();
+      if (!normalized) return "";
 
-      // Ərəb mətnlərini (mötərizəli və ya ayrı sətir halında) ayırıb RTL blok kimi formalaşdırır
-      const tokenRegex = /(«[\s\S]*?»|"[\s\S]*?[\u0600-\u06FF][\s\S]*?"|[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+(?:\s+[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+)*)/g;
-      const parts = text.split(tokenRegex).filter(part => part && part.trim().length > 0);
+      const pieces = normalized.split(/(«[^»]*»|[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+(?:\s+[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+)*)/g);
 
-      let azBuffer = "";
       let html = "";
-
-      function flushAzBuffer() {
-        const cleaned = azBuffer.replace(/\s+/g, " ").trim();
-        if (cleaned) {
-          html += `<div class="az-text-line">${escapeHtml(cleaned)}</div>`;
+      pieces.forEach(part => {
+        if (!part) return;
+        const trimmed = part.trim();
+        if (!trimmed) {
+          if (html && !html.endsWith("</div>")) {
+            html += " ";
+          }
+          return;
         }
-        azBuffer = "";
-      }
 
-      parts.forEach(part => {
-        if (hasArabicScript(part)) {
-          flushAzBuffer();
-          const cleanArabic = part.replace(/^[«"\s]+|[»"\s]+$/g, "").trim();
-          html += `<div class="arabic-block" dir="rtl" lang="ar">${escapeHtml(cleanArabic)}</div>`;
+        if (hasArabicChars(trimmed)) {
+          const cleanArabic = trimmed.replace(/^«+|»+$/g, "").trim();
+          html += `<div class="arabic-box" dir="rtl" lang="ar">${escapeHtml(cleanArabic)}</div>`;
         } else {
-          azBuffer += " " + part;
+          html += `<div class="az-para">${escapeHtml(part)}</div>`;
         }
       });
 
-      flushAzBuffer();
       return html;
     }
 
@@ -763,7 +766,7 @@
         const card = document.createElement("article");
         card.className = "khutbah-item";
         const adviceHtml = item.advice
-          ? `<div class="advice-box"><strong>Həftənin əməli tövsiyəsi:</strong> ${formatRichText(item.advice)}</div>`
+          ? `<div class="advice-box"><strong>Həftənin əməli tövsiyəsi:</strong>${formatRichText(item.advice)}</div>`
           : "";
 
         card.innerHTML = `
@@ -937,7 +940,7 @@
             <strong style="color:var(--gold);">${escapeHtml(item.title)}</strong>
             ${item.date ? `<span style="color:var(--muted); margin-left:6px;">(${escapeHtml(item.date)})</span>` : ""}
             ${item.summary ? `<div style="color:var(--muted); margin-top:6px;">${formatRichText(item.summary)}</div>` : ""}
-            ${item.advice ? `<div style="color:#f3e5c8; margin-top:6px;"><strong>Tövsiyə:</strong> ${formatRichText(item.advice)}</div>` : ""}
+            ${item.advice ? `<div style="color:#f3e5c8; margin-top:6px;"><strong>Tövsiyə:</strong>${formatRichText(item.advice)}</div>` : ""}
           </div>
           <div class="admin-entry-actions">
             <button type="button" class="btn-small" onclick="editKhutbahItem('${escapeHtml(item.id)}')">Dəyiş</button>
