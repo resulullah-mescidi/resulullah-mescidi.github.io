@@ -61,10 +61,10 @@
     }
 
     .jummah-banner {
-      background: linear-gradient(135deg, rgba(230, 195, 140, 0.16), rgba(36, 27, 20, 0.96));
-      border: 1px solid var(--gold-soft);
+      background: linear-gradient(135deg, rgba(230, 195, 140, 0.14), rgba(36, 27, 20, 0.96));
+      border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 16px 19px;
+      padding: 15px 18px;
       margin-bottom: 14px;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
       text-align: center;
@@ -79,14 +79,14 @@
     }
 
     .jummah-title {
-      font-size: 1.25rem;
+      font-size: 1.22rem;
       font-weight: 700;
       color: var(--gold);
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
 
     .jummah-text {
-      font-size: 1.02rem;
+      font-size: 0.98rem;
       color: var(--text);
     }
 
@@ -94,35 +94,28 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 25px 21px;
+      padding: 22px 18px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-    }
-
-    h1 {
-      text-align: center;
-      font-size: 1.75rem;
-      color: var(--gold);
-      margin-bottom: 6px;
     }
 
     .address-line {
       text-align: center;
       color: var(--gold-soft);
-      font-size: 1.02rem;
-      margin-bottom: 6px;
+      font-size: 0.98rem;
+      margin-bottom: 4px;
     }
 
     .subtitle {
       text-align: center;
       color: var(--muted);
-      font-size: 1.04rem;
-      margin-bottom: 20px;
+      font-size: 0.98rem;
+      margin-bottom: 18px;
     }
 
     .menu-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
+      gap: 12px;
     }
 
     .menu-btn {
@@ -135,40 +128,40 @@
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 23px 16px;
+      padding: 16px 14px;
       color: var(--gold);
       transition: 0.2s ease;
-      min-height: 122px;
+      min-height: 102px;
     }
 
     .menu-btn.quran-top {
       grid-column: 1 / -1;
       order: -1;
-      background: linear-gradient(135deg, rgba(230, 195, 140, 0.16), var(--card-2));
-      border-color: var(--gold-soft);
     }
 
     .menu-btn:hover {
-      background: rgba(230, 195, 140, 0.14);
-      border-color: var(--gold);
+      background: rgba(230, 195, 140, 0.12);
+      border-color: var(--gold-soft);
       transform: translateY(-2px);
     }
 
     .menu-icon {
-      font-size: 1.75rem;
-      margin-bottom: 8px;
+      font-size: 1.5rem;
+      line-height: 1.2;
+      margin-bottom: 6px;
     }
 
     .menu-label {
-      font-size: 1.18rem;
+      font-size: 1.1rem;
       font-weight: 700;
       color: var(--gold);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .menu-sub {
-      font-size: 0.94rem;
+      font-size: 0.9rem;
       color: var(--muted);
+      line-height: 1.4;
     }
 
     .hidden {
@@ -178,6 +171,11 @@
     @media (max-width: 560px) {
       .menu-grid {
         grid-template-columns: 1fr;
+      }
+
+      .menu-btn {
+        min-height: 94px;
+        padding: 14px 12px;
       }
     }
   </style>
@@ -195,14 +193,13 @@
     </div>
 
     <main class="card">
-      <h1>Rəsulullah Məscidi</h1>
-      <p class="address-line">📍 Abşeron rayonu Güzdək qəsəbəsi</p>
+      <p class="address-line">📍 Abşeron rayonu, Güzdək qəsəbəsi</p>
       <p class="subtitle">Bölmə seçin</p>
 
       <nav class="menu-grid" aria-label="Əsas menyu">
         <a class="menu-btn quran-top" href="./quran.html">
-          <span class="menu-icon">📗</span>
-          <span class="menu-label">Quran</span>
+          <span class="menu-icon">📖</span>
+          <span class="menu-label">Qurani-Kərim</span>
           <span class="menu-sub">Surələr, cüzlər, tərcümə və audio tilavət</span>
         </a>
 
@@ -213,7 +210,7 @@
         </a>
 
         <a class="menu-btn" href="./meclisler.html">
-          <span class="menu-icon">🕯️</span>
+          <span class="menu-icon">📅</span>
           <span class="menu-label">Məclislər</span>
           <span class="menu-sub">Məclislər cədvəli</span>
         </a>
@@ -225,7 +222,7 @@
         </a>
 
         <a class="menu-btn" href="./xetm.html">
-          <span class="menu-icon">📖</span>
+          <span class="menu-icon">📿</span>
           <span class="menu-label">Xətm lövhəsi</span>
           <span class="menu-sub">30 cüzlük Quran xətmi</span>
         </a>
