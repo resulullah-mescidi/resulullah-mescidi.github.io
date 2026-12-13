@@ -704,7 +704,7 @@
       </div>
 
       <div id="newRoundBanner" class="new-round-banner hidden">
-        ✨ Yeni suallar tura əlavə edildi və yeni tur işə salındı! Uğurlar arzulayırıq.
+        ✨ Yeni suallar əlavə olundu! Uğurlar arzulayırıq.
       </div>
 
       <div id="adminPreviewBanner" class="preview-banner hidden">
@@ -791,6 +791,13 @@
 
       <label for="adminTime">Hər sual üçün vaxt limiti (saniyə)</label>
       <input type="number" id="adminTime" min="5" max="300" value="35" />
+
+      <label for="adminNewQuestionNotice">İştirakçılara görünən yeni sual bildirişi</label>
+      <input type="text" id="adminNewQuestionNotice" placeholder="Məsələn: ✨ Yeni suallar əlavə olundu! Uğurlar arzulayırıq." />
+      <label class="check-row">
+        <input type="checkbox" id="adminNotifyNewQuestions" checked />
+        <span>📢 Yeni sual əlavə olunanda və ya yeni tur açılanda iştirakçılara bildiriş göstər</span>
+      </label>
 
       <div class="mode-tabs">
         <button type="button" id="tabActiveQuestions" class="mode-tab active" onclick="switchEditorTarget('active')">
@@ -915,6 +922,7 @@
     const STORAGE_SEEN_ROUND_KEY = "resulullah_maarif_seen_round_v1";
     const LETTERS = ["A", "B", "C", "D"];
     const MAINTENANCE_BANNER_TEXT = "Əziz iştirakçılar, yarışma sualları və səslər yenilənir. Bu, texniki səbəblərə görə bir qədər vaxt apara bilər. Məclislər, elanlar və cüzlər bölmələri aktivdir.";
+    const DEFAULT_NEW_QUESTION_NOTICE = "✨ Yeni suallar əlavə olundu! Uğurlar arzulayırıq.";
 
     const new14Questions = [
       {
@@ -1085,10 +1093,13 @@
 
     const defaultConfig = {
       quizId: "tur_aktiv_001",
+      updateTag: "init_001",
       audioVersion: "v1",
       isOpen: false,
       autoCloseTime: "21:00",
       timeLimit: 35,
+      notifyNewQuestions: true,
+      newQuestionNotice: DEFAULT_NEW_QUESTION_NOTICE,
       questions: structuredClone(defaultQuestions),
       stagedQuestions: structuredClone(new14Questions)
     };
@@ -1130,12 +1141,17 @@
         ? String(parsed.autoCloseTime)
         : "21:00";
 
+      const noticeText = cleanSpaces(parsed.newQuestionNotice || "") || DEFAULT_NEW_QUESTION_NOTICE;
+
       return {
         quizId: String(parsed.quizId || "tur_aktiv_001"),
+        updateTag: String(parsed.updateTag || parsed.quizId || "init_001"),
         audioVersion: String(parsed.audioVersion || "v1"),
         isOpen: typeof parsed.isOpen === "boolean" ? parsed.isOpen : false,
         autoCloseTime: timeStr,
         timeLimit: Number(parsed.timeLimit) >= 5 ? Number(parsed.timeLimit) : 35,
+        notifyNewQuestions: typeof parsed.notifyNewQuestions === "boolean" ? parsed.notifyNewQuestions : true,
+        newQuestionNotice: noticeText,
         questions: qArr.length > 0 ? qArr : structuredClone(defaultQuestions),
         stagedQuestions: stagedArr.length > 0 ? stagedArr : structuredClone(new14Questions)
       };
@@ -1528,6 +1544,7 @@
     let editorTarget = "active";
     let draftActiveQuestions = structuredClone(config.questions);
     let draftStagedQuestions = structuredClone(config.stagedQuestions);
+    let draftAddedActiveQuestion = false;
     let editingQIndex = -1;
 
     function getActiveDraftList() {
@@ -1567,18 +1584,21 @@
       const startBtn = document.getElementById("startBtn");
       const sessionAvailable = isSessionAvailable(cfg);
       const adminCanTest = hasActiveAdminSession() && !sessionAvailable;
-      const activeQuizId = String(cfg.quizId || "tur_aktiv_001");
-      const seenRoundId = localStorage.getItem(STORAGE_SEEN_ROUND_KEY);
+      const currentTag = String(cfg.updateTag || cfg.quizId || "init_001");
+      const seenTag = localStorage.getItem(STORAGE_SEEN_ROUND_KEY);
+      const noticeText = cleanSpaces(cfg.newQuestionNotice || "") || DEFAULT_NEW_QUESTION_NOTICE;
+      const shouldNotify = cfg.notifyNewQuestions !== false;
 
       if (newRoundBanner) {
-        if (sessionAvailable && seenRoundId && seenRoundId !== activeQuizId) {
+        newRoundBanner.textContent = noticeText;
+        if (shouldNotify && seenTag && seenTag !== currentTag) {
           newRoundBanner.classList.remove("hidden");
         } else {
           newRoundBanner.classList.add("hidden");
         }
       }
-      if (sessionAvailable) {
-        localStorage.setItem(STORAGE_SEEN_ROUND_KEY, activeQuizId);
+      if (!seenTag) {
+        localStorage.setItem(STORAGE_SEEN_ROUND_KEY, currentTag);
       }
 
       if (sessionAvailable) {
@@ -1612,6 +1632,8 @@
       isSubmittingQuiz = false;
       isAdminTestMode = false;
       activeQuizQuestions = [];
+      const currentTag = String(config.updateTag || config.quizId || "init_001");
+      localStorage.setItem(STORAGE_SEEN_ROUND_KEY, currentTag);
       document.getElementById("homeErr").classList.add("hidden");
       refreshHome();
       showScreen("homeScreen");
@@ -2261,6 +2283,9 @@
         list[editingQIndex] = item;
       } else {
         list.push(item);
+        if (editorTarget === "active") {
+          draftAddedActiveQuestion = true;
+        }
       }
 
       clearQuestionEditor();
@@ -2312,11 +2337,14 @@
       draftStagedQuestions = Array.isArray(config.stagedQuestions) && config.stagedQuestions.length > 0
         ? structuredClone(config.stagedQuestions)
         : structuredClone(new14Questions);
+      draftAddedActiveQuestion = false;
       clearQuestionEditor();
 
       document.getElementById("adminStatus").value = config.isOpen ? "open" : "closed";
       document.getElementById("adminAutoCloseTime").value = config.autoCloseTime || "21:00";
       document.getElementById("adminTime").value = config.timeLimit;
+      document.getElementById("adminNewQuestionNotice").value = config.newQuestionNotice || DEFAULT_NEW_QUESTION_NOTICE;
+      document.getElementById("adminNotifyNewQuestions").checked = config.notifyNewQuestions !== false;
       document.getElementById("adminSaveMsg").classList.add("hidden");
 
       renderDraftQuestions();
@@ -2327,6 +2355,7 @@
       const list = getActiveDraftList();
       const prevQ = editingQIndex >= 0 ? list[editingQIndex] : null;
       const targetIdx = editingQIndex >= 0 ? editingQIndex : list.length;
+      const addedFromEditor = editingQIndex < 0;
       const pendingItem = buildQuestionFromEditor(targetIdx, prevQ);
 
       if (pendingItem) {
@@ -2334,6 +2363,9 @@
           list[editingQIndex] = pendingItem;
         } else {
           list.push(pendingItem);
+          if (editorTarget === "active" && addedFromEditor) {
+            draftAddedActiveQuestion = true;
+          }
         }
         clearQuestionEditor();
         renderDraftQuestions();
@@ -2357,6 +2389,8 @@
       const tVal = parseInt(document.getElementById("adminTime").value, 10);
       const closeVal = document.getElementById("adminAutoCloseTime").value;
       const closeTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(closeVal) ? closeVal : "21:00";
+      const notifyNewQuestions = document.getElementById("adminNotifyNewQuestions").checked;
+      const newQuestionNotice = cleanSpaces(document.getElementById("adminNewQuestionNotice").value) || DEFAULT_NEW_QUESTION_NOTICE;
 
       const nextActiveQuestions = launchStaged
         ? structuredClone(draftStagedQuestions)
@@ -2367,16 +2401,23 @@
       const nextQuizId = launchStaged
         ? "tur_" + Date.now().toString(36)
         : (config.quizId || "tur_aktiv_001");
+      const activeCountChanged = !launchStaged && (draftAddedActiveQuestion || nextActiveQuestions.length !== config.questions.length);
+      const nextUpdateTag = launchStaged
+        ? "round_" + Date.now().toString(36)
+        : (activeCountChanged ? "q_" + Date.now().toString(36) : (config.updateTag || config.quizId || "init_001"));
       const nextAudioVersion = launchStaged
         ? "v_" + Date.now().toString(36)
         : (config.audioVersion || "v1");
 
       const updated = {
         quizId: nextQuizId,
+        updateTag: nextUpdateTag,
         audioVersion: nextAudioVersion,
         isOpen: launchStaged ? true : document.getElementById("adminStatus").value === "open",
         autoCloseTime: closeTime,
         timeLimit: Number.isFinite(tVal) && tVal >= 5 ? tVal : 35,
+        notifyNewQuestions,
+        newQuestionNotice,
         questions: nextActiveQuestions,
         stagedQuestions: nextStagedQuestions
       };
@@ -2387,12 +2428,14 @@
         config = updated;
         draftActiveQuestions = structuredClone(updated.questions);
         draftStagedQuestions = structuredClone(updated.stagedQuestions);
+        draftAddedActiveQuestion = false;
+        localStorage.setItem(STORAGE_SEEN_ROUND_KEY, updated.updateTag);
         document.getElementById("adminStatus").value = updated.isOpen ? "open" : "closed";
         saveLocalConfig(updated);
         applyConfigToHome(updated);
         renderDraftQuestions();
         msg.textContent = launchStaged
-          ? `✓ Yeni tur işə salındı (${updated.questions.length} sual aktivdir, gözləmə siyahısı təmizləndi).`
+          ? `✓ Yeni tur işə salındı (${updated.questions.length} sual aktivdir) və iştirakçılara bildiriş aktivləşdirildi.`
           : `✓ Yadda saxlanıldı: Aktiv turda ${updated.questions.length} sual, gözləmədə ${updated.stagedQuestions.length} sual var.`;
         msg.classList.remove("hidden");
       } catch (err) {
