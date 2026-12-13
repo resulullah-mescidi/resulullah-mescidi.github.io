@@ -415,6 +415,7 @@
 
         <div id="adminKhutbahList"></div>
         <div id="adminMsg" class="msg-ok hidden"></div>
+        <div id="adminErrMsg" class="msg-err hidden"></div>
       </div>
     </section>
   </div>
@@ -502,9 +503,9 @@
       sessionStorage.removeItem(SESSION_KEY);
     }
 
-    async function getValidIdToken() {
+    async function getValidIdToken(forceRefresh = false) {
       if (!adminSession) return null;
-      if (Date.now() < Number(adminSession.expiresAt)) {
+      if (!forceRefresh && Date.now() < Number(adminSession.expiresAt)) {
         return adminSession.idToken;
       }
       if (!adminSession.refreshToken) {
@@ -557,9 +558,23 @@
     }
 
     function showAdminMsg(text) {
-      const el = document.getElementById("adminMsg");
-      el.textContent = text;
-      el.classList.remove("hidden");
+      const okEl = document.getElementById("adminMsg");
+      const errEl = document.getElementById("adminErrMsg");
+      if (errEl) errEl.classList.add("hidden");
+      okEl.textContent = text;
+      okEl.classList.remove("hidden");
+    }
+
+    function showAdminErrMsg(text) {
+      const okEl = document.getElementById("adminMsg");
+      const errEl = document.getElementById("adminErrMsg");
+      okEl.classList.add("hidden");
+      if (errEl) {
+        errEl.textContent = text;
+        errEl.classList.remove("hidden");
+      } else {
+        alert(text);
+      }
     }
 
     function normalizeList(raw) {
@@ -602,6 +617,12 @@
             renderList();
             return;
           }
+          if (data === null) {
+            khutbahList = [];
+            localStorage.setItem(LOCAL_KEY, JSON.stringify(khutbahList));
+            renderList();
+            return;
+          }
         }
       } catch {}
 
@@ -619,22 +640,38 @@
     }
 
     async function saveKhutbahsToDb() {
-      const token = await getValidIdToken();
+      let token = await getValidIdToken(false);
       syncAuthUi();
       if (!token) {
-        alert("Zəhmət olmasa əvvəlcə idarəçi hesabına daxil olun.");
+        showAdminErrMsg("İdarəçi sessiyası bitib. Zəhmət olmasa yenidən daxil olun.");
         return false;
       }
 
       try {
-        const res = await fetch(`${DB_URL}/xutbeler.json?auth=${encodeURIComponent(token)}`, {
+        let res = await fetch(`${DB_URL}/xutbeler.json?auth=${encodeURIComponent(token)}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(khutbahList)
         });
 
+        if (res.status === 401) {
+          token = await getValidIdToken(true);
+          if (token) {
+            res = await fetch(`${DB_URL}/xutbeler.json?auth=${encodeURIComponent(token)}`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(khutbahList)
+            });
+          }
+        }
+
         if (!res.ok) {
-          alert("Bazaya yazma zamanı xəta baş verdi. Firebase qaydalarını yoxlayın.");
+          let fbErr = "";
+          try {
+            const errJson = await res.json();
+            fbErr = errJson && errJson.error ? ` (${errJson.error})` : "";
+          } catch {}
+          showAdminErrMsg(`Bazaya yazma zamanı xəta baş verdi [${res.status}]${fbErr}. Firebase qaydalarını yoxlayın.`);
           return false;
         }
 
@@ -642,8 +679,8 @@
         renderList();
         renderAdminList();
         return true;
-      } catch {
-        alert("Şəbəkə və ya Firebase bağlantısında xəta baş verdi.");
+      } catch (e) {
+        showAdminErrMsg(`Şəbəkə və ya Firebase bağlantısında xəta baş verdi: ${e && e.message ? e.message : ""}`);
         return false;
       }
     }
@@ -685,7 +722,9 @@
       if (willOpen) {
         clearLoginErr();
         document.getElementById("adminMsg").classList.add("hidden");
-        await getValidIdToken();
+        const errEl = document.getElementById("adminErrMsg");
+        if (errEl) errEl.classList.add("hidden");
+        await getValidIdToken(false);
         syncAuthUi();
         box.scrollIntoView({ behavior: "smooth", block: "start" });
         if (!adminSession) {
