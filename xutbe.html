@@ -198,17 +198,17 @@
       text-align: left;
       font-size: var(--xutbe-body-size);
       line-height: 1.65;
-      margin: 6px 0;
+      margin: 8px 0;
       white-space: pre-line;
     }
 
     /* Ərəb mətni və tərcüməsinin eyni qrafada birləşmiş bloku */
     .bilingual-qrafa {
       background: rgba(230, 195, 140, 0.06);
-      border: 1px solid rgba(230, 195, 140, 0.22);
+      border: 1px solid rgba(230, 195, 140, 0.24);
       border-radius: 12px;
-      padding: 13px 15px;
-      margin: 10px 0;
+      padding: 14px 16px;
+      margin: 12px 0;
     }
 
     .arabic-box {
@@ -221,7 +221,7 @@
       color: #ffe7b8;
       padding-bottom: 10px;
       margin-bottom: 10px;
-      border-bottom: 1px dashed rgba(230, 195, 140, 0.22);
+      border-bottom: 1px dashed rgba(230, 195, 140, 0.25);
     }
 
     .qrafa-translation {
@@ -606,7 +606,49 @@
       return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(str || "");
     }
 
-    // Ərəb mətni və onun tərcüməsini eyni qrafa (.bilingual-qrafa) daxilində birləşdirir
+    function isCommentaryStart(line) {
+      const s = String(line || "").trim();
+      if (!s) return false;
+      // Nömrələnmiş bəndlər (2. ..., 3. ... və ya 2) ...) və ya yeni mövzu başlıqları
+      return /^(\d+[\.)]|[IVX]+\.)\s+/.test(s);
+    }
+
+    function splitTranslationAndCommentary(textBlock) {
+      const lines = String(textBlock || "").replace(/\r\n?/g, "\n").split("\n");
+      const transLines = [];
+      const commentLines = [];
+      let inCommentary = false;
+
+      lines.forEach(line => {
+        const trimmed = line.trim();
+        if (!trimmed) {
+          if (!inCommentary && transLines.length) {
+            // Tərcümə daxilində boş sətir varsa, növbəti sətir "Tərcümə:" deyilsə və ya yeni bənddirsə ayır
+            commentLines.push("");
+          } else if (inCommentary && commentLines.length) {
+            commentLines.push("");
+          }
+          return;
+        }
+
+        if (!inCommentary && isCommentaryStart(trimmed) && transLines.length > 0) {
+          inCommentary = true;
+        }
+
+        if (inCommentary) {
+          commentLines.push(trimmed);
+        } else {
+          transLines.push(trimmed);
+        }
+      });
+
+      return {
+        translation: transLines.join("\n").trim(),
+        commentary: commentLines.join("\n").trim()
+      };
+    }
+
+    // Ərəb mətni və onun tərcüməsini eyni qrafada birləşdirir, şərhləri isə xətdən sonra çıxarır
     function formatRichText(rawText) {
       const normalized = String(rawText || "").replace(/\r\n?/g, "\n").trim();
       if (!normalized) return "";
@@ -616,15 +658,18 @@
       let html = "";
       let pendingArabic = null;
 
-      function flushPendingArabic(translationText = "") {
+      function flushPendingArabic(rawAfterText = "") {
         if (!pendingArabic) return;
-        const cleanTrans = String(translationText || "").trim();
+        const { translation, commentary } = splitTranslationAndCommentary(rawAfterText);
         html += `
           <div class="bilingual-qrafa">
             <div class="arabic-box" dir="rtl" lang="ar">${escapeHtml(pendingArabic)}</div>
-            ${cleanTrans ? `<div class="qrafa-translation">${escapeHtml(cleanTrans)}</div>` : ""}
+            ${translation ? `<div class="qrafa-translation">${escapeHtml(translation)}</div>` : ""}
           </div>
         `;
+        if (commentary) {
+          html += `<div class="az-para">${escapeHtml(commentary)}</div>`;
+        }
         pendingArabic = null;
       }
 
@@ -639,7 +684,7 @@
           }
           pendingArabic = trimmed.replace(/^«+|»+$/g, "").trim();
         } else if (pendingArabic) {
-          flushPendingArabic(trimmed);
+          flushPendingArabic(part);
         } else {
           html += `<div class="az-para">${escapeHtml(trimmed)}</div>`;
         }
