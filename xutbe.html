@@ -237,11 +237,12 @@
     }
 
     .advice-box {
-      margin-top: 15px;
-      padding: 13px 15px;
-      border-radius: 10px;
+      margin-top: 20px;
+      padding: 16px 16px;
+      border-radius: 12px;
       background: rgba(230, 195, 140, 0.08);
-      border-left: 3px solid var(--gold);
+      border: 1px solid rgba(230, 195, 140, 0.22);
+      border-left: 4px solid var(--gold);
       font-size: var(--xutbe-body-size);
       color: #f3e5c8;
       line-height: 1.65;
@@ -251,8 +252,13 @@
 
     .advice-box strong {
       color: var(--gold);
+      font-size: 1.24rem;
+      font-weight: 700;
+      line-height: 1.3;
       display: block;
-      margin-bottom: 6px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(230, 195, 140, 0.16);
     }
 
     .empty-box {
@@ -482,7 +488,7 @@
       caches.keys().then(keys => keys.forEach(k => caches.delete(k))).catch(() => {});
     }
 
-    const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
+    const FIREBASE_API_KEY = "AIzaSyALW0hM-ObvvcWdfTELDHusDWwbjX9t5bA";
     const DB_URL = "https://resulullah-mescidi-default-rtdb.firebaseio.com";
     const ADMIN_EMAIL = "rasulullah2014@gmail.com";
     const LOCAL_KEY = "resulullah_xutbeler_v2";
@@ -885,7 +891,7 @@
         const card = document.createElement("article");
         card.className = "khutbah-item";
         const adviceHtml = item.advice
-          ? `<div class="advice-box"><strong>Həftənin əməli tövsiyəsi:</strong>${formatRichText(item.advice)}</div>`
+          ? `<div class="advice-box"><strong>Həftənin əməli tövsiyəsi</strong>${formatRichText(item.advice)}</div>`
           : "";
 
         card.innerHTML = `
