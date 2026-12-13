@@ -606,30 +606,31 @@
       return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(str || "");
     }
 
-    // Tərcümə blokundan sonra gələn şərh/davam hissəsini ayırır
+    // Tərcümə cümləsindən sonra gələn şərh/davam hissəsini ayırır
     function splitTranslationAndCommentary(textBlock) {
       const normalized = String(textBlock || "").replace(/\r\n?/g, "\n").trim();
       if (!normalized) {
         return { translation: "", commentary: "" };
       }
 
-      // Əgər "Tərcümə: ..." cümləsi (dırnaqlı mətn və istəyə bağlı "(... surəsi, ...)" ilə) gəlirsə,
-      // onun bitdiyi nöqtədən sonrakı hissəni şərh kimi ayırırıq.
-      const transMatch = /^(Tərcümə\s*:\s*["«„]?[^"»“”\n]+["»“”]?(?:\s*\([^)\n]+\))?\.?)\s*([\s\S]*)$/i.exec(normalized);
-      if (transMatch) {
-        const firstPart = transMatch[1].trim();
-        const restPart = (transMatch[2] || "").trim();
-        // Əgər dırnaq açılıbsa amma bağlanmayıbsa, o zaman cümlə sonundakı nöqtə/mötərizədən ayır
-        const hasOpenQuote = /["«„]/.test(firstPart) && !/["»“”]/.test(firstPart);
-        if (!hasOpenQuote) {
-          return {
-            translation: firstPart,
-            commentary: restPart
-          };
-        }
+      // "Tərcümə: ..." ifadəsindən başlayaraq ilk tam tərcümə cümləsini (və varsa bitişik mötərizə/nöqtəsini) götürür
+      const quotedTransMatch = /^(Tərcümə\s*:\s*["«„][\s\S]*?["»“”](?:\s*\([^)\n]+\))?\.?)\s*([\s\S]*)$/i.exec(normalized);
+      if (quotedTransMatch) {
+        return {
+          translation: quotedTransMatch[1].trim(),
+          commentary: (quotedTransMatch[2] || "").trim()
+        };
       }
 
-      // Əks halda sətir-sətir yoxlayır: nömrələnmiş bəndlər və ya yeni paraqraflar ayrılır
+      // Dırnaqsız "Tərcümə: ..." cümləsi varsa, ilk nöqtədən (mötərizə daxilindəki nöqtə istisna olmaqla) sonra ayırır
+      const plainTransMatch = /^(Tərcümə\s*:\s*[^.\n]+(?:\([^)\n]*\))?[^.\n]*\.)\s*([\s\S]*)$/i.exec(normalized);
+      if (plainTransMatch) {
+        return {
+          translation: plainTransMatch[1].trim(),
+          commentary: (plainTransMatch[2] || "").trim()
+        };
+      }
+
       const lines = normalized.split("\n");
       const transLines = [];
       const commentLines = [];
