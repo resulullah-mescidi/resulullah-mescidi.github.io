@@ -259,15 +259,31 @@
 
     .admin-item {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
       gap: 10px;
-      flex-wrap: wrap;
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
+      padding: 14px;
       margin-top: 10px;
+    }
+
+    .admin-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .admin-item-body {
+      color: var(--text);
+      font-size: 0.96rem;
+      white-space: pre-line;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(11, 25, 19, 0.65);
+      border: 1px solid rgba(37, 82, 62, 0.65);
     }
 
     .admin-item-actions {
@@ -375,8 +391,10 @@
         <span>Vacib elan kimi işarələ</span>
       </label>
 
-      <button class="btn-primary" type="button" onclick="addAnnouncement()">➕ Elanı əlavə et</button>
+      <button class="btn-primary" type="button" id="saveAnnBtn" onclick="addAnnouncement()">➕ Elanı əlavə et</button>
+      <button class="btn-secondary hidden" type="button" id="cancelAnnEditBtn" onclick="clearAnnForm()">Redaktəni ləğv et</button>
       <div id="adminMsg" class="msg-ok hidden"></div>
+      <div id="adminErrMsg" class="msg-err hidden"></div>
 
       <div id="adminItemsList" style="margin-top:16px;"></div>
       <button class="btn-secondary" type="button" onclick="showBoard()">Elanlar lövhəsinə qayıt</button>
@@ -386,13 +404,14 @@
   <script>
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
-    const STORAGE_ANN_KEY = "resulullah_announcements_v1";
+    const STORAGE_ANN_KEY = "resulullah_announcements_v2";
     const STORAGE_SCALE_KEY = "resulullah_announcements_font_scale_v1";
     const STORAGE_AUTH_KEY = "resulullah_klub_auth_session_v1";
 
     let announcements = [];
     let fontScale = loadFontScale();
     let adminSession = loadAdminSession();
+    let editingAnnIdx = -1;
 
     function loadFontScale() {
       try {
@@ -445,9 +464,9 @@
       sessionStorage.removeItem(STORAGE_AUTH_KEY);
     }
 
-    async function getAdminToken() {
+    async function getAdminToken(forceRefresh = false) {
       if (!adminSession) return null;
-      if (Date.now() < Number(adminSession.expiresAt)) return adminSession.idToken;
+      if (!forceRefresh && Date.now() < Number(adminSession.expiresAt)) return adminSession.idToken;
       if (!adminSession.refreshToken) {
         clearAdminSession();
         return null;
@@ -485,7 +504,7 @@
         .map(item => ({
           id: String(item.id || Date.now() + Math.random()),
           title: String(item.title || "").trim(),
-          body: String(item.body || "").trim(),
+          body: String(item.body || item.text || item.content || "").trim(),
           date: String(item.date || "").trim(),
           urgent: Boolean(item.urgent)
         }))
@@ -508,35 +527,100 @@
     }
 
     async function fetchAnnouncements() {
-      const local = loadLocalAnnouncements();
-      announcements = local;
-      renderBoard();
       try {
-        const res = await fetch(`${DB_URL}/announcements.json`, { cache: "no-store" });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (Array.isArray(data)) {
-          announcements = normalizeAnnouncements(data);
-          saveLocalAnnouncements(announcements);
-          renderBoard();
-        } else if (data && typeof data === "object") {
-          announcements = normalizeAnnouncements(Object.values(data));
-          saveLocalAnnouncements(announcements);
-          renderBoard();
+        const res = await fetch(`${DB_URL}/announcements.json?_t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data === null) {
+            announcements = [];
+            saveLocalAnnouncements([]);
+            renderBoard();
+            if (!document.getElementById("adminScreen").classList.contains("hidden")) {
+              renderAdminItems();
+            }
+            return;
+          }
+          if (Array.isArray(data)) {
+            announcements = normalizeAnnouncements(data);
+            saveLocalAnnouncements(announcements);
+            renderBoard();
+            if (!document.getElementById("adminScreen").classList.contains("hidden")) {
+              renderAdminItems();
+            }
+            return;
+          }
+          if (data && typeof data === "object") {
+            announcements = normalizeAnnouncements(Object.values(data));
+            saveLocalAnnouncements(announcements);
+            renderBoard();
+            if (!document.getElementById("adminScreen").classList.contains("hidden")) {
+              renderAdminItems();
+            }
+            return;
+          }
         }
       } catch {}
+
+      announcements = loadLocalAnnouncements();
+      renderBoard();
+    }
+
+    function showAdminStatus(okText, errText = "") {
+      const okEl = document.getElementById("adminMsg");
+      const errEl = document.getElementById("adminErrMsg");
+      if (okText) {
+        okEl.textContent = okText;
+        okEl.classList.remove("hidden");
+        errEl.classList.add("hidden");
+      } else if (errText) {
+        errEl.textContent = errText;
+        errEl.classList.remove("hidden");
+        okEl.classList.add("hidden");
+      } else {
+        okEl.classList.add("hidden");
+        errEl.classList.add("hidden");
+      }
     }
 
     async function persistAnnouncements(list) {
       saveLocalAnnouncements(list);
-      const token = await getAdminToken();
-      if (!token) return false;
-      const res = await fetch(`${DB_URL}/announcements.json?auth=${encodeURIComponent(token)}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(list)
-      });
-      return res.ok;
+      let token = await getAdminToken(false);
+      if (!token) {
+        return { ok: false, reason: "Giriş sessiyası aktiv deyil. Yenidən daxil olun." };
+      }
+
+      try {
+        let res = await fetch(`${DB_URL}/announcements.json?auth=${encodeURIComponent(token)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(list)
+        });
+
+        if (res.status === 401) {
+          token = await getAdminToken(true);
+          if (!token) {
+            return { ok: false, reason: "Sessiyanın vaxtı bitib, yenidən daxil olun." };
+          }
+          res = await fetch(`${DB_URL}/announcements.json?auth=${encodeURIComponent(token)}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(list)
+          });
+        }
+
+        if (!res.ok) {
+          let detail = "";
+          try {
+            const errData = await res.json();
+            detail = errData && errData.error ? ` (${errData.error})` : "";
+          } catch {}
+          return { ok: false, reason: `Firebase bazaya yazma xətası [${res.status}]${detail}.` };
+        }
+
+        return { ok: true, reason: "" };
+      } catch (e) {
+        return { ok: false, reason: `Şəbəkə xətası: ${e && e.message ? e.message : ""}` };
+      }
     }
 
     function renderBoard() {
@@ -570,13 +654,18 @@
     }
 
     function showBoard() {
+      clearAnnForm();
+      showAdminStatus("", "");
       renderBoard();
       showSection("boardScreen");
+      fetchAnnouncements();
     }
 
     async function openAdmin() {
-      const token = await getAdminToken();
+      showAdminStatus("", "");
+      const token = await getAdminToken(false);
       if (token) {
+        await fetchAnnouncements();
         renderAdminItems();
         showSection("adminScreen");
         return;
@@ -612,6 +701,7 @@
         }
         saveAdminSession(data);
         document.getElementById("authPassword").value = "";
+        await fetchAnnouncements();
         renderAdminItems();
         showSection("adminScreen");
       } catch {
@@ -625,57 +715,112 @@
       showBoard();
     }
 
+    function clearAnnForm() {
+      editingAnnIdx = -1;
+      document.getElementById("annTitle").value = "";
+      document.getElementById("annDate").value = "";
+      document.getElementById("annText").value = "";
+      document.getElementById("annUrgent").checked = false;
+      document.getElementById("saveAnnBtn").textContent = "➕ Elanı əlavə et";
+      document.getElementById("cancelAnnEditBtn").classList.add("hidden");
+    }
+
+    function editAnnouncement(idx) {
+      const item = announcements[idx];
+      if (!item) return;
+      editingAnnIdx = idx;
+      document.getElementById("annTitle").value = item.title || "";
+      document.getElementById("annDate").value = item.date || "";
+      document.getElementById("annText").value = item.body || "";
+      document.getElementById("annUrgent").checked = Boolean(item.urgent);
+      document.getElementById("saveAnnBtn").textContent = "✓ Dəyişikliyi yadda saxla";
+      document.getElementById("cancelAnnEditBtn").classList.remove("hidden");
+      showAdminStatus("", "");
+      document.getElementById("annTitle").focus();
+    }
+
     async function addAnnouncement() {
       const title = document.getElementById("annTitle").value.trim();
       const date = document.getElementById("annDate").value.trim();
       const body = document.getElementById("annText").value.trim();
       const urgent = document.getElementById("annUrgent").checked;
-      const msg = document.getElementById("adminMsg");
-      msg.classList.add("hidden");
+      showAdminStatus("", "");
 
       if (!title && !body) {
         alert("Zəhmət olmasa elan başlığını və ya mətnini yazın.");
         return;
       }
 
+      const prevList = structuredClone(announcements);
+      const prevEditIdx = editingAnnIdx;
       const nowStr = new Date().toLocaleDateString("az-AZ");
-      announcements.unshift({
-        id: String(Date.now()),
-        title: title || "Elan",
-        body,
-        date: date || nowStr,
-        urgent
-      });
 
-      const savedRemote = await persistAnnouncements(announcements);
-      document.getElementById("annTitle").value = "";
-      document.getElementById("annDate").value = "";
-      document.getElementById("annText").value = "";
-      document.getElementById("annUrgent").checked = false;
+      if (editingAnnIdx >= 0 && editingAnnIdx < announcements.length) {
+        announcements[editingAnnIdx] = {
+          ...announcements[editingAnnIdx],
+          title: title || "Elan",
+          body,
+          date: date || announcements[editingAnnIdx].date || nowStr,
+          urgent
+        };
+      } else {
+        announcements.unshift({
+          id: String(Date.now()),
+          title: title || "Elan",
+          body,
+          date: date || nowStr,
+          urgent
+        });
+      }
 
-      renderAdminItems();
-      renderBoard();
-      msg.textContent = savedRemote
-        ? "✓ Elan yadda saxlanıldı və lövhədə dərc olundu."
-        : "✓ Elan bu cihazda yadda saxlanıldı.";
-      msg.classList.remove("hidden");
+      const result = await persistAnnouncements(announcements);
+      if (result.ok) {
+        clearAnnForm();
+        renderAdminItems();
+        renderBoard();
+        showAdminStatus("✓ Elan bazada saxlanıldı və lövhədə dərc olundu.");
+      } else {
+        announcements = prevList;
+        editingAnnIdx = prevEditIdx;
+        saveLocalAnnouncements(announcements);
+        renderAdminItems();
+        renderBoard();
+        showAdminStatus("", `✕ Bazaya yazılmadı: ${result.reason}`);
+      }
     }
 
     async function moveAnnouncement(idx, dir) {
       const target = idx + dir;
       if (target < 0 || target >= announcements.length) return;
+      const prevList = structuredClone(announcements);
       const temp = announcements[idx];
       announcements[idx] = announcements[target];
       announcements[target] = temp;
-      await persistAnnouncements(announcements);
+      const result = await persistAnnouncements(announcements);
+      if (!result.ok) {
+        announcements = prevList;
+        saveLocalAnnouncements(announcements);
+        showAdminStatus("", `✕ Sıra yenilənmədi: ${result.reason}`);
+      }
       renderAdminItems();
       renderBoard();
     }
 
     async function deleteAnnouncement(idx) {
       if (!confirm("Bu elanı silmək istəyirsiniz?")) return;
+      const prevList = structuredClone(announcements);
       announcements.splice(idx, 1);
-      await persistAnnouncements(announcements);
+      if (editingAnnIdx === idx) {
+        clearAnnForm();
+      }
+      const result = await persistAnnouncements(announcements);
+      if (result.ok) {
+        showAdminStatus("✓ Elan silindi.");
+      } else {
+        announcements = prevList;
+        saveLocalAnnouncements(announcements);
+        showAdminStatus("", `✕ Silinmədi: ${result.reason}`);
+      }
       renderAdminItems();
       renderBoard();
     }
@@ -692,15 +837,20 @@
         const row = document.createElement("div");
         row.className = "admin-item";
         row.innerHTML = `
-          <div>
-            <strong>${escapeHtml(item.title)}</strong>
-            ${item.date ? `<span style="color:#c9a266; font-size:0.86rem;"> (${escapeHtml(item.date)})</span>` : ""}
+          <div class="admin-item-header">
+            <div>
+              <strong>${escapeHtml(item.title || "Elan")}</strong>
+              ${item.date ? `<span style="color:#c9a266; font-size:0.86rem;"> (${escapeHtml(item.date)})</span>` : ""}
+              ${item.urgent ? `<span class="urgent-tag" style="margin-left:6px;">Vacib</span>` : ""}
+            </div>
+            <div class="admin-item-actions">
+              <button class="btn-small" type="button" onclick="editAnnouncement(${idx})">Dəyiş</button>
+              <button class="btn-small" type="button" onclick="moveAnnouncement(${idx}, -1)">↑</button>
+              <button class="btn-small" type="button" onclick="moveAnnouncement(${idx}, 1)">↓</button>
+              <button class="btn-small-del" type="button" onclick="deleteAnnouncement(${idx})">Sil</button>
+            </div>
           </div>
-          <div class="admin-item-actions">
-            <button class="btn-small" type="button" onclick="moveAnnouncement(${idx}, -1)">↑</button>
-            <button class="btn-small" type="button" onclick="moveAnnouncement(${idx}, 1)">↓</button>
-            <button class="btn-small-del" type="button" onclick="deleteAnnouncement(${idx})">Sil</button>
-          </div>
+          ${item.body ? `<div class="admin-item-body">${escapeHtml(item.body)}</div>` : `<div class="admin-item-body" style="color:#b5c7be;">Mətn daxil edilməyib.</div>`}
         `;
         listEl.appendChild(row);
       });
