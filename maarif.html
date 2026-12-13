@@ -1007,7 +1007,7 @@
 
   <script>
     const FIREBASE_API_KEY = "AIzaSyALW0hM-ObvvcWdfTELDHusDWwbjX9t5bA";
-    const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
+    const DB_URL = "https://resulullah-mescidi-default-rtdb.firebaseio.com";
 
     const STORAGE_CONFIG_KEY = "resulullah_klub_config_v31";
     const STORAGE_SCORES_KEY = "resulullah_klub_scores_v19";
@@ -1711,7 +1711,7 @@
       isSubmittingQuiz = false;
       isAdminTestMode = false;
       activeQuizQuestions = [];
-      const currentTag = String(config.updateTag || config.quizId || "init_001");
+      const currentTag = String(config.updateTag || cfg.quizId || "init_001");
       localStorage.setItem(STORAGE_SEEN_ROUND_KEY, currentTag);
       document.getElementById("homeErr").classList.add("hidden");
       refreshHome();
