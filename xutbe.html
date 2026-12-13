@@ -18,6 +18,7 @@
       --text: #f7efe2;
       --muted: #b9a892;
       --xutbe-body-size: 1.02rem;
+      --arabic-base-size: 1.3rem;
     }
 
     * {
@@ -186,7 +187,7 @@
     .admin-entry-content {
       font-size: var(--xutbe-body-size);
       color: var(--text);
-      line-height: 1.68;
+      line-height: 1.65;
       text-align: left;
       direction: ltr;
     }
@@ -196,9 +197,18 @@
       unicode-bidi: isolate;
       text-align: left;
       font-size: var(--xutbe-body-size);
-      line-height: 1.68;
+      line-height: 1.65;
       margin: 6px 0;
       white-space: pre-line;
+    }
+
+    /* Ərəb mətni və tərcüməsinin eyni qrafada birləşmiş bloku */
+    .bilingual-qrafa {
+      background: rgba(230, 195, 140, 0.06);
+      border: 1px solid rgba(230, 195, 140, 0.22);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin: 10px 0;
     }
 
     .arabic-box {
@@ -206,14 +216,22 @@
       unicode-bidi: isolate;
       text-align: center;
       font-family: "Geeza Pro", "Al Nile", "Damascus", "Traditional Arabic", "Amiri", "Noto Naskh Arabic", serif;
-      font-size: calc(var(--xutbe-body-size) * 1.18);
-      line-height: 1.85;
+      font-size: calc(var(--arabic-base-size) * (var(--xutbe-body-size) / 1.02rem));
+      line-height: 1.75;
       color: #ffe7b8;
-      background: rgba(230, 195, 140, 0.07);
-      border: 1px solid rgba(230, 195, 140, 0.2);
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin: 10px 0;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed rgba(230, 195, 140, 0.22);
+    }
+
+    .qrafa-translation {
+      direction: ltr;
+      unicode-bidi: isolate;
+      text-align: left;
+      font-size: var(--xutbe-body-size);
+      line-height: 1.62;
+      color: var(--text);
+      white-space: pre-line;
     }
 
     .advice-box {
@@ -224,7 +242,7 @@
       border-left: 3px solid var(--gold);
       font-size: var(--xutbe-body-size);
       color: #f3e5c8;
-      line-height: 1.66;
+      line-height: 1.65;
       text-align: left;
       direction: ltr;
     }
@@ -588,8 +606,7 @@
       return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(str || "");
     }
 
-    // Yalnız ərəb mətnlərini («...» və ya ərəb simvolları olan hissələri) sağdan-sola ayırır,
-    // Azərbaycan mətnini isə olduğu kimi sola hizalanmış normal mətn saxlayır.
+    // Ərəb mətni və onun tərcüməsini eyni qrafa (.bilingual-qrafa) daxilində birləşdirir
     function formatRichText(rawText) {
       const normalized = String(rawText || "").replace(/\r\n?/g, "\n").trim();
       if (!normalized) return "";
@@ -597,23 +614,40 @@
       const pieces = normalized.split(/(«[^»]*»|[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+(?:\s+[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+)*)/g);
 
       let html = "";
+      let pendingArabic = null;
+
+      function flushPendingArabic(translationText = "") {
+        if (!pendingArabic) return;
+        const cleanTrans = String(translationText || "").trim();
+        html += `
+          <div class="bilingual-qrafa">
+            <div class="arabic-box" dir="rtl" lang="ar">${escapeHtml(pendingArabic)}</div>
+            ${cleanTrans ? `<div class="qrafa-translation">${escapeHtml(cleanTrans)}</div>` : ""}
+          </div>
+        `;
+        pendingArabic = null;
+      }
+
       pieces.forEach(part => {
         if (!part) return;
         const trimmed = part.trim();
-        if (!trimmed) {
-          if (html && !html.endsWith("</div>")) {
-            html += " ";
-          }
-          return;
-        }
+        if (!trimmed) return;
 
         if (hasArabicChars(trimmed)) {
-          const cleanArabic = trimmed.replace(/^«+|»+$/g, "").trim();
-          html += `<div class="arabic-box" dir="rtl" lang="ar">${escapeHtml(cleanArabic)}</div>`;
+          if (pendingArabic) {
+            flushPendingArabic("");
+          }
+          pendingArabic = trimmed.replace(/^«+|»+$/g, "").trim();
+        } else if (pendingArabic) {
+          flushPendingArabic(trimmed);
         } else {
-          html += `<div class="az-para">${escapeHtml(part)}</div>`;
+          html += `<div class="az-para">${escapeHtml(trimmed)}</div>`;
         }
       });
+
+      if (pendingArabic) {
+        flushPendingArabic("");
+      }
 
       return html;
     }
