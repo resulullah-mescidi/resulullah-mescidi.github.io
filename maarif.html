@@ -831,6 +831,7 @@
       <div class="info-box">
         <h2 id="finalScoreTitle">0 / 14 xal</h2>
         <p id="finalScoreSub">Cavabınız qeydə alındı. Aşağıda sualları, öz cavabınızı və qısa izahları nəzərdən keçirərək səhvlərinizi dəqiqləşdirə bilərsiniz.</p>
+        <div id="syncStatusNote" class="msg-ok hidden" style="margin-top:10px;"></div>
       </div>
 
       <div id="reviewBox" class="review-list"></div>
@@ -854,7 +855,10 @@
     <section id="adminScreen" class="card hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
         <h2 style="margin-bottom:0;">İdarəçi paneli</h2>
-        <button type="button" class="btn-small" onclick="signOutAdmin()">Çıxış et</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-small" onclick="renderAdminLeaderboards()">🔄 Nəticələri yenilə</button>
+          <button type="button" class="btn-small" onclick="signOutAdmin()">Çıxış et</button>
+        </div>
       </div>
 
       <label for="adminStatus">Yarışma vəziyyəti</label>
@@ -1711,7 +1715,7 @@
       isSubmittingQuiz = false;
       isAdminTestMode = false;
       activeQuizQuestions = [];
-      const currentTag = String(config.updateTag || cfg.quizId || "init_001");
+      const currentTag = String(config.updateTag || config.quizId || "init_001");
       localStorage.setItem(STORAGE_SEEN_ROUND_KEY, currentTag);
       document.getElementById("homeErr").classList.add("hidden");
       refreshHome();
@@ -2177,10 +2181,15 @@
       const total = activeQuizQuestions.length;
       const normName = normalizeName(currentPlayer);
       const localKey = `resulullah_done_${currentQuizId}_${normName}`;
+      const syncNoteEl = document.getElementById("syncStatusNote");
+      if (syncNoteEl) {
+        syncNoteEl.classList.add("hidden");
+        syncNoteEl.className = "msg-ok hidden";
+      }
 
-      if (!isAdminTestMode && localStorage.getItem(localKey) !== "1") {
-        localStorage.setItem(localKey, "1");
+      let dbSavedOk = false;
 
+      if (!isAdminTestMode) {
         const now = new Date();
         const dateStr = now.toLocaleDateString("az-AZ") + " " + now.toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" });
 
@@ -2205,13 +2214,30 @@
 
         try {
           await dbPost("scores", entry, false);
-        } catch {}
+          localStorage.setItem(localKey, "1");
+          dbSavedOk = true;
+        } catch {
+          dbSavedOk = false;
+        }
       }
 
       document.getElementById("finalScoreTitle").textContent = `${score} / ${total} xal`;
-      document.getElementById("finalScoreSub").textContent = isAdminTestMode
-        ? "İdarəçi sınağı başa çatdı (nəticə bazaya yazılmadı). Aşağıda sualları və qısa izahları nəzərdən keçirə bilərsiniz."
-        : "Cavabınız qeydə alındı. Aşağıda sualları, öz cavabınızı və qısa izahları nəzərdən keçirərək səhvlərinizi dəqiqləşdirə bilərsiniz.";
+      if (isAdminTestMode) {
+        document.getElementById("finalScoreSub").textContent = "İdarəçi sınağı başa çatdı (nəticə bazaya yazılmadı). Aşağıda sualları və qısa izahları nəzərdən keçirə bilərsiniz.";
+      } else if (dbSavedOk) {
+        document.getElementById("finalScoreSub").textContent = "Cavabınız bazada qeydə alındı. Aşağıda sualları, öz cavabınızı və qısa izahları nəzərdən keçirərək səhvlərinizi dəqiqləşdirə bilərsiniz.";
+        if (syncNoteEl) {
+          syncNoteEl.textContent = "✓ Nəticə Firebase bazasına uğurla göndərildi.";
+          syncNoteEl.className = "msg-ok";
+        }
+      } else {
+        document.getElementById("finalScoreSub").textContent = "Cavabınız telefon yaddaşında saxlandı, lakin bazaya göndərilməsində problem yarandı. Firebase Rules qaydasını yoxlayın.";
+        if (syncNoteEl) {
+          syncNoteEl.textContent = "✕ Bazaya yazılmadı: Realtime Database-də 'scores' qovluğu üçün yazma icazəsini yoxlayın.";
+          syncNoteEl.className = "msg-err";
+        }
+      }
+
       renderParticipantReview(answerLog);
       showScreen("resultScreen");
     }
