@@ -1,8 +1,8 @@
-const CACHE_NAME = "resulullah-maarif-v18";
+const CACHE_NAME = "resulullah-maarif-v19";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
-  "./Elanlar.html",
+  "./elanlar.html",
   "./meclisler.html",
   "./namaz-teqvim.html",
   "./quran.html",
