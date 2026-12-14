@@ -790,23 +790,27 @@
       const dhuhrHours = 12 + reg.tz - (reg.lon / 15) - eqT;
       const sunriseHours = dhuhrHours - hourAngle(latRad, decl, 90.833);
       const sunsetHours = dhuhrHours + hourAngle(latRad, decl, 90.833);
-      const fajrHours = dhuhrHours - hourAngle(latRad, decl, 107.7);
+      const fajrHours = dhuhrHours - hourAngle(latRad, decl, 106.5);
 
       const cotAsr = 1 + Math.tan(Math.abs(latRad - decl));
       const asrAngleDeg = rad2deg(Math.atan(1 / cotAsr));
       const asrHours = dhuhrHours + hourAngle(latRad, decl, 90 - asrAngleDeg);
 
-      const maghribHours = sunsetHours + (14 / 60);
+      const maghribHours = sunsetHours + (16 / 60);
       const ishaHours = sunsetHours + (52 / 60);
 
       const adj = adjObj || EMPTY_ADJ;
+      const fajrMins = fajrHours * 60 + (Number(adj.fajr) || 0);
+      const maghribMins = maghribHours * 60 + (Number(adj.maghrib) || 0);
 
       return {
-        fajr: formatMinutesToHM(fajrHours * 60 + (Number(adj.fajr) || 0)),
+        imsak: formatMinutesToHM(fajrMins - 5),
+        fajr: formatMinutesToHM(fajrMins),
         sunrise: formatMinutesToHM(sunriseHours * 60 + (Number(adj.sunrise) || 0)),
         dhuhr: formatMinutesToHM(dhuhrHours * 60 + (Number(adj.dhuhr) || 0)),
         asr: formatMinutesToHM(asrHours * 60 + (Number(adj.asr) || 0)),
-        maghrib: formatMinutesToHM(maghribHours * 60 + (Number(adj.maghrib) || 0)),
+        sunset: formatMinutesToHM(sunsetHours * 60),
+        maghrib: formatMinutesToHM(maghribMins),
         isha: formatMinutesToHM(ishaHours * 60 + (Number(adj.isha) || 0))
       };
     }
@@ -919,12 +923,14 @@
       }
 
       const allPrayers = [
-        { key: "fajr", name: "Sübh", time: computed.fajr, countForNext: true },
-        { key: "sunrise", name: "Gün çıxır", time: computed.sunrise, countForNext: false },
-        { key: "dhuhr", name: "Zöhr", time: computed.dhuhr, countForNext: true },
-        { key: "asr", name: "Əsr", time: computed.asr, countForNext: !hideAsrIsha, hiddenByToggle: hideAsrIsha },
-        { key: "maghrib", name: "Şam", time: computed.maghrib, countForNext: true },
-        { key: "isha", name: "İşa", time: computed.isha, countForNext: !hideAsrIsha, hiddenByToggle: hideAsrIsha }
+        { key: "imsak", name: "İmsak", time: computed.imsak, countForNext: false, triggerAzan: false },
+        { key: "fajr", name: "Sübh", time: computed.fajr, countForNext: true, triggerAzan: true },
+        { key: "sunrise", name: "Gün çıxır", time: computed.sunrise, countForNext: false, triggerAzan: false },
+        { key: "dhuhr", name: "Zöhr", time: computed.dhuhr, countForNext: true, triggerAzan: true },
+        { key: "asr", name: "Əsr", time: computed.asr, countForNext: !hideAsrIsha, hiddenByToggle: hideAsrIsha, triggerAzan: !hideAsrIsha },
+        { key: "sunset", name: "Gün batır", time: computed.sunset, countForNext: false, triggerAzan: false },
+        { key: "maghrib", name: "Şam / İftar", time: computed.maghrib, countForNext: true, triggerAzan: true },
+        { key: "isha", name: "İşa", time: computed.isha, countForNext: !hideAsrIsha, hiddenByToggle: hideAsrIsha, triggerAzan: !hideAsrIsha }
       ];
 
       const nowMins = now.getHours() * 60 + now.getMinutes();
@@ -966,8 +972,9 @@
         grid.appendChild(div);
       });
 
-      const currentStamp = `${now.toDateString()}_${pad(now.getHours())}:${pad(now.getMinutes())}`;
-      const matchPrayer = candidates.find(p => p.time === `${pad(now.getHours())}:${pad(now.getMinutes())}`);
+      const currentHM = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const currentStamp = `${now.toDateString()}_${currentHM}`;
+      const matchPrayer = allPrayers.find(p => !p.hiddenByToggle && p.triggerAzan && p.time === currentHM);
       if (autoAzanAlert && matchPrayer && currentStamp !== lastTriggeredPrayerKey) {
         lastTriggeredPrayerKey = currentStamp;
         document.getElementById("azanStatusLabel").textContent = `${matchPrayer.name} namazının vaxtı daxil oldu (${matchPrayer.time})`;
