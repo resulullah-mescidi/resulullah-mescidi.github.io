@@ -476,7 +476,7 @@
         </div>
         <div class="summary-box">
           <div class="summary-label">Bölgə</div>
-          <div class="summary-val" id="regionDisplay">Bakı / Abşeron</div>
+          <div class="summary-val" id="regionDisplay">Bakı</div>
           <div class="summary-sub" id="clockDisplay">—</div>
         </div>
         <div class="summary-box">
@@ -489,8 +489,8 @@
       <div id="todayEventBanner" class="alert-banner hidden"></div>
 
       <div id="draftTimesBanner" class="draft-banner hidden">
-        <span><strong>Sınaq rejimi:</strong> Seçilmiş bölgə üçün yeni namaz vaxtları qaralamadadır (yalnız siz görürsünüz).</span>
-        <button type="button" class="btn-small-pub" onclick="publishRegionTimes()">İctimaiyyətə aç</button>
+        <span><strong>Sınaq rejimi:</strong> Seçilmiş bölgə üçün düzəliş qaralamadadır (yalnız siz görürsünüz).</span>
+        <button type="button" class="btn-small-pub" onclick="publishRegionAdjustments()">İctimaiyyətə aç</button>
       </div>
 
       <div class="toolbar">
@@ -518,7 +518,7 @@
         <div class="azan-controls">
           <select id="azanStyleSelect" style="width:auto;" onchange="changeAzanStyle()">
             <option value="shia" selected>Şiə azanı (./azan-shia.mp3)</option>
-            <option value="standard">Ümumi azan (./azan.mp3)</option>
+            <option value="sunni">Sünni azanı (./azan-sunni.mp3)</option>
           </select>
           <button type="button" class="btn-pill active" id="playAzanBtn" onclick="toggleAzanAudio()">▶ Azan oxut</button>
           <button type="button" class="btn-pill" id="autoAzanAlertBtn" onclick="toggleAutoAzanAlert()">🔔 Vaxt xəbərdarlığı: Açıq</button>
@@ -539,7 +539,7 @@
     </section>
 
     <section id="adminBox" class="card hidden">
-      <h2>İdarəçi Paneli (Sınaq / Qaralama və Dərc)</h2>
+      <h2>İdarəçi Paneli (Avtomatik + Dəqiqə Düzəlişi və Dərc)</h2>
 
       <div id="loginStep">
         <label for="adminEmailInput">İdarəçi E-poçtu</label>
@@ -558,35 +558,35 @@
           <button type="button" class="btn-small-del" onclick="logoutAdmin()">Çıxış et</button>
         </div>
 
-        <h2 style="margin-top:14px;">Seçilmiş Bölgənin Namaz Vaxtlarını Yenilə</h2>
+        <h2 style="margin-top:14px;">Seçilmiş Bölgə Üçün Avtomatik Vaxt Düzəlişi (Dəqiqə ilə, məs: -5 və ya +2)</h2>
         <div class="form-row">
           <div>
-            <label for="tFajr">Sübh</label>
-            <input type="text" id="tFajr" placeholder="06:17" />
+            <label for="adjFajr">Sübh fərqi (dəq)</label>
+            <input type="number" id="adjFajr" step="1" placeholder="0" />
           </div>
           <div>
-            <label for="tSunrise">Gün çıxır</label>
-            <input type="text" id="tSunrise" placeholder="07:48" />
+            <label for="adjSunrise">Gün çıxır fərqi (dəq)</label>
+            <input type="number" id="adjSunrise" step="1" placeholder="0" />
           </div>
         </div>
         <div class="form-row">
           <div>
-            <label for="tDhuhr">Zöhr</label>
-            <input type="text" id="tDhuhr" placeholder="12:40" />
+            <label for="adjDhuhr">Zöhr fərqi (dəq)</label>
+            <input type="number" id="adjDhuhr" step="1" placeholder="-4" />
           </div>
           <div>
-            <label for="tAsr">Əsr</label>
-            <input type="text" id="tAsr" placeholder="15:01" />
+            <label for="adjAsr">Əsr fərqi (dəq)</label>
+            <input type="number" id="adjAsr" step="1" placeholder="0" />
           </div>
         </div>
         <div class="form-row">
           <div>
-            <label for="tMaghrib">Şam</label>
-            <input type="text" id="tMaghrib" placeholder="17:21" />
+            <label for="adjMaghrib">Şam fərqi (dəq)</label>
+            <input type="number" id="adjMaghrib" step="1" placeholder="0" />
           </div>
           <div>
-            <label for="tIsha">İşa</label>
-            <input type="text" id="tIsha" placeholder="18:47" />
+            <label for="adjIsha">İşa fərqi (dəq)</label>
+            <input type="number" id="adjIsha" step="1" placeholder="0" />
           </div>
         </div>
 
@@ -596,8 +596,8 @@
         </label>
 
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn-secondary" onclick="saveRegionTimes()">Vaxtları yadda saxla</button>
-          <button type="button" class="btn-small-pub" style="margin-top:12px;" onclick="publishRegionTimes()">Namaz vaxtlarını ictimaiyyətə aç</button>
+          <button type="button" class="btn-secondary" onclick="saveRegionAdjustments()">Düzəlişi yadda saxla</button>
+          <button type="button" class="btn-small-pub" style="margin-top:12px;" onclick="publishRegionAdjustments()">İctimaiyyətə aç</button>
         </div>
 
         <h2 style="margin-top:20px;">Hicri Gün Düzəlişi (-1 / 0 / +1 gün)</h2>
@@ -664,13 +664,15 @@
     const HIDE_ASR_ISHA_KEY = "resulullah_hide_asr_isha_v1";
     const AZAN_STYLE_KEY = "resulullah_azan_style_v1";
     const AUTO_AZAN_KEY = "resulullah_auto_azan_v1";
-    const LOCAL_CAL_KEY = "resulullah_namaz_teqvim_v2";
+    const LOCAL_CAL_KEY = "resulullah_namaz_teqvim_v3";
 
-    const DEFAULT_TIMES = {
-      baku: { label: "Bakı", fajr: "06:17", sunrise: "07:48", dhuhr: "12:40", asr: "15:01", maghrib: "17:21", isha: "18:47", draft: null },
-      sumqayit: { label: "Sumqayıt", fajr: "06:18", sunrise: "07:49", dhuhr: "12:41", asr: "15:02", maghrib: "17:22", isha: "18:48", draft: null },
-      absheron: { label: "Abşeron", fajr: "06:17", sunrise: "07:48", dhuhr: "12:40", asr: "15:01", maghrib: "17:21", isha: "18:47", draft: null }
+    const REGIONS = {
+      baku: { label: "Bakı", lat: 40.4093, lon: 49.8671, tz: 4 },
+      sumqayit: { label: "Sumqayıt", lat: 40.5897, lon: 49.6686, tz: 4 },
+      absheron: { label: "Abşeron", lat: 40.4600, lon: 49.7300, tz: 4 }
     };
+
+    const EMPTY_ADJ = { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 };
 
     const DEFAULT_EVENTS = [
       { id: "e1", title: "İmam Məhəmməd Baqir (ə.) — Mövlud", hijri: "1 Rəcəb", category: "mövlud", note: "Beşinci İmamın (ə.) doğum günü", isPublished: true },
@@ -710,14 +712,19 @@
     let currentUser = null;
 
     let calState = {
-      times: JSON.parse(JSON.stringify(DEFAULT_TIMES)),
+      adjustments: {
+        baku: { ...EMPTY_ADJ, draft: null },
+        sumqayit: { ...EMPTY_ADJ, draft: null },
+        absheron: { ...EMPTY_ADJ, draft: null }
+      },
       hijriOffset: 0,
       events: DEFAULT_EVENTS.map(e => ({ ...e }))
     };
 
     let selectedRegion = localStorage.getItem(REGION_PREF_KEY) || "baku";
     let hideAsrIsha = localStorage.getItem(HIDE_ASR_ISHA_KEY) === "1";
-    let azanStyle = localStorage.getItem(AZAN_STYLE_KEY) || "shia";
+    const savedAzanStyle = localStorage.getItem(AZAN_STYLE_KEY);
+    let azanStyle = savedAzanStyle === "sunni" ? "sunni" : "shia";
     let autoAzanAlert = localStorage.getItem(AUTO_AZAN_KEY) !== "0";
     let eventFilter = "all";
     let lastTriggeredPrayerKey = "";
@@ -735,10 +742,79 @@
       return Boolean(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
     }
 
-    function getEffectiveRegionTimes(regionKey) {
-      const base = { ...(DEFAULT_TIMES[regionKey] || DEFAULT_TIMES.baku), ...((calState.times && calState.times[regionKey]) || {}) };
+    function deg2rad(d) { return d * Math.PI / 180; }
+    function rad2deg(r) { return r * 180 / Math.PI; }
+
+    function julianDate(year, month, day) {
+      if (month <= 2) {
+        year -= 1;
+        month += 12;
+      }
+      const A = Math.floor(year / 100);
+      const B = 2 - A + Math.floor(A / 4);
+      return Math.floor(365.25 * (year + 4716)) + Math.floor(30.6001 * (month + 1)) + day + B - 1524.5;
+    }
+
+    function sunPosition(jd) {
+      const D = jd - 2451545.0;
+      const g = deg2rad((357.529 + 0.98560028 * D) % 360);
+      const q = (280.459 + 0.98564736 * D) % 360;
+      const L = deg2rad((q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) % 360);
+      const e = deg2rad(23.439 - 0.00000036 * D);
+      const RA = rad2deg(Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L))) / 15;
+      const eqT = (q / 15) - ((RA % 24 + 24) % 24);
+      const decl = Math.asin(Math.sin(e) * Math.sin(L));
+      return { decl, eqT };
+    }
+
+    function hourAngle(latRad, declRad, angleDeg) {
+      const cosH = (Math.cos(deg2rad(angleDeg)) - Math.sin(latRad) * Math.sin(declRad)) /
+                   (Math.cos(latRad) * Math.cos(declRad));
+      const clamped = Math.max(-1, Math.min(1, cosH));
+      return rad2deg(Math.acos(clamped)) / 15;
+    }
+
+    function formatMinutesToHM(totalMins) {
+      const mins = ((Math.round(totalMins) % 1440) + 1440) % 1440;
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+
+    function computeAutoPrayers(dateObj, regionKey, adjObj) {
+      const reg = REGIONS[regionKey] || REGIONS.baku;
+      const jd = julianDate(dateObj.getFullYear(), dateObj.getMonth() + 1, dateObj.getDate());
+      const { decl, eqT } = sunPosition(jd);
+      const latRad = deg2rad(reg.lat);
+
+      const dhuhrHours = 12 + reg.tz - (reg.lon / 15) - eqT;
+      const sunriseHours = dhuhrHours - hourAngle(latRad, decl, 90.833);
+      const sunsetHours = dhuhrHours + hourAngle(latRad, decl, 90.833);
+      const fajrHours = dhuhrHours - hourAngle(latRad, decl, 107.7);
+
+      const cotAsr = 1 + Math.tan(Math.abs(latRad - decl));
+      const asrAngleDeg = rad2deg(Math.atan(1 / cotAsr));
+      const asrHours = dhuhrHours + hourAngle(latRad, decl, 90 - asrAngleDeg);
+
+      const maghribHours = sunsetHours + (14 / 60);
+      const ishaHours = sunsetHours + (52 / 60);
+
+      const adj = adjObj || EMPTY_ADJ;
+
+      return {
+        fajr: formatMinutesToHM(fajrHours * 60 + (Number(adj.fajr) || 0)),
+        sunrise: formatMinutesToHM(sunriseHours * 60 + (Number(adj.sunrise) || 0)),
+        dhuhr: formatMinutesToHM(dhuhrHours * 60 + (Number(adj.dhuhr) || 0)),
+        asr: formatMinutesToHM(asrHours * 60 + (Number(adj.asr) || 0)),
+        maghrib: formatMinutesToHM(maghribHours * 60 + (Number(adj.maghrib) || 0)),
+        isha: formatMinutesToHM(ishaHours * 60 + (Number(adj.isha) || 0))
+      };
+    }
+
+    function getEffectiveRegionAdjustments(regionKey) {
+      const base = { ...EMPTY_ADJ, ...((calState.adjustments && calState.adjustments[regionKey]) || {}) };
       if (isAuthorizedAdmin(currentUser) && base.draft && typeof base.draft === "object") {
-        return { ...base, ...base.draft, _hasDraft: true };
+        return { ...EMPTY_ADJ, ...base.draft, _hasDraft: true };
       }
       return { ...base, _hasDraft: Boolean(base.draft && typeof base.draft === "object") };
     }
@@ -754,22 +830,34 @@
     function getHijriInfo(offsetDays = 0) {
       const targetDate = new Date(Date.now() + offsetDays * 86400000);
       try {
-        const parts = new Intl.DateTimeFormat("az-u-ca-islamic-umalqura", {
+        const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
           day: "numeric",
-          month: "long",
+          month: "numeric",
           year: "numeric"
         }).formatToParts(targetDate);
 
-        const dayPart = parts.find(p => p.type === "day")?.value || "";
-        const monthPart = parts.find(p => p.type === "month")?.value || "";
-        const yearPart = parts.find(p => p.type === "year")?.value || "";
-        const formatted = `${dayPart} ${monthPart} ${yearPart}`.trim();
-        const shortDayMonth = `${dayPart} ${monthPart}`.toLowerCase();
-        return { formatted, shortDayMonth, dateObj: targetDate };
-      } catch {
-        const fallback = targetDate.toLocaleDateString("az-AZ");
-        return { formatted: fallback, shortDayMonth: fallback.toLowerCase(), dateObj: targetDate };
-      }
+        const dayNum = Number(parts.find(p => p.type === "day")?.value);
+        const monthNum = Number(parts.find(p => p.type === "month")?.value);
+        const yearNum = Number(parts.find(p => p.type === "year")?.value);
+
+        const hijriMonthsAz = [
+          "Məhərrəm", "Səfər", "Rəbiüləvvəl", "Rəbiülaxır",
+          "Cəmadiyüləvvəl", "Cəmadiyüs-sani", "Rəcəb", "Şaban",
+          "Ramazan", "Şəvval", "Zilqədə", "Zilhiccə"
+        ];
+
+        if (dayNum && monthNum && yearNum && hijriMonthsAz[monthNum - 1]) {
+          const monthName = hijriMonthsAz[monthNum - 1];
+          return {
+            formatted: `${dayNum} ${monthName} ${yearNum}`,
+            shortDayMonth: `${dayNum} ${monthName}`.toLowerCase(),
+            dateObj: targetDate
+          };
+        }
+      } catch {}
+
+      const fallback = targetDate.toLocaleDateString("az-AZ");
+      return { formatted: fallback, shortDayMonth: fallback.toLowerCase(), dateObj: targetDate };
     }
 
     function parseTimeToMinutes(hm) {
@@ -804,11 +892,14 @@
         banner.classList.add("hidden");
       }
 
-      const reg = getEffectiveRegionTimes(selectedRegion);
-      document.getElementById("regionDisplay").textContent = reg.label;
+      const regMeta = REGIONS[selectedRegion] || REGIONS.baku;
+      document.getElementById("regionDisplay").textContent = regMeta.label;
+
+      const effAdj = getEffectiveRegionAdjustments(selectedRegion);
+      const computed = computeAutoPrayers(now, selectedRegion, effAdj);
 
       const draftTimesBanner = document.getElementById("draftTimesBanner");
-      if (isAuthorizedAdmin(currentUser) && reg._hasDraft) {
+      if (isAuthorizedAdmin(currentUser) && effAdj._hasDraft) {
         draftTimesBanner.classList.remove("hidden");
       } else {
         draftTimesBanner.classList.add("hidden");
@@ -820,20 +911,20 @@
 
       const asrIshaBtn = document.getElementById("toggleAsrIshaBtn");
       if (hideAsrIsha) {
-        asrIshaBtn.textContent = "Əsr və İşa: Söndürülüb (Aç)";
+        asrIshaBtn.textContent = "Əsr və İşa: Söndürülüb (Əhli-şiə rejimi — Aç)";
         asrIshaBtn.classList.add("off");
       } else {
-        asrIshaBtn.textContent = "Əsr və İşa: Aktiv (Söndür)";
+        asrIshaBtn.textContent = "Əsr və İşa: Aktiv (Əhli-şiə üçün söndür)";
         asrIshaBtn.classList.remove("off");
       }
 
       const allPrayers = [
-        { key: "fajr", name: "Sübh", time: reg.fajr, countForNext: true },
-        { key: "sunrise", name: "Gün çıxır", time: reg.sunrise, countForNext: false },
-        { key: "dhuhr", name: "Zöhr", time: reg.dhuhr, countForNext: true },
-        { key: "asr", name: "Əsr", time: reg.asr, countForNext: !hideAsrIsha, hiddenByToggle: hideAsrIsha },
-        { key: "maghrib", name: "Şam", time: reg.maghrib, countForNext: true },
-        { key: "isha", name: "İşa", time: reg.isha, countForNext: !hideAsrIsha, hiddenByToggle: hideAsrIsha }
+        { key: "fajr", name: "Sübh", time: computed.fajr, countForNext: true },
+        { key: "sunrise", name: "Gün çıxır", time: computed.sunrise, countForNext: false },
+        { key: "dhuhr", name: "Zöhr", time: computed.dhuhr, countForNext: true },
+        { key: "asr", name: "Əsr", time: computed.asr, countForNext: !hideAsrIsha, hiddenByToggle: hideAsrIsha },
+        { key: "maghrib", name: "Şam", time: computed.maghrib, countForNext: true },
+        { key: "isha", name: "İşa", time: computed.isha, countForNext: !hideAsrIsha, hiddenByToggle: hideAsrIsha }
       ];
 
       const nowMins = now.getHours() * 60 + now.getMinutes();
@@ -927,21 +1018,24 @@
     }
 
     function getAzanSrc() {
-      return azanStyle === "shia" ? "./azan-shia.mp3" : "./azan.mp3";
+      return azanStyle === "sunni" ? "./azan-sunni.mp3" : "./azan-shia.mp3";
+    }
+
+    function getAzanLabel() {
+      return azanStyle === "sunni" ? "Sünni Azanı" : "Şiə Azanı";
     }
 
     function syncAzanUi() {
       const select = document.getElementById("azanStyleSelect");
       select.value = azanStyle;
-      document.getElementById("azanTitleLabel").textContent =
-        azanStyle === "shia" ? "Şiə Azanı" : "Ümumi Azan";
+      document.getElementById("azanTitleLabel").textContent = getAzanLabel();
 
       const autoBtn = document.getElementById("autoAzanAlertBtn");
       autoBtn.textContent = autoAzanAlert ? "🔔 Vaxt xəbərdarlığı: Açıq" : "🔕 Vaxt xəbərdarlığı: Bağlı";
     }
 
     function changeAzanStyle() {
-      azanStyle = document.getElementById("azanStyleSelect").value;
+      azanStyle = document.getElementById("azanStyleSelect").value === "sunni" ? "sunni" : "shia";
       localStorage.setItem(AZAN_STYLE_KEY, azanStyle);
       const audio = document.getElementById("azanAudio");
       audio.pause();
@@ -953,18 +1047,18 @@
     async function playSelectedAzan(silentFail = false) {
       const audio = document.getElementById("azanAudio");
       const btn = document.getElementById("playAzanBtn");
-      audio.src = getAzanSrc();
+      const src = getAzanSrc();
+      audio.src = src;
       try {
         await audio.play();
         btn.textContent = "⏹ Dayandır";
-        document.getElementById("azanStatusLabel").textContent =
-          `${azanStyle === "shia" ? "Şiə azanı" : "Azan"} səsləndirilir...`;
+        document.getElementById("azanStatusLabel").textContent = `${getAzanLabel()} səsləndirilir...`;
       } catch {
         btn.textContent = "▶ Azan oxut";
         document.getElementById("azanStatusLabel").textContent =
-          "Səs faylı tapılmadı və ya brauzer səsi blokladı (./azan-shia.mp3 faylını yoxlayın)";
+          `Səs faylı tapılmadı və ya brauzer səsi blokladı (${src} faylını yoxlayın)`;
         if (!silentFail) {
-          alert("Azan səsi oxudula bilmədi. Faylın adını və brauzer səs icazəsini yoxlayın.");
+          alert(`Azan səsi oxudula bilmədi (${src}). Faylın adını və brauzer səs icazəsini yoxlayın.`);
         }
       }
     }
@@ -991,7 +1085,7 @@
     function selectRegion(region) {
       selectedRegion = region;
       localStorage.setItem(REGION_PREF_KEY, region);
-      fillAdminRegionInputs();
+      fillAdminAdjustInputs();
       renderClockAndPrayers();
     }
 
@@ -1008,16 +1102,21 @@
 
     function normalizeState(raw) {
       const parsed = raw && typeof raw === "object" ? raw : {};
-      const mergedTimes = {};
-      Object.keys(DEFAULT_TIMES).forEach(k => {
-        mergedTimes[k] = { ...DEFAULT_TIMES[k], ...((parsed.times && parsed.times[k]) || {}) };
+      const mergedAdj = {};
+      Object.keys(REGIONS).forEach(k => {
+        const src = (parsed.adjustments && parsed.adjustments[k]) || {};
+        mergedAdj[k] = {
+          ...EMPTY_ADJ,
+          ...src,
+          draft: src.draft && typeof src.draft === "object" ? { ...EMPTY_ADJ, ...src.draft } : null
+        };
       });
       const eventsList = Array.isArray(parsed.events) && parsed.events.length
         ? parsed.events.map(ev => ({ ...ev, isPublished: ev.isPublished !== false }))
         : DEFAULT_EVENTS.map(e => ({ ...e }));
 
       return {
-        times: mergedTimes,
+        adjustments: mergedAdj,
         hijriOffset: Number(parsed.hijriOffset) || 0,
         events: eventsList
       };
@@ -1043,7 +1142,7 @@
       } catch {}
 
       document.getElementById("hijriOffsetSelect").value = String(calState.hijriOffset);
-      fillAdminRegionInputs();
+      fillAdminAdjustInputs();
       syncAzanUi();
       renderClockAndPrayers();
       renderEvents();
@@ -1078,64 +1177,62 @@
       }
     }
 
-    function fillAdminRegionInputs() {
-      const reg = getEffectiveRegionTimes(selectedRegion);
-      document.getElementById("tFajr").value = reg.fajr || "";
-      document.getElementById("tSunrise").value = reg.sunrise || "";
-      document.getElementById("tDhuhr").value = reg.dhuhr || "";
-      document.getElementById("tAsr").value = reg.asr || "";
-      document.getElementById("tMaghrib").value = reg.maghrib || "";
-      document.getElementById("tIsha").value = reg.isha || "";
+    function fillAdminAdjustInputs() {
+      const adj = getEffectiveRegionAdjustments(selectedRegion);
+      document.getElementById("adjFajr").value = adj.fajr ?? 0;
+      document.getElementById("adjSunrise").value = adj.sunrise ?? 0;
+      document.getElementById("adjDhuhr").value = adj.dhuhr ?? 0;
+      document.getElementById("adjAsr").value = adj.asr ?? 0;
+      document.getElementById("adjMaghrib").value = adj.maghrib ?? 0;
+      document.getElementById("adjIsha").value = adj.isha ?? 0;
     }
 
-    async function saveRegionTimes() {
-      const base = { ...(DEFAULT_TIMES[selectedRegion] || DEFAULT_TIMES.baku), ...((calState.times && calState.times[selectedRegion]) || {}) };
-      const draftOnly = document.getElementById("timesDraftOnlyCheck").checked;
-      const values = {
-        fajr: document.getElementById("tFajr").value.trim(),
-        sunrise: document.getElementById("tSunrise").value.trim(),
-        dhuhr: document.getElementById("tDhuhr").value.trim(),
-        asr: document.getElementById("tAsr").value.trim(),
-        maghrib: document.getElementById("tMaghrib").value.trim(),
-        isha: document.getElementById("tIsha").value.trim()
+    function readAdjustForm() {
+      return {
+        fajr: Number(document.getElementById("adjFajr").value) || 0,
+        sunrise: Number(document.getElementById("adjSunrise").value) || 0,
+        dhuhr: Number(document.getElementById("adjDhuhr").value) || 0,
+        asr: Number(document.getElementById("adjAsr").value) || 0,
+        maghrib: Number(document.getElementById("adjMaghrib").value) || 0,
+        isha: Number(document.getElementById("adjIsha").value) || 0
       };
+    }
+
+    async function saveRegionAdjustments() {
+      const base = { ...EMPTY_ADJ, ...((calState.adjustments && calState.adjustments[selectedRegion]) || {}) };
+      const draftOnly = document.getElementById("timesDraftOnlyCheck").checked;
+      const values = readAdjustForm();
+      const label = (REGIONS[selectedRegion] || REGIONS.baku).label;
 
       if (draftOnly) {
-        calState.times[selectedRegion] = {
+        calState.adjustments[selectedRegion] = {
           ...base,
           draft: values
         };
-        await saveCalendarState(`✓ ${base.label} üçün vaxtlar qaralama kimi saxlandı (sınaqdan sonra ictimaiyyətə açın).`);
+        await saveCalendarState(`✓ ${label} üçün dəqiqə düzəlişi qaralama kimi saxlandı.`);
       } else {
-        calState.times[selectedRegion] = {
+        calState.adjustments[selectedRegion] = {
           ...base,
           ...values,
           draft: null
         };
-        await saveCalendarState(`✓ ${base.label} üzrə namaz vaxtları ictimaiyyətə açıldı.`);
+        await saveCalendarState(`✓ ${label} üçün dəqiqə düzəlişi ictimaiyyətə açıldı.`);
       }
     }
 
-    async function publishRegionTimes() {
-      const base = { ...(DEFAULT_TIMES[selectedRegion] || DEFAULT_TIMES.baku), ...((calState.times && calState.times[selectedRegion]) || {}) };
-      const currentFormValues = {
-        fajr: document.getElementById("tFajr").value.trim(),
-        sunrise: document.getElementById("tSunrise").value.trim(),
-        dhuhr: document.getElementById("tDhuhr").value.trim(),
-        asr: document.getElementById("tAsr").value.trim(),
-        maghrib: document.getElementById("tMaghrib").value.trim(),
-        isha: document.getElementById("tIsha").value.trim()
-      };
-      const sourceTimes = (base.draft && typeof base.draft === "object") ? base.draft : currentFormValues;
+    async function publishRegionAdjustments() {
+      const base = { ...EMPTY_ADJ, ...((calState.adjustments && calState.adjustments[selectedRegion]) || {}) };
+      const sourceAdj = (base.draft && typeof base.draft === "object") ? base.draft : readAdjustForm();
+      const label = (REGIONS[selectedRegion] || REGIONS.baku).label;
 
-      calState.times[selectedRegion] = {
+      calState.adjustments[selectedRegion] = {
         ...base,
-        ...sourceTimes,
+        ...sourceAdj,
         draft: null
       };
       document.getElementById("timesDraftOnlyCheck").checked = false;
-      fillAdminRegionInputs();
-      await saveCalendarState(`✓ ${base.label} üzrə namaz vaxtları ictimaiyyətə açıldı.`);
+      fillAdminAdjustInputs();
+      await saveCalendarState(`✓ ${label} üçün dəqiqə düzəlişi ictimaiyyətə açıldı.`);
     }
 
     async function saveHijriOffset() {
@@ -1264,7 +1361,7 @@
         adminControls.classList.remove("hidden");
         document.getElementById("loggedAdminEmail").textContent = currentUser.email;
         topBtn.textContent = "🔓 İdarəçi (Aktiv)";
-        fillAdminRegionInputs();
+        fillAdminAdjustInputs();
         renderClockAndPrayers();
         renderEvents();
       } else {
@@ -1290,8 +1387,8 @@
     window.toggleAdminBox = toggleAdminBox;
     window.loginAdmin = loginAdmin;
     window.logoutAdmin = logoutAdmin;
-    window.saveRegionTimes = saveRegionTimes;
-    window.publishRegionTimes = publishRegionTimes;
+    window.saveRegionAdjustments = saveRegionAdjustments;
+    window.publishRegionAdjustments = publishRegionAdjustments;
     window.saveHijriOffset = saveHijriOffset;
     window.addCalendarEvent = addCalendarEvent;
     window.toggleEventPublish = toggleEventPublish;
