@@ -765,7 +765,7 @@
 
     <div class="top-bar">
       <a class="back-link" href="./index.html">← Əsas menyu</a>
-      <button class="admin-btn" type="button" onclick="openAdminModal()">🔒 İdarəçi</button>
+      <button class="admin-btn" type="button" id="topAdminBtn" onclick="openAdminModal()">🔒 İdarəçi</button>
     </div>
 
     <section id="homeScreen" class="card">
@@ -842,19 +842,22 @@
     <section id="authScreen" class="card hidden">
       <h2>İdarəçi girişi</h2>
       <label for="authEmail">İdarəçi e-poçtu</label>
-      <input type="email" id="authEmail" placeholder="admin@example.com" autocomplete="username" />
+      <input type="email" id="authEmail" value="rasulullah2014@gmail.com" autocomplete="username" />
 
       <label for="authPassword">Şifrə</label>
       <input type="password" id="authPassword" placeholder="Şifrənizi daxil edin" autocomplete="current-password" />
 
       <div id="authErr" class="msg-err hidden">Giriş məlumatları yanlışdır.</div>
       <button class="btn-primary" type="button" id="loginBtn" onclick="signInAdmin()">Daxil ol</button>
-      <button class="btn-secondary" type="button" onclick="goHome()">Geri qayıt</button>
+      <button class="btn-secondary" type="button" onclick="cancelAdminAuth()">Bağla</button>
     </section>
 
     <section id="adminScreen" class="card hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
-        <h2 style="margin-bottom:0;">İdarəçi paneli</h2>
+        <div>
+          <h2 style="margin-bottom:0;">İdarəçi paneli (Əsas ekranda açıq)</h2>
+          <div id="autoRefreshIndicator" style="font-size:0.8rem; color:#b9a892;">Avto-yeniləmə: hər 15 san</div>
+        </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn-small" onclick="renderAdminLeaderboards()">🔄 Nəticələri yenilə</button>
           <button type="button" class="btn-small" onclick="signOutAdmin()">Çıxış et</button>
@@ -1005,13 +1008,16 @@
       </div>
 
       <button class="btn-danger" type="button" onclick="clearLeaderboard()">🗑️ Nəticələri sıfırla</button>
-      <button class="btn-secondary" type="button" onclick="goHome()">Əsas səhifəyə qayıt</button>
     </section>
   </div>
 
   <script>
     const FIREBASE_API_KEY = "AIzaSyALW0hM-ObvvcWdfTELDHusDWwbjX9t5bA";
     const DB_URL = "https://resulullah-mescidi-default-rtdb.firebaseio.com";
+
+    // Öz şəxsi idarəçi məlumatların (bu faylı kənar şəxslərlə paylaşma)
+    const QUICK_ADMIN_EMAIL = "rasulullah2014@gmail.com";
+    const QUICK_ADMIN_PASSWORD = "BURAYA_OZ_SIFRENI_YAZ";
 
     const STORAGE_CONFIG_KEY = "resulullah_klub_config_v31";
     const STORAGE_SCORES_KEY = "resulullah_klub_scores_v19";
@@ -1260,6 +1266,8 @@
     let activeQuizQuestions = [];
     let activeQuizTimeLimit = 35;
     let latestAdminScores = [];
+    let adminAutoRefreshTimer = null;
+    let currentMainScreen = "homeScreen";
 
     function loadAdminSession() {
       try {
@@ -1294,86 +1302,105 @@
       sessionStorage.removeItem(STORAGE_AUTH_KEY);
     }
 
+    async function authenticateWithCredentials(email, password) {
+      const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          password,
+          returnSecureToken: true
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.idToken) {
+        throw new Error("AUTH_FAILED");
+      }
+      saveAdminSession(data);
+      return data.idToken;
+    }
+
     async function refreshAdminTokenIfNeeded() {
-      if (!adminSession) return null;
-      if (Date.now() < Number(adminSession.expiresAt)) {
+      if (adminSession && Date.now() < Number(adminSession.expiresAt)) {
         return adminSession.idToken;
       }
-      if (!adminSession.refreshToken || !FIREBASE_API_KEY || FIREBASE_API_KEY.startsWith("BURAYA_")) {
-        clearAdminSession();
-        return null;
+      if (adminSession && adminSession.refreshToken && FIREBASE_API_KEY && !FIREBASE_API_KEY.startsWith("BURAYA_")) {
+        try {
+          const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              grant_type: "refresh_token",
+              refresh_token: adminSession.refreshToken
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            saveAdminSession({
+              idToken: data.id_token,
+              refreshToken: data.refresh_token,
+              expiresIn: data.expires_in,
+              email: adminSession.email
+            });
+            return adminSession.idToken;
+          }
+        } catch {}
       }
-      try {
-        const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            grant_type: "refresh_token",
-            refresh_token: adminSession.refreshToken
-          })
-        });
-        if (!res.ok) {
-          clearAdminSession();
-          return null;
-        }
-        const data = await res.json();
-        saveAdminSession({
-          idToken: data.id_token,
-          refreshToken: data.refresh_token,
-          expiresIn: data.expires_in,
-          email: adminSession.email
-        });
-        return adminSession.idToken;
-      } catch {
-        return null;
+
+      if (
+        QUICK_ADMIN_EMAIL &&
+        QUICK_ADMIN_PASSWORD &&
+        !QUICK_ADMIN_PASSWORD.startsWith("BURAYA_") &&
+        FIREBASE_API_KEY &&
+        !FIREBASE_API_KEY.startsWith("BURAYA_")
+      ) {
+        try {
+          return await authenticateWithCredentials(QUICK_ADMIN_EMAIL, QUICK_ADMIN_PASSWORD);
+        } catch {}
+      }
+
+      clearAdminSession();
+      return null;
+    }
+
+    function updateAdminVisibilityUi(isAuthenticated) {
+      const adminSec = document.getElementById("adminScreen");
+      const topBtn = document.getElementById("topAdminBtn");
+      if (adminSec) {
+        adminSec.classList.toggle("hidden", !isAuthenticated);
+      }
+      if (topBtn) {
+        topBtn.textContent = isAuthenticated ? "🔓 İdarəçi açıqdır" : "🔒 İdarəçi";
+      }
+      if (isAuthenticated) {
+        startAdminAutoRefresh();
+      } else {
+        stopAdminAutoRefresh();
       }
     }
 
     async function signInAdmin() {
-      const email = document.getElementById("authEmail").value.trim();
-      const password = document.getElementById("authPassword").value;
+      const email = document.getElementById("authEmail").value.trim() || QUICK_ADMIN_EMAIL;
+      const password = document.getElementById("authPassword").value || QUICK_ADMIN_PASSWORD;
       const errEl = document.getElementById("authErr");
       const loginBtn = document.getElementById("loginBtn");
 
       errEl.classList.add("hidden");
 
-      if (!FIREBASE_API_KEY || FIREBASE_API_KEY.startsWith("BURAYA_")) {
-        errEl.textContent = "Əvvəlcə kodda FIREBASE_API_KEY dəyərini daxil edin.";
-        errEl.classList.remove("hidden");
-        return;
-      }
-
-      if (!email || !password) {
-        errEl.textContent = "Zəhmət olmasa e-poçt və şifrəni daxil edin.";
+      if (!email || !password || password.startsWith("BURAYA_")) {
+        errEl.textContent = "Zəhmət olmasa e-poçt və şifrəni daxil edin (və ya kodda QUICK_ADMIN_PASSWORD yazın).";
         errEl.classList.remove("hidden");
         return;
       }
 
       loginBtn.disabled = true;
       try {
-        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email,
-            password,
-            returnSecureToken: true
-          })
-        });
-
-        const data = await res.json();
-        if (!res.ok || !data.idToken) {
-          errEl.textContent = "E-poçt və ya şifrə yanlışdır.";
-          errEl.classList.remove("hidden");
-          return;
-        }
-
-        saveAdminSession(data);
+        await authenticateWithCredentials(email, password);
         document.getElementById("authPassword").value = "";
+        showScreen(currentMainScreen === "authScreen" ? "homeScreen" : currentMainScreen);
         await loadAdminPanel();
-        showScreen("adminScreen");
       } catch {
-        errEl.textContent = "Giriş zamanı şəbəkə xətası baş verdi.";
+        errEl.textContent = "E-poçt və ya şifrə yanlışdır.";
         errEl.classList.remove("hidden");
       } finally {
         loginBtn.disabled = false;
@@ -1381,8 +1408,14 @@
     }
 
     function signOutAdmin() {
+      stopAdminAutoRefresh();
       clearAdminSession();
-      goHome();
+      updateAdminVisibilityUi(false);
+      applyConfigToHome(config);
+    }
+
+    function cancelAdminAuth() {
+      showScreen(currentMainScreen === "authScreen" ? "homeScreen" : currentMainScreen);
     }
 
     function cleanSpaces(str) {
@@ -1535,7 +1568,9 @@
 
     function handleAuthError(err) {
       if (err && err.message === "AUTH_REQUIRED") {
+        stopAdminAutoRefresh();
         clearAdminSession();
+        updateAdminVisibilityUi(false);
         alert("İdarəçi sessiyası bitib. Zəhmət olmasa yenidən daxil olun.");
         openAdminModal();
         return true;
@@ -1644,12 +1679,36 @@
     let answered = false;
     let isSubmittingQuiz = false;
 
-    const screens = ["homeScreen", "quizScreen", "resultScreen", "authScreen", "adminScreen"];
+    const mainScreens = ["homeScreen", "quizScreen", "resultScreen", "authScreen"];
+    let adminRefreshInFlight = false;
+
+    function startAdminAutoRefresh() {
+      stopAdminAutoRefresh();
+      adminAutoRefreshTimer = setInterval(() => {
+        if (hasActiveAdminSession() && !adminRefreshInFlight) {
+          adminRefreshInFlight = true;
+          renderAdminLeaderboards().finally(() => {
+            adminRefreshInFlight = false;
+          });
+        }
+      }, 15000);
+    }
+
+    function stopAdminAutoRefresh() {
+      if (adminAutoRefreshTimer) {
+        clearInterval(adminAutoRefreshTimer);
+        adminAutoRefreshTimer = null;
+      }
+    }
 
     function showScreen(id) {
-      screens.forEach(s => {
+      if (mainScreens.includes(id)) {
+        currentMainScreen = id;
+      }
+      mainScreens.forEach(s => {
         document.getElementById(s).classList.toggle("hidden", s !== id);
       });
+      updateAdminVisibilityUi(hasActiveAdminSession());
     }
 
     function hasActiveAdminSession() {
@@ -2240,18 +2299,25 @@
 
       renderParticipantReview(answerLog);
       showScreen("resultScreen");
+      if (hasActiveAdminSession() && !isAdminTestMode) {
+        await renderAdminLeaderboards();
+      }
     }
 
     async function openAdminModal() {
-      clearInterval(timer);
-      stopQuizAudio();
       const token = await refreshAdminTokenIfNeeded();
       if (token) {
+        updateAdminVisibilityUi(true);
+        applyConfigToHome(config);
         await loadAdminPanel();
-        showScreen("adminScreen");
+        document.getElementById("adminScreen").scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
-      document.getElementById("authPassword").value = "";
+
+      clearInterval(timer);
+      stopQuizAudio();
+      document.getElementById("authEmail").value = QUICK_ADMIN_EMAIL;
+      document.getElementById("authPassword").value = (!QUICK_ADMIN_PASSWORD.startsWith("BURAYA_")) ? QUICK_ADMIN_PASSWORD : "";
       document.getElementById("authErr").classList.add("hidden");
       showScreen("authScreen");
     }
@@ -2452,6 +2518,7 @@
       document.getElementById("adminNotifyNewQuestions").checked = config.notifyNewQuestions !== false;
       document.getElementById("adminSaveMsg").classList.add("hidden");
 
+      updateAdminVisibilityUi(true);
       renderDraftQuestions();
       await renderAdminLeaderboards();
     }
@@ -2697,9 +2764,12 @@
     async function renderAdminLeaderboards() {
       const cumBody = document.getElementById("adminCumulativeBody");
       const tbody = document.getElementById("adminLeaderboardBody");
+      const indEl = document.getElementById("autoRefreshIndicator");
 
-      cumBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#b9a892;">Yüklənir...</td></tr>`;
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#b9a892;">Yüklənir...</td></tr>`;
+      if (!latestAdminScores.length) {
+        cumBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#b9a892;">Yüklənir...</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#b9a892;">Yüklənir...</td></tr>`;
+      }
 
       let scores = [];
       try {
@@ -2712,6 +2782,10 @@
       }
 
       latestAdminScores = scores;
+      if (indEl) {
+        const nowStr = new Date().toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        indEl.textContent = `Avto-yeniləmə: hər 15 san (son: ${nowStr})`;
+      }
 
       const cumRows = buildCumulativeRows(scores);
       cumBody.innerHTML = "";
@@ -2771,7 +2845,19 @@
         .replaceAll("'", "&#39;");
     }
 
-    refreshHome();
+    async function initApp() {
+      await refreshHome();
+      const token = await refreshAdminTokenIfNeeded();
+      if (token) {
+        updateAdminVisibilityUi(true);
+        applyConfigToHome(config);
+        await loadAdminPanel();
+      } else {
+        updateAdminVisibilityUi(false);
+      }
+    }
+
+    initApp();
     setInterval(() => {
       applyConfigToHome(config);
     }, 30000);
