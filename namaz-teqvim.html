@@ -387,12 +387,18 @@
           <button type="button" class="btn-pill" data-region="absheron" onclick="selectRegion('absheron')">Abşeron</button>
         </div>
 
-        <button type="button" class="btn-pill" id="toggleAsrIshaBtn" onclick="toggleAsrIsha()">
-          Əsr və İşa: Aktiv
-        </button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn-pill" onclick="syncTodayPrayers(true)">🔄 İndi yenilə</button>
+          <button type="button" class="btn-pill" id="toggleAsrIshaBtn" onclick="toggleAsrIsha()">
+            Əsr və İşa: Aktiv
+          </button>
+        </div>
       </div>
 
       <div class="prayer-grid" id="prayerGrid"></div>
+      <div class="summary-sub" id="syncSourceNote" style="margin-top:10px; text-align:center;">
+        Avtomatik günlük yenilənmə aktivdir (QMİ düzəlişi dəstəkli).
+      </div>
     </section>
 
     <section class="card">
@@ -499,6 +505,7 @@
     const AZAN_STYLE_KEY = "resulullah_azan_style_v1";
     const AUTO_AZAN_KEY = "resulullah_auto_azan_v1";
     const LOCAL_CAL_KEY = "resulullah_namaz_teqvim_v3";
+    const DAILY_PRAYER_CACHE_KEY = "resulullah_daily_prayers_v1";
 
     const REGIONS = {
       baku: { label: "Bakı", lat: 40.4093, lon: 49.8671, tz: 4 },
@@ -533,6 +540,10 @@
     let azanStyle = savedAzanStyle === "sunni" ? "sunni" : "shia";
     let autoAzanAlert = localStorage.getItem(AUTO_AZAN_KEY) !== "0";
     let lastTriggeredPrayerKey = "";
+    let fetchedBaseTimes = null;
+    let fetchedDayKey = "";
+    let fetchedRegionKey = "";
+    let lastSyncLabel = "Yerləşdirilmiş astronomik cədvəl";
 
     function escapeHtml(str) {
       return String(str || "")
@@ -545,6 +556,34 @@
 
     function isAuthorizedAdmin(user) {
       return Boolean(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+    }
+
+    function getDayKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatApiDate(dateObj) {
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const y = dateObj.getFullYear();
+      return `${d}-${m}-${y}`;
+    }
+
+    function cleanHHMM(raw) {
+      const m = /(\d{1,2}:\d{2})/.exec(String(raw || ""));
+      if (!m) return null;
+      const [h, min] = m[1].split(":").map(Number);
+      if (Number.isNaN(h) || Number.isNaN(min)) return null;
+      return `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+    }
+
+    function addMinutesToHHMM(hm, deltaMins) {
+      const base = parseTimeToMinutes(hm);
+      if (base === null) return hm;
+      return formatMinutesToHM(base + (Number(deltaMins) || 0));
     }
 
     function deg2rad(d) { return d * Math.PI / 180; }
@@ -586,7 +625,7 @@
       return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
     }
 
-    function computeAutoPrayers(dateObj, regionKey, adjObj) {
+    function computeFallbackBasePrayers(dateObj, regionKey) {
       const reg = REGIONS[regionKey] || REGIONS.baku;
       const jd = julianDate(dateObj.getFullYear(), dateObj.getMonth() + 1, dateObj.getDate());
       const { decl, eqT } = sunPosition(jd);
@@ -604,19 +643,117 @@
       const maghribHours = sunsetHours + (16 / 60);
       const ishaHours = sunsetHours + (52 / 60);
 
-      const adj = adjObj || EMPTY_ADJ;
-      const fajrMins = fajrHours * 60 + (Number(adj.fajr) || 0);
-      const maghribMins = maghribHours * 60 + (Number(adj.maghrib) || 0);
-
+      const fajrHM = formatMinutesToHM(fajrHours * 60);
       return {
-        imsak: formatMinutesToHM(fajrMins - 5),
-        fajr: formatMinutesToHM(fajrMins),
-        sunrise: formatMinutesToHM(sunriseHours * 60 + (Number(adj.sunrise) || 0)),
-        dhuhr: formatMinutesToHM(dhuhrHours * 60 + (Number(adj.dhuhr) || 0)),
-        asr: formatMinutesToHM(asrHours * 60 + (Number(adj.asr) || 0)),
+        imsak: addMinutesToHHMM(fajrHM, -5),
+        fajr: fajrHM,
+        sunrise: formatMinutesToHM(sunriseHours * 60),
+        dhuhr: formatMinutesToHM(dhuhrHours * 60),
+        asr: formatMinutesToHM(asrHours * 60),
         sunset: formatMinutesToHM(sunsetHours * 60),
-        maghrib: formatMinutesToHM(maghribMins),
-        isha: formatMinutesToHM(ishaHours * 60 + (Number(adj.isha) || 0))
+        maghrib: formatMinutesToHM(maghribHours * 60),
+        isha: formatMinutesToHM(ishaHours * 60)
+      };
+    }
+
+    function readDailyCache(dayKey, regionKey) {
+      try {
+        const raw = localStorage.getItem(DAILY_PRAYER_CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.dayKey === dayKey && parsed.regionKey === regionKey && parsed.times) {
+          return parsed.times;
+        }
+      } catch {}
+      return null;
+    }
+
+    function writeDailyCache(dayKey, regionKey, times) {
+      try {
+        localStorage.setItem(DAILY_PRAYER_CACHE_KEY, JSON.stringify({ dayKey, regionKey, times }));
+      } catch {}
+    }
+
+    async function syncTodayPrayers(forceFetch = false) {
+      const now = new Date();
+      const dayKey = getDayKey(now);
+      const reg = REGIONS[selectedRegion] || REGIONS.baku;
+
+      if (!forceFetch && fetchedDayKey === dayKey && fetchedRegionKey === selectedRegion && fetchedBaseTimes) {
+        return;
+      }
+
+      if (!forceFetch) {
+        const cached = readDailyCache(dayKey, selectedRegion);
+        if (cached) {
+          fetchedBaseTimes = cached;
+          fetchedDayKey = dayKey;
+          fetchedRegionKey = selectedRegion;
+          lastSyncLabel = `Yaddaşdan yükləndi (${dayKey}, ${reg.label})`;
+          renderClockAndPrayers();
+          return;
+        }
+      }
+
+      try {
+        const apiDate = formatApiDate(now);
+        const url = `https://api.aladhan.com/v1/timings/${apiDate}?latitude=${reg.lat}&longitude=${reg.lon}&method=7&timezonestring=Asia/Baku`;
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error("API error");
+        const json = await res.json();
+        const t = json && json.data && json.data.timings;
+        if (!t) throw new Error("Missing timings");
+
+        const fajr = cleanHHMM(t.Fajr);
+        const sunrise = cleanHHMM(t.Sunrise);
+        const dhuhr = cleanHHMM(t.Dhuhr);
+        const asr = cleanHHMM(t.Asr);
+        const sunset = cleanHHMM(t.Sunset);
+        const maghrib = cleanHHMM(t.Maghrib);
+        const isha = cleanHHMM(t.Isha);
+        const imsak = cleanHHMM(t.Imsak) || (fajr ? addMinutesToHHMM(fajr, -5) : null);
+
+        if (!fajr || !dhuhr || !maghrib) throw new Error("Incomplete timings");
+
+        const baseTimes = { imsak, fajr, sunrise, dhuhr, asr, sunset, maghrib, isha };
+        fetchedBaseTimes = baseTimes;
+        fetchedDayKey = dayKey;
+        fetchedRegionKey = selectedRegion;
+        writeDailyCache(dayKey, selectedRegion, baseTimes);
+        lastSyncLabel = `Avtomatik yeniləndi (${dayKey}, ${reg.label})`;
+      } catch {
+        fetchedBaseTimes = computeFallbackBasePrayers(now, selectedRegion);
+        fetchedDayKey = dayKey;
+        fetchedRegionKey = selectedRegion;
+        lastSyncLabel = `Daxili astronomik hesab (${dayKey}, ${reg.label})`;
+      }
+
+      renderClockAndPrayers();
+    }
+
+    function getAdjustedPrayers(now, regionKey, adj) {
+      const dayKey = getDayKey(now);
+      const base = (fetchedDayKey === dayKey && fetchedRegionKey === regionKey && fetchedBaseTimes)
+        ? fetchedBaseTimes
+        : computeFallbackBasePrayers(now, regionKey);
+
+      const dFajr = Number(adj.fajr) || 0;
+      const dSunrise = Number(adj.sunrise) || 0;
+      const dDhuhr = Number(adj.dhuhr) || 0;
+      const dAsr = Number(adj.asr) || 0;
+      const dMaghrib = Number(adj.maghrib) || 0;
+      const dIsha = Number(adj.isha) || 0;
+
+      const fajrAdj = addMinutesToHHMM(base.fajr, dFajr);
+      return {
+        imsak: base.imsak ? addMinutesToHHMM(base.imsak, dFajr) : addMinutesToHHMM(fajrAdj, -5),
+        fajr: fajrAdj,
+        sunrise: base.sunrise ? addMinutesToHHMM(base.sunrise, dSunrise) : null,
+        dhuhr: base.dhuhr ? addMinutesToHHMM(base.dhuhr, dDhuhr) : null,
+        asr: base.asr ? addMinutesToHHMM(base.asr, dAsr) : null,
+        sunset: base.sunset || null,
+        maghrib: base.maghrib ? addMinutesToHHMM(base.maghrib, dMaghrib) : null,
+        isha: base.isha ? addMinutesToHHMM(base.isha, dIsha) : null
       };
     }
 
@@ -636,6 +773,11 @@
 
     function renderClockAndPrayers() {
       const now = new Date();
+      const dayKey = getDayKey(now);
+      if (fetchedDayKey && fetchedDayKey !== dayKey) {
+        syncTodayPrayers(false);
+      }
+
       const pad = n => String(n).padStart(2, "0");
       document.getElementById("clockDisplay").textContent =
         `Saat: ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
@@ -647,7 +789,12 @@
       document.getElementById("regionDisplay").textContent = regMeta.label;
 
       const effAdj = getEffectiveRegionAdjustments(selectedRegion);
-      const computed = computeAutoPrayers(now, selectedRegion, effAdj);
+      const computed = getAdjustedPrayers(now, selectedRegion, effAdj);
+
+      const noteEl = document.getElementById("syncSourceNote");
+      if (noteEl) {
+        noteEl.textContent = `${lastSyncLabel} • QMİ cədvəlinə uyğunlaşdırmaq üçün idarəçidə dəqiqə fərqini tənzimləyin.`;
+      }
 
       const draftTimesBanner = document.getElementById("draftTimesBanner");
       if (isAuthorizedAdmin(currentUser) && effAdj._hasDraft) {
@@ -798,6 +945,7 @@
       selectedRegion = region;
       localStorage.setItem(REGION_PREF_KEY, region);
       fillAdminAdjustInputs();
+      syncTodayPrayers(false);
       renderClockAndPrayers();
     }
 
@@ -846,6 +994,7 @@
 
       fillAdminAdjustInputs();
       syncAzanUi();
+      await syncTodayPrayers(false);
       renderClockAndPrayers();
     }
 
@@ -1003,6 +1152,7 @@
     window.logoutAdmin = logoutAdmin;
     window.saveRegionAdjustments = saveRegionAdjustments;
     window.publishRegionAdjustments = publishRegionAdjustments;
+    window.syncTodayPrayers = syncTodayPrayers;
 
     loadCalendarState();
     setInterval(renderClockAndPrayers, 1000);
