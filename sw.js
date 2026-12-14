@@ -1,10 +1,15 @@
-const CACHE_NAME = "resulullah-maarif-v17";
+const CACHE_NAME = "resulullah-maarif-v18";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
-  "./elanlar.html",
+  "./Elanlar.html",
+  "./meclisler.html",
+  "./namaz-teqvim.html",
+  "./quran.html",
+  "./teqvim.html",
   "./xetm.html",
   "./xutbe.html",
+  "./maarif.html",
   "./manifest.json",
   "./apple-touch-icon.png",
   "./android-chrome-192x192.png",
@@ -18,7 +23,7 @@ self.addEventListener("install", (event) => {
         try {
           await cache.add(asset);
         } catch {
-          // Bir fayl yüklənməsə belə qalan fayllar keşlənsin
+          // Hansısa fayl hələ yoxdursa və ya o an yüklənməsə belə qalan fayllar keşlənsin
         }
       }
     })
@@ -45,7 +50,7 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
 
-  // Səs faylları: əvvəl şəbəkədən (təzə versiya üçün), internet kəsiləndə keşdən oxu
+  // Səs faylları: əvvəl şəbəkədən, internet kəsiləndə keşdən oxu
   if (url.pathname.endsWith(".mp3") || url.pathname.endsWith(".wav") || url.pathname.endsWith(".ogg")) {
     event.respondWith(
       fetch(req)
