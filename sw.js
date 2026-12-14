@@ -1,4 +1,4 @@
-const CACHE_NAME = "resulullah-maarif-v16";
+const CACHE_NAME = "resulullah-maarif-v17";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -13,7 +13,15 @@ const STATIC_ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
+    caches.open(CACHE_NAME).then(async (cache) => {
+      for (const asset of STATIC_ASSETS) {
+        try {
+          await cache.add(asset);
+        } catch {
+          // Bir fayl yüklənməsə belə qalan fayllar keşlənsin
+        }
+      }
+    })
   );
   self.skipWaiting();
 });
@@ -37,16 +45,26 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
 
-  // Səs fayllarını keşdən deyil, birbaşa şəbəkədən oxu
+  // Səs faylları: əvvəl şəbəkədən (təzə versiya üçün), internet kəsiləndə keşdən oxu
   if (url.pathname.endsWith(".mp3") || url.pathname.endsWith(".wav") || url.pathname.endsWith(".ogg")) {
-    event.respondWith(fetch(req, { cache: "no-store" }));
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
     return;
   }
 
   // Yalnız eyni mənşəli (same-origin) sorğuları idarə et
   if (url.origin !== self.location.origin) return;
 
-  // HTML səhifələri üçün əvvəl şəbəkəni yoxla (yeniliklər dərhal düşsün), alınmasa keşdən götür
+  // HTML səhifələri üçün əvvəl şəbəkəni yoxla, alınmasa keşdən (yaxud index.html-dən) götür
   if (req.mode === "navigate" || url.pathname.endsWith(".html")) {
     event.respondWith(
       fetch(req)
@@ -57,22 +75,27 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req))
+        .catch(async () => {
+          return (await caches.match(req)) || (await caches.match("./index.html"));
+        })
     );
     return;
   }
 
+  // Digər eyni-mənşəli fayllar: keşdə varsa onu ver, yoxdursa şəbəkədən çəkib keşə yaz
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
-      return fetch(req).then((res) => {
-        if (!res || res.status !== 200 || res.type !== "basic") {
+      return fetch(req)
+        .then((res) => {
+          if (!res || res.status !== 200 || res.type !== "basic") {
+            return res;
+          }
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
           return res;
-        }
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
-        return res;
-      });
+        })
+        .catch(() => cached);
     })
   );
 });
