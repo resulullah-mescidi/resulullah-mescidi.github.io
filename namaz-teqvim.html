@@ -390,7 +390,7 @@
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <button type="button" class="btn-pill" onclick="syncTodayPrayers(true)">🔄 İndi yenilə</button>
           <button type="button" class="btn-pill" id="toggleAsrIshaBtn" onclick="toggleAsrIsha()">
-            Əsr və İşa: Aktiv
+            Əsr və İşa: Aktiv (Söndür)
           </button>
         </div>
       </div>
@@ -405,13 +405,23 @@
       <h2>Azan Pleyeri</h2>
       <div class="azan-panel">
         <div>
-          <div style="font-weight:700; color:var(--gold);" id="azanTitleLabel">Şiə Azanı</div>
+          <div style="font-weight:700; color:var(--gold);" id="azanTitleLabel">1-ci seçim</div>
           <div class="summary-sub" id="azanStatusLabel">Hazırdır — oxutmaq üçün düyməni basın</div>
         </div>
         <div class="azan-controls">
           <select id="azanStyleSelect" style="width:auto;" onchange="changeAzanStyle()">
-            <option value="shia" selected>Şiə azanı (./azan-shia.mp3)</option>
-            <option value="sunni">Sünni azanı (./azan-sunni.mp3)</option>
+            <optgroup label="1-ci / 2-ci seçim">
+              <option value="shia_1" data-track="shia" data-label="1-ci seçim" selected>1-ci seçim</option>
+              <option value="sunni_1" data-track="sunni" data-label="2-ci seçim">2-ci seçim</option>
+            </optgroup>
+            <optgroup label="Standart / Alternativ">
+              <option value="shia_std" data-track="shia" data-label="Standart">Standart</option>
+              <option value="sunni_alt" data-track="sunni" data-label="Alternativ">Alternativ</option>
+            </optgroup>
+            <optgroup label="Qısa azan / Tam azan">
+              <option value="shia_short" data-track="shia" data-label="Qısa azan">Qısa azan</option>
+              <option value="sunni_full" data-track="sunni" data-label="Tam azan">Tam azan</option>
+            </optgroup>
           </select>
           <button type="button" class="btn-pill active" id="playAzanBtn" onclick="toggleAzanAudio()">▶ Azan oxut</button>
           <button type="button" class="btn-pill" id="autoAzanAlertBtn" onclick="toggleAutoAzanAlert()">🔔 Vaxt xəbərdarlığı: Açıq</button>
@@ -513,6 +523,15 @@
       absheron: { label: "Abşeron", lat: 40.4600, lon: 49.7300, tz: 4 }
     };
 
+    const AZAN_OPTIONS = {
+      shia_1: { track: "shia", label: "1-ci seçim" },
+      sunni_1: { track: "sunni", label: "2-ci seçim" },
+      shia_std: { track: "shia", label: "Standart" },
+      sunni_alt: { track: "sunni", label: "Alternativ" },
+      shia_short: { track: "shia", label: "Qısa azan" },
+      sunni_full: { track: "sunni", label: "Tam azan" }
+    };
+
     const EMPTY_ADJ = { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 };
 
     const app = initializeApp({
@@ -537,7 +556,7 @@
     let selectedRegion = localStorage.getItem(REGION_PREF_KEY) || "baku";
     let hideAsrIsha = localStorage.getItem(HIDE_ASR_ISHA_KEY) === "1";
     const savedAzanStyle = localStorage.getItem(AZAN_STYLE_KEY);
-    let azanStyle = savedAzanStyle === "sunni" ? "sunni" : "shia";
+    let azanStyle = Object.prototype.hasOwnProperty.call(AZAN_OPTIONS, savedAzanStyle) ? savedAzanStyle : "shia_1";
     let autoAzanAlert = localStorage.getItem(AUTO_AZAN_KEY) !== "0";
     let lastTriggeredPrayerKey = "";
     let fetchedBaseTimes = null;
@@ -809,10 +828,10 @@
 
       const asrIshaBtn = document.getElementById("toggleAsrIshaBtn");
       if (hideAsrIsha) {
-        asrIshaBtn.textContent = "Əsr və İşa: Söndürülüb (Əhli-şiə rejimi — Aç)";
+        asrIshaBtn.textContent = "Əsr və İşa: Söndürülüb (Yandır)";
         asrIshaBtn.classList.add("off");
       } else {
-        asrIshaBtn.textContent = "Əsr və İşa: Aktiv (Əhli-şiə üçün söndür)";
+        asrIshaBtn.textContent = "Əsr və İşa: Aktiv (Söndür)";
         asrIshaBtn.classList.remove("off");
       }
 
@@ -876,12 +895,16 @@
       }
     }
 
+    function getCurrentAzanConfig() {
+      return AZAN_OPTIONS[azanStyle] || AZAN_OPTIONS.shia_1;
+    }
+
     function getAzanSrc() {
-      return azanStyle === "sunni" ? "./azan-sunni.mp3" : "./azan-shia.mp3";
+      return getCurrentAzanConfig().track === "sunni" ? "./azan-sunni.mp3" : "./azan-shia.mp3";
     }
 
     function getAzanLabel() {
-      return azanStyle === "sunni" ? "Sünni Azanı" : "Şiə Azanı";
+      return getCurrentAzanConfig().label;
     }
 
     function syncAzanUi() {
@@ -894,7 +917,8 @@
     }
 
     function changeAzanStyle() {
-      azanStyle = document.getElementById("azanStyleSelect").value === "sunni" ? "sunni" : "shia";
+      const nextVal = document.getElementById("azanStyleSelect").value;
+      azanStyle = Object.prototype.hasOwnProperty.call(AZAN_OPTIONS, nextVal) ? nextVal : "shia_1";
       localStorage.setItem(AZAN_STYLE_KEY, azanStyle);
       const audio = document.getElementById("azanAudio");
       audio.pause();
