@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rəsulullah Məscidi — Bilik Yarışması</title>
+  <title>Bilik Yarışması</title>
   <link rel="icon" type="image/x-icon" href="./favicon.ico" />
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
@@ -44,19 +44,6 @@
       width: 100%;
       max-width: 760px;
       margin: 0 auto;
-    }
-
-    .site-header {
-      text-align: center;
-      margin-bottom: 14px;
-    }
-
-    .site-brand {
-      font-size: 1.06rem;
-      font-weight: 700;
-      letter-spacing: 2.5px;
-      color: var(--gold);
-      text-transform: uppercase;
     }
 
     .top-bar {
@@ -160,12 +147,24 @@
       border: 1px solid rgba(230, 195, 140, 0.26);
       border-left: 4px solid var(--gold);
       border-radius: 14px;
-      padding: 13px 16px;
+      padding: 16px;
       margin-bottom: 18px;
       text-align: center;
       color: #f3e5c8;
       font-size: 0.98rem;
       line-height: 1.6;
+    }
+
+    .dedication-photo {
+      width: 138px;
+      height: 166px;
+      object-fit: cover;
+      object-position: center top;
+      border-radius: 12px;
+      border: 2px solid rgba(230, 195, 140, 0.55);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      margin: 0 auto 12px;
+      display: block;
     }
 
     .info-box {
@@ -759,10 +758,6 @@
 </head>
 <body>
   <div class="container">
-    <header class="site-header">
-      <div class="site-brand">✦ RƏSULULLAH MƏSCİDİ ✦</div>
-    </header>
-
     <div class="top-bar">
       <a class="back-link" href="./index.html">← Əsas menyu</a>
       <button class="admin-btn" type="button" id="topAdminBtn" onclick="openAdminModal()">🔒 İdarəçi</button>
@@ -773,7 +768,15 @@
       <div class="motto">ن &nbsp; ق &nbsp; 📖 &nbsp; م &nbsp; ؟</div>
 
       <div class="dedication-box">
-        Bu bölmə Vətənimizin azadlığı uğrunda canından keçmiş Şəhid Rüstəm Fərman oğlu Turabovun əziz xatirəsinə ehtiramla həsr olunur.
+        <img
+          src="./sehid.jpg"
+          alt="Şəhid Rüstəm Fərman oğlu Turabov"
+          class="dedication-photo"
+          onerror="this.style.display='none'"
+        />
+        <div>
+          Bu bölmə Vətənimizin azadlığı uğrunda canından keçmiş Şəhid Rüstəm Fərman oğlu Turabovun əziz xatirəsinə ehtiramla həsr olunur.
+        </div>
       </div>
 
       <div id="closedBanner" class="closed-banner hidden">
@@ -1030,166 +1033,186 @@
 
     const new14Questions = [
       {
-        question: "Quran-i Kərimdə ən qısa surə hansıdır?",
-        options: ["Əl-İxlas", "Ən-Nəsr", "Əl-Fələq", "Əl-Kövsər"],
-        correct: 3,
-        questionAudio: "./sual1.mp3",
-        explanationAudio: "./izah1.mp3",
-        explanation: "Əl-Kövsər 3 ayədən ibarət ən qısa surədir."
-      },
-      {
-        question: "\"Kim zərrə qədər yaxşılıq etsə, onu görəcək\" (Zilzal, 99:7) ayəsi nəyi göstərir?",
+        question: "Qurani Kərimdə hansı surənin bütün ayələrinin sonunda \"s\" hərfi ilə bitən qafiyəli ahəng seçilir?",
         options: [
-          "Kiçik xeyir əməllərin belə qarşılıqsız qalmayacağını",
-          "Yalnız böyük sədəqələrin savab sayıldığını",
-          "Əməllərin axirətdə unudulacağını",
-          "Yalnız dünyəvi nəticəni"
+          "Nas surəsi",
+          "Fələq surəsi",
+          "İxlas surəsi",
+          "Əsr surəsi"
         ],
         correct: 0,
-        questionAudio: "./sual2.mp3",
-        explanationAudio: "./izah2.mp3",
-        explanation: "İnsanın ən kiçik xeyir işi də ilahi ədalət qarşısında qeyd olunur."
+        questionAudio: "./sual1.mp3",
+        explanationAudio: "./izah1.mp3",
+        explanation: "Qurani Kərimin son surəsi olan Nas surəsinin bütün altı ayəsi \"n-nas\" sonluğu ilə bitir və bu ahəngdar təkrar oxu zamanı aydın ritm yaradır; surə daxili və xarici vəsvəsələrdən Allaha sığınmağın əhəmiyyətini vurğulayır."
       },
       {
-        question: "Cəfəri fiqhinə görə, cümə namazı qılındıqda, həmin günün zöhr namazının hökmü necədir?",
+        question: "Qurani Kərimdə Bəqərə surəsində insanın yer üzündə Allahın xəlifəsi seçilməsinin əsas hikməti nə ilə izah olunur?",
         options: [
-          "Zöhr namazını da mütləq qılmaq vacibdir",
-          "Cümə namazı qılındıqda zöhr namazı qılınmır",
-          "Yalnız səfərdə olanlara zöhr vacib olur",
-          "Yalnız fərdi qılındıqda zöhr düşür"
+          "İnsanın yalnız fiziki gücə sahib olması ilə",
+          "İnsana elm, şüur və azad iradə verilməsi ilə",
+          "İnsanın səhvlərdən tamamilə uzaq yaradılması ilə",
+          "Yer üzündə heç bir məsuliyyət daşımaması ilə"
         ],
         correct: 1,
-        questionAudio: "./sual3.mp3",
-        explanationAudio: "./izah3.mp3",
-        explanation: "Cümə namazı qılındıqda o, zöhr namazını əvəz edir və ayrıca zöhr namazı qılınmır."
+        questionAudio: "./sual2.mp3",
+        explanationAudio: "./izah2.mp3",
+        explanation: "«Nümunə» təfsirində qeyd edildiyi kimi, mələklərin sualına cavab olaraq Adəmə bütün adların və həqiqətlərin öyrədilməsi insanın elmi potensialını göstərir; məhz elm, dərin dərk və azad seçim qabiliyyəti insanı yer üzündə ilahi nümayəndəlik məqamına layiq edir."
       },
       {
-        question: "İslam tarixində müsəlmanların ilk hicrəti hansı diyara edilmişdir?",
-        options: ["Şama", "Yəmənə", "Həbəşistana", "Taifə"],
+        question: "Cəfəri fiqhinə əsasən, gündəlik fərz namazların neçə rükət olmasını bilmək niyə vacibdir və səfər halında hansı namazlar qısaldılır?",
+        options: [
+          "Dördrükətli namazlar (zöhr, əsr və işa) səfərdə ikirükətli qılınır; sübh və məğrib namazları isə dəyişməz qalır",
+          "Bütün beş gündəlik namaz səfərdə bir rükətə endirilir",
+          "Səfərdə yalnız məğrib namazı iki rükət qılınır",
+          "Səfərdə heç bir namaz qısaldılmır"
+        ],
+        correct: 0,
+        questionAudio: "./sual3.mp3",
+        explanationAudio: "./izah3.mp3",
+        explanation: "Cəfəri fiqhində şəri səfər şərtləri yarandıqda dördrükətli gündəlik namazların ikirükətli (qəsr) qılınması əsas hökmlərdəndir; sübh namazı iki rükət, məğrib namazı isə üç rükət olaraq öz əvvəlki sayında qılınır və bu hökmlər gündəlik ibadətin düzgün icrası üçün mühüm əhəmiyyət daşıyır."
+      },
+      {
+        question: "İslam tarixində Həzrət Əlinin Peyğəmbər tərəfindən açıq şəkildə canişin elan edildiyi məkan hansıdır?",
+        options: [
+          "Bədr vadisi",
+          "Uhud dağı ətəyi",
+          "Qədir Xum məkanı",
+          "Xəndək ətrafı"
+        ],
         correct: 2,
         questionAudio: "./sual4.mp3",
         explanationAudio: "./izah4.mp3",
-        explanation: "Məkkədə təzyiqlər artdıqda müsəlmanların ilk hicrəti Həbəşistana baş tutmuşdur."
+        explanation: "Vida həccindən qayıdarkən Məkkə ilə Mədinə arasındakı Qədir Xum adlanan yerdə nazil olan ayədən sonra Peyğəmbər bütün müsəlmanlar qarşısında Həzrət Əlini özündən sonra mövla və rəhbər elan etmişdir; bu hadisə şiə məzhəbində imamət və vilayət məqamının əsas tarixi təsdiqidir."
       },
       {
-        question: "Kəlam elmində \"Tövhid\" nə deməkdir?",
+        question: "Azərbaycanın ən yüksək zirvəsi hansı dağdır və hansı silsilədə yerləşir?",
         options: [
-          "Allahın zatında, sifətlərində və ibadətdə tək olması",
-          "Yalnız yaradılışın təsadüf olması",
-          "Peyğəmbərlərin yalnız bir qövmə göndərilməsi",
-          "Qəza-qədərin inkar edilməsi"
+          "Şahdağ, Yan silsiləsində",
+          "Kəpəz dağı, Murovdağ silsiləsində",
+          "Babadağ, Baş Qafqaz silsiləsində",
+          "Bazardüzü, Baş Qafqaz silsiləsində"
         ],
-        correct: 0,
+        correct: 3,
         questionAudio: "./sual5.mp3",
         explanationAudio: "./izah5.mp3",
-        explanation: "Tövhid İslam əqidəsinin əsas dayağıdır."
+        explanation: "Hündürlüyü dörd min dörd yüz altmış altı metr olan Bazardüzü zirvəsi Azərbaycanın ən uca nöqtəsidir; Böyük Qafqaz dağlarının Baş Qafqaz silsiləsində, Qusar rayonu ərazisində yerləşir və həm relyef quruluşuna, həm də iqlim şəraitinə görə ölkə coğrafiyasında xüsusi yer tutur."
       },
       {
-        question: "Klassik Azərbaycan şairi Seyid Əzim Şirvani əsasən hansı janrda yazdığı əsərləri ilə məşhurdur?",
+        question: "Nizami Gəncəvinin \"Xəmsə\"sinə daxil olan ilk poema hansıdır?",
         options: [
-          "Dastan və poema",
-          "Roman və hekayə",
-          "Qəzəl, satira və məsnəvi",
-          "Dram və oçerk"
+          "Yeddi gözəl",
+          "İskəndərnamə",
+          "Xosrov və Şirin",
+          "Sirlər xəzinəsi"
         ],
-        correct: 2,
+        correct: 3,
         questionAudio: "./sual6.mp3",
         explanationAudio: "./izah6.mp3",
-        explanation: "Seyid Əzim Şirvani klassik şeirin qəzəl, məsnəvi və satirik şeir sahələrində dərin iz qoyub."
+        explanation: "\"Sirlər xəzinəsi\" Nizami Gəncəvinin \"Xəmsə\"sini açan ilk əsərdir; didaktik-fəlsəfi məzmunlu bu poemada ədalət, əxlaq, səbir, elm və mənəvi kamillik mövzuları məqalələr və ibrətamiz hekayələr vasitəsilə geniş işıqlandırılır."
       },
       {
-        question: "Tarixdə ilk daimi universitet sayılan \"Əl-Qaraviyyin\" harada yerləşir?",
-        options: ["Qahirədə", "Bağdadda", "Dəməşqdə", "Fəsdə (Mərakeş)"],
-        correct: 3,
+        question: "Bal arılarının pətək hüceyrələrini altıbucaqlı qurması hansı üstünlüyü yaradır?",
+        options: [
+          "Daha çox mum sərf etməyi",
+          "Az mumla maksimum həcm və möhkəmlik yaratmağı",
+          "Hüceyrələrin dairəvi qalmasını",
+          "Balın tez buxarlanmasını"
+        ],
+        correct: 1,
         questionAudio: "./sual7.mp3",
         explanationAudio: "./izah7.mp3",
-        explanation: "IX əsrdə Mərakeşin Fəs şəhərində əsası qoyulan Əl-Qaraviyyin fasiləsiz fəaliyyət göstərən ən qədim ali təhsil ocaqlarından sayılır."
+        explanation: "Təbiətdəki ən səmərəli həndəsi quruluşlardan biri sayılan altıbucaqlı pətək hüceyrələri arılara minimal mum sərfiyyatı ilə geniş tutum əldə etməyə və aralarındakı bölünmə divarlarının yükü bərabər paylaması sayəsində yüksək möhkəmlik yaratmağa imkan verir."
       },
       {
-        question: "Vətən və haqq yolunda canını fəda edən şəhidin Quran və İslam baxımından ən bariz məqamlarından biri nədir?",
+        question: "Vətən uğrunda canından keçən şəhidlərin xatirəsi xalq yaddaşında hansı dəyərlə yaşayır?",
         options: [
-          "Ölü sayılmaması və Rəbbi yanında ruziləndirilməsi",
-          "Əməl dəftərinin tamamilə bağlanması",
-          "Yalnız dünyəvi şöhrətlə anılması",
-          "Heç bir məsuliyyətinin olmaması"
+          "Unudulmaq və kənarda qalmaqla",
+          "Fədakarlıq, qürur və əbədi ehtiramla",
+          "Təsadüfi ötüb keçən hadisə kimi",
+          "Şəxsi mənfəət hesablaması ilə"
         ],
-        correct: 0,
+        correct: 1,
         questionAudio: "./sual8.mp3",
         explanationAudio: "./izah8.mp3",
-        explanation: "Quran-i Kərimdə şəhidlərin ölü hesab edilmədiyi, əksinə diri olduqları və ruziləndirildikləri bildirilir."
+        explanation: "Vətən torpağını qorumaq və onun azadlığı, bütövlüyü uğrunda ali fədakarlıq göstərən şəhidlərin xatirəsi xalqın mənəvi dayağı, milli qürur mənbəyi və nəsildən-nəslə ötürülən müqəddəs vəfa borcu kimi yaşayır; bu ehtiram həm də gələcək nəsillərə Vətənə sevgi və məsuliyyət aşılayır."
       },
       {
-        question: "Quranda \"Ulul-əzm\" (əzm sahibi olan böyük şəriət sahibi) peyğəmbərlərdən biri hansıdır?",
+        question: "Qurani Kərimdə surələrin Məkkə və Mədəni surələri kimi bölünməsi əsasən nəyə əsaslanır?",
         options: [
-          "Həzrət Yusif (ə)",
-          "Həzrət İbrahim (ə)",
-          "Həzrət Süleyman (ə)",
-          "Həzrət Yaqub (ə)"
+          "Hərflərin sayı və sətir uzunluğuna",
+          "Nazil olma dövrü və şəraitinə",
+          "Ayələrin əlifba sırasına",
+          "Oxunma sürətinə"
         ],
         correct: 1,
         questionAudio: "./sual9.mp3",
         explanationAudio: "./izah9.mp3",
-        explanation: "Ulul-əzm peyğəmbərlər Həzrət Nuh (ə), Həzrət İbrahim (ə), Həzrət Musa (ə), Həzrət İsa (ə) və Həzrət Məhəmməd (s)-dir."
+        explanation: "Quran elmlərində Məkkə və Mədəni təsnifatı ayələrin və surələrin hicrətdən əvvəl və ya sonra nazil olması, həmçinin həmin dövrün ictimai-mənəvi şəraiti və əsas mövzu xüsusiyyətləri nəzərə alınaraq müəyyənləşdirilir; bu bölgü ayələrin məna və kontekstini daha dəqiq anlamağa kömək edir."
       },
       {
-        question: "Cəfəri fiqhinə görə, vacib namazlarda \"Qünut\"un hökmü nədir?",
+        question: "Qurani Kərimdə Musa peyğəmbərin Xızırla səfəri hansı dərin mənəvi həqiqəti ortaya qoyur?",
         options: [
-          "Namazı batil edən rükn sayılır",
-          "Səfərdə tamamilə qadağandır",
-          "Yalnız cümə namazında oxunur",
-          "Müstəhəbdir (bəyənilən əməldir)"
+          "Görünən hadisələrin arxasında ilahi hikmət və dərin mənanın gizlənə bilməsini",
+          "Sualların heç vaxt cavabsız qalmamasını",
+          "Səfərin yalnız istirahət məqsədi daşımasını",
+          "Bütün hadisələrin dərhal aydınlaşmasını"
         ],
-        correct: 3,
+        correct: 0,
         questionAudio: "./sual10.mp3",
         explanationAudio: "./izah10.mp3",
-        explanation: "Vacib gündəlik namazların ikinci rükətində rükudan əvvəl qunut tutmaq müstəhəbdir."
+        explanation: "Musa peyğəmbərlə Xızırın hekayəsi insanın zahiri baxışla dərk edə bilmədiyi hadisələrin dərin ilahi tədbirə bağlı ola biləcəyini göstərir; bu hadisə tələskən mühakimə etməmək və ilahi hikmətə etimad göstərmək dərsi verir."
       },
       {
-        question: "Quran-i Kərimdə hansı surə \"Bəsmələ\" ilə başlamır?",
-        options: ["Əl-Fəth", "Ət-Tövbə", "Əl-Həşr", "Əl-Mulk"],
+        question: "Cəfəri fiqhində oruc tutan şəxsin orucu batil edən əsas hallardan biri hansıdır?",
+        options: [
+          "Səhvən və ya unutqanlıqla su içmək",
+          "Bilərəkdən yemək və ya içmək",
+          "Gündüz vaxtı yuxuya getmək",
+          "Səhər tezdən oyanmaq"
+        ],
         correct: 1,
         questionAudio: "./sual11.mp3",
         explanationAudio: "./izah11.mp3",
-        explanation: "Ət-Tövbə surəsinin əvvəlində Bəsmələ yazılmır; bəzi müfəssirlər bunun səbəbini surənin ümumi məzmunu ilə əlaqələndirirlər."
+        explanation: "Cəfəri fiqhinə əsasən oruc tutan şəxs bilərəkdən yemək və ya içmək kimi müəyyən edilmiş mübtilatlardan uzaq durmalıdır; unutqanlıqla baş verən hal isə şəri qaydaya görə orucu pozmur."
       },
       {
-        question: "Sədi Şirazinin \"Bustan\" və \"Gülüstan\" əsərləri əsasən hansı səpkidədir?",
+        question: "Qədim dövrdə yazının yaranması bəşər tarixində hansı əsas dönüşü yaratdı?",
         options: [
-          "Tarixi salnamə",
-          "Elmi-astronomik traktat",
-          "Hərbi-strategiya məcmuəsi",
-          "Əxlaqi-didaktik hekayələr və hikmətlər"
+          "Yalnız şifahi rəvayətlərin tam unudulmasına səbəb oldu",
+          "Tarixi hadisələrin, qanunların və elmi biliklərin nəsildən-nəslə daha dəqiq ötürülməsinə imkan verdi",
+          "Yalnız əkinçiliyin tam dayandırılmasına gətirdi",
+          "Yalnız dəniz səyahətlərinin başa çatmasına səbəb oldu"
         ],
-        correct: 3,
+        correct: 1,
         questionAudio: "./sual12.mp3",
         explanationAudio: "./izah12.mp3",
-        explanation: "Bu əsərlərdə nəsihət, hikmət və insani münasibətlər qısa, təsirli hekayələr vasitəsilə çatdırılır."
+        explanation: "Yazının meydana çıxması ilə insanlıq tarixində hadisələrin, təsərrüfat qeydlərinin, hüquqi normaların və biliklərin qorunub saxlanması yeni mərhələyə qədəm qoydu; bu, həm tarixi yaddaşın möhkəmlənməsinə, həm də sivilizasiyaların inkişaf sürətinin artmasına mühüm təkan verdi."
       },
       {
-        question: "Cəfəri əqidə və tarixində \"Sadiq\" ləqəbi ilə məşhur olan altıncı İmam kimdir?",
+        question: "Azərbaycan coğrafiyasında dünyanın ən böyük qapalı su hövzəsi olan Xəzər dənizi hansı əhəmiyyətə malikdir?",
         options: [
-          "İmam Cəfər əs-Sadiq (ə)",
-          "İmam Musa əl-Kazim (ə)",
-          "İmam Məhəmməd əl-Baqir (ə)",
-          "İmam Əli ər-Rza (ə)"
+          "Yalnız şirin su mənbəyi olması ilə",
+          "Sahil bölgələrinin iqliminə, nəqliyyatına və təsərrüfatına təsir göstərməsi ilə",
+          "Yalnız qış aylarında donması ilə",
+          "Heç bir sahil zolağının olmaması ilə"
         ],
-        correct: 0,
+        correct: 1,
         questionAudio: "./sual13.mp3",
         explanationAudio: "./izah13.mp3",
-        explanation: "Altıncı İmam həzrət Cəfər ibn Məhəmməd (ə) elmi, təqvada yüksək məqamı və doğruçuluğu ilə \"Sadiq\" ləqəbi ilə tanınıb."
+        explanation: "Xəzər dənizi dünyanın ən böyük qapalı su hövzəsidir və Azərbaycanın şərq sərhədini formalaşdırır; onun sahil xətti iqlim yumşalmasına, dəniz nəqliyyatına, balıqçılığa və sahilyanı təsərrüfatın inkişafına mühüm təsir göstərir."
       },
       {
-        question: "Haqq və vətən yolunda canını verən şəhidlər haqqında Quran və İslam dəyərlərinə görə hansı yanaşma doğrudur?",
+        question: "Klassik Azərbaycan ədəbiyyatında Məhəmməd Füzulinin yaradıcılığının əsas mənəvi xüsusiyyəti nədir?",
         options: [
-          "Onların fədakarlığı yalnız keçici bir hadisədir",
-          "Vətən müdafiəsi hər bir insanın öz ixtiyarına buraxılmış ikinci dərəcəli işdir",
-          "Şəhidlər mənəvi cəhətdən uca məqam sahibləridir və xalqın qəlbində daim yaşayırlar",
-          "Şəhidlik yalnız müəyyən bir dövrə aid idi"
+          "Yalnız məişət hadisələrinin sadə təsviri",
+          "İlahi eşq, dərin irfani düşüncə və insan qəlbinin incəliklərinin ifadəsi",
+          "Yalnız riyazi hesablamaların izahı",
+          "Tarixi təqvimlərin quru siyahısı"
         ],
-        correct: 2,
+        correct: 1,
         questionAudio: "./sual14.mp3",
         explanationAudio: "./izah14.mp3",
-        explanation: "Vətən və haqq uğrunda canını fəda edən şəhidlər uca mənəvi məqam və daimi ehtiram qazanırlar."
+        explanation: "Məhəmməd Füzuli yaradıcılığında dərin lirizm, ilahi eşq fəlsəfəsi, səbir və kamillik axtarışı yüksək bədii ustalıqla birləşir; onun qəzəlləri və poemaları sözün mənəvi gücünü və insan ruhunun dərinliyini əks etdirən ən nadir ədəbi nümunələrdəndir."
       }
     ];
 
