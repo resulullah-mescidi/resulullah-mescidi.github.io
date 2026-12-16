@@ -462,17 +462,20 @@
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-    const FIREBASE_API_KEY = "AIzaSyALW0hM-ObvvcWdfTELDHusDWwbjX9t5bA";
-    const DB_URL = "https://resulullah-mescidi-default-rtdb.firebaseio.com";
+    const firebaseConfig = {
+      apiKey: "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0",
+      authDomain: "resulullah-klub.firebaseapp.com",
+      databaseURL: "https://resulullah-klub-default-rtdb.firebaseio.com",
+      projectId: "resulullah-klub",
+      storageBucket: "resulullah-klub.firebasestorage.app",
+      messagingSenderId: "819030696313",
+      appId: "1:819030696313:web:0e2cf5ed4970478c5e4fa8",
+      measurementId: "G-VYDJHPES3V"
+    };
+
+    const DB_URL = firebaseConfig.databaseURL;
     const ADMIN_EMAIL = "rasulullah2014@gmail.com";
     const LOCAL_KEY = "maarif_elanlar_v1";
-
-    const firebaseConfig = {
-      apiKey: FIREBASE_API_KEY,
-      authDomain: "resulullah-mescidi.firebaseapp.com",
-      databaseURL: DB_URL,
-      projectId: "resulullah-mescidi"
-    };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
