@@ -474,6 +474,19 @@
     const ADMIN_EMAIL = "rasulullah2014@gmail.com";
     const LOCAL_KEY = "maarif_elanlar_v1";
 
+    // Kodda sabit saxlanılan əsas məclis elanları (başqa cihazlarda da görünür)
+    const DEFAULT_MAJLIS_ITEMS = [
+      {
+        id: "m_default_1",
+        title: "Məclis elanı",
+        type: "Elan",
+        date: "",
+        time: "",
+        place: "",
+        note: "Elan mətnini bura yazın."
+      }
+    ];
+
     const firebaseConfig = {
       apiKey: FIREBASE_API_KEY,
       authDomain: "resulullah-mescidi.firebaseapp.com",
@@ -486,7 +499,7 @@
     let currentUser = null;
 
     let boardData = {
-      majlis: [],
+      majlis: [...DEFAULT_MAJLIS_ITEMS],
       notices: []
     };
 
@@ -573,12 +586,19 @@
       el.classList.remove("hidden");
     }
 
+    function mergeWithDefaults(remoteMajlis) {
+      const list = Array.isArray(remoteMajlis) ? remoteMajlis : [];
+      const existingIds = new Set(list.map(x => x && x.id).filter(Boolean));
+      const defaultsToInclude = DEFAULT_MAJLIS_ITEMS.filter(d => !existingIds.has(d.id));
+      return [...defaultsToInclude, ...list];
+    }
+
     function normalizeBoardData(raw) {
       if (!raw || typeof raw !== "object") {
-        return { majlis: [], notices: [] };
+        return { majlis: [...DEFAULT_MAJLIS_ITEMS], notices: [] };
       }
       return {
-        majlis: Array.isArray(raw.majlis) ? raw.majlis : [],
+        majlis: mergeWithDefaults(raw.majlis),
         notices: Array.isArray(raw.notices) ? raw.notices : []
       };
     }
