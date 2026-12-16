@@ -88,13 +88,6 @@
       margin-bottom: 8px;
     }
 
-    h1 {
-      text-align: center;
-      font-size: 1.7rem;
-      color: var(--gold);
-      margin-bottom: 6px;
-    }
-
     h2 {
       font-size: 1.28rem;
       color: var(--gold);
@@ -474,19 +467,6 @@
     const ADMIN_EMAIL = "rasulullah2014@gmail.com";
     const LOCAL_KEY = "maarif_elanlar_v1";
 
-    // Kodda sabit saxlanılan əsas məclis elanları (başqa cihazlarda da görünür)
-    const DEFAULT_MAJLIS_ITEMS = [
-      {
-        id: "m_default_1",
-        title: "Məclis elanı",
-        type: "Elan",
-        date: "",
-        time: "",
-        place: "",
-        note: "Elan mətnini bura yazın."
-      }
-    ];
-
     const firebaseConfig = {
       apiKey: FIREBASE_API_KEY,
       authDomain: "resulullah-mescidi.firebaseapp.com",
@@ -499,7 +479,7 @@
     let currentUser = null;
 
     let boardData = {
-      majlis: [...DEFAULT_MAJLIS_ITEMS],
+      majlis: [],
       notices: []
     };
 
@@ -586,19 +566,24 @@
       el.classList.remove("hidden");
     }
 
-    function mergeWithDefaults(remoteMajlis) {
-      const list = Array.isArray(remoteMajlis) ? remoteMajlis : [];
-      const existingIds = new Set(list.map(x => x && x.id).filter(Boolean));
-      const defaultsToInclude = DEFAULT_MAJLIS_ITEMS.filter(d => !existingIds.has(d.id));
-      return [...defaultsToInclude, ...list];
+    function cleanMajlisArray(rawMajlis) {
+      if (!Array.isArray(rawMajlis)) return [];
+      return rawMajlis.filter(item => {
+        if (!item || typeof item !== "object") return false;
+        const isPlaceholder =
+          item.id === "m_default_1" &&
+          String(item.title || "").trim() === "Məclis elanı" &&
+          String(item.note || "").trim() === "Elan mətnini bura yazın.";
+        return !isPlaceholder;
+      });
     }
 
     function normalizeBoardData(raw) {
       if (!raw || typeof raw !== "object") {
-        return { majlis: [...DEFAULT_MAJLIS_ITEMS], notices: [] };
+        return { majlis: [], notices: [] };
       }
       return {
-        majlis: mergeWithDefaults(raw.majlis),
+        majlis: cleanMajlisArray(raw.majlis),
         notices: Array.isArray(raw.notices) ? raw.notices : []
       };
     }
@@ -612,6 +597,9 @@
             boardData = normalizeBoardData(data);
             localStorage.setItem(LOCAL_KEY, JSON.stringify(boardData));
             renderBoard();
+            if (!document.getElementById("adminControls").classList.contains("hidden")) {
+              renderAdminMajlis();
+            }
             return;
           }
         }
@@ -625,6 +613,9 @@
       } catch {}
 
       renderBoard();
+      if (!document.getElementById("adminControls").classList.contains("hidden")) {
+        renderAdminMajlis();
+      }
     }
 
     async function saveBoard() {
