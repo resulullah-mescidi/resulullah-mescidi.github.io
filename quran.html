@@ -42,7 +42,8 @@
     }
 
     .container {
-      max-width: 880px;
+      width: 100%;
+      max-width: 920px;
       margin: 0 auto;
     }
 
@@ -99,7 +100,176 @@
       text-align: center;
       color: var(--muted);
       font-size: 0.98rem;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      flex: 1;
+      background: #091812;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 15px;
+      font-size: 0.98rem;
+      font-family: inherit;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .quick-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .section-heading {
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      margin-bottom: 10px;
+    }
+
+    .divisions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .division-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .division-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .division-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .division-badge {
+      font-size: 0.78rem;
+      color: var(--gold);
+      background: rgba(235, 208, 162, 0.14);
+      border: 1px solid rgba(235, 208, 162, 0.3);
+      border-radius: 999px;
+      padding: 2px 9px;
+      white-space: nowrap;
+    }
+
+    .division-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .play-circle-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--gold-soft);
+      background: rgba(235, 208, 162, 0.16);
+      color: var(--gold);
+      font-size: 0.95rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: 0.2s;
+    }
+
+    .play-circle-btn:hover {
+      background: rgba(235, 208, 162, 0.28);
+      border-color: var(--gold);
+    }
+
+    .surah-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .surah-tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      background: linear-gradient(160deg, rgba(22, 51, 40, 0.95), rgba(9, 24, 18, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.2s ease;
+      min-height: 112px;
+    }
+
+    .surah-tile:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+      background: linear-gradient(160deg, rgba(31, 70, 55, 0.98), rgba(12, 31, 23, 1));
+    }
+
+    .surah-tile.active {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(235, 208, 162, 0.45);
+    }
+
+    .surah-tile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .surah-tile-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(235, 208, 162, 0.14);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+
+    .surah-tile-ar {
+      font-family: var(--quran-font);
+      font-size: 1.25rem;
+      color: var(--gold-soft);
+      line-height: 1.2;
+    }
+
+    .surah-tile-name {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 2px;
+    }
+
+    .surah-tile-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
     }
 
     .resume-bar {
@@ -137,8 +307,8 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 0.98rem;
+      padding: 11px 13px;
+      font-size: 0.96rem;
       font-family: inherit;
     }
 
@@ -350,10 +520,35 @@
       display: none !important;
     }
 
+    /* Noutbuk və geniş ekranlar */
+    @media (min-width: 960px) {
+      body {
+        padding: 24px 32px 56px;
+      }
+
+      .container {
+        max-width: 1380px;
+      }
+
+      .card {
+        padding: 28px 26px;
+      }
+
+      .surah-cards-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
+
+    /* Mobil görünüş */
     @media (max-width: 720px) {
+      .divisions-grid,
       .controls-grid {
         grid-template-columns: 1fr;
-        gap: 14px;
+        gap: 12px;
+      }
+
+      .surah-cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
       .toolbar-row {
@@ -372,7 +567,7 @@
 
     <main class="card">
       <div class="badge">✦ Qurani-Kərim ✦</div>
-      <p class="subtitle">Surələr, cüzlər, ərəbcə mətn, tərcümə və audio tilavət</p>
+      <p class="subtitle">Bölmələr, surə kartları, ərəbcə mətn, tərcümə və audio tilavət</p>
 
       <div id="resumeBar" class="resume-bar hidden">
         <div>
@@ -381,15 +576,69 @@
         <button type="button" class="mini-btn" onclick="jumpToSavedPosition()">▶ Qaldığım yerdən davam et</button>
       </div>
 
-      <div class="controls-grid">
+      <div class="search-box">
+        <input
+          type="text"
+          id="surahSearchInput"
+          class="search-input"
+          placeholder="Surə adı və ya nömrəsi ilə axtarın (məs: Yasin, 36, Bəqərə)..."
+          oninput="renderSurahTiles()"
+        />
+        <button type="button" class="mini-btn" onclick="clearSurahSearch()">Təmizlə</button>
+      </div>
+
+      <div class="quick-tags">
+        <button type="button" class="chip-btn" onclick="selectAndScrollSurah(1)">Fatihə (1)</button>
+        <button type="button" class="chip-btn" onclick="selectAndScrollSurah(2)">Bəqərə (2)</button>
+        <button type="button" class="chip-btn" onclick="selectAndScrollSurah(18)">Kəhf (18)</button>
+        <button type="button" class="chip-btn" onclick="selectAndScrollSurah(36)">Yasin (36)</button>
+        <button type="button" class="chip-btn" onclick="selectAndScrollSurah(67)">Mülk (67)</button>
+        <button type="button" class="chip-btn" onclick="selectAndScrollSurah(78)">Nəbə (78)</button>
+      </div>
+
+      <div class="section-heading">Quran Bölmələri</div>
+      <div class="divisions-grid">
+        <div class="division-card">
+          <div class="division-top">
+            <span class="division-title">Quranın 1/30 hissəsi</span>
+            <span class="division-badge">30 Cüz</span>
+          </div>
+          <div class="division-row">
+            <select id="juzSelect" onchange="onJuzSelectChange()"></select>
+            <button type="button" class="play-circle-btn" title="Seçilən cüzə keç" onclick="onJuzSelectChange()">▶</button>
+          </div>
+        </div>
+
+        <div class="division-card">
+          <div class="division-top">
+            <span class="division-title">Quranın 1/60 hissəsi</span>
+            <span class="division-badge">60 Hizb</span>
+          </div>
+          <div class="division-row">
+            <select id="hizbSelect" onchange="onHizbSelectChange()"></select>
+            <button type="button" class="play-circle-btn" title="Seçilən hizbə keç" onclick="onHizbSelectChange()">▶</button>
+          </div>
+        </div>
+
+        <div class="division-card">
+          <div class="division-top">
+            <span class="division-title">Quranın 1/7 hissəsi</span>
+            <span class="division-badge">7 Mənzil</span>
+          </div>
+          <div class="division-row">
+            <select id="manzilSelect" onchange="onManzilSelectChange()"></select>
+            <button type="button" class="play-circle-btn" title="Seçilən mənzilə keç" onclick="onManzilSelectChange()">▶</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-heading">Quran Surələri (1–114)</div>
+      <div id="surahCardsGrid" class="surah-cards-grid"></div>
+
+      <div class="controls-grid" style="margin-top: 18px;">
         <div>
           <label for="surahSelect">Surə seçin (1–114)</label>
           <select id="surahSelect" onchange="onSurahSelectChange()"></select>
-        </div>
-
-        <div>
-          <label for="juzSelect">Cüzə görə sürətli keçid (1–30)</label>
-          <select id="juzSelect" onchange="onJuzSelectChange()"></select>
         </div>
 
         <div>
@@ -398,13 +647,6 @@
             <option value="ar.alafasy">Mişari Rəşid əl-Afasi</option>
             <option value="ar.abdulbasitmurattal">Əbdülbasit Əbdüssəməd</option>
             <option value="ar.abdurrahmaansudais">Əbdürrəhman əs-Sudeys</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="translationSelect">Tərcümə</label>
-          <select id="translationSelect" onchange="onTranslationChange()">
-            <option value="default_tr">Əsas tərcümə</option>
           </select>
         </div>
       </div>
@@ -439,7 +681,7 @@
       </div>
     </main>
 
-    <section class="card">
+    <section id="readerSection" class="card">
       <div id="surahBanner" class="surah-banner">
         <div class="surah-title-az" id="surahTitleAz">Yüklənir...</div>
         <div class="surah-title-ar" id="surahTitleAr"></div>
@@ -467,7 +709,6 @@
     const POS_STORAGE_KEY = "resulullah_quran_last_pos_v1";
     const PREF_STORAGE_KEY = "resulullah_quran_prefs_v1";
 
-    // Əsas tərcümədə əvəz olunmuş ayələr ("surah:ayah": "Tərcümə mətni")
     const CUSTOM_AYAH_TRANSLATIONS = {
       "5:6": "Ey iman gətirənlər, namaza durarkən (dəstəmazınız olmayanda) üzlərinizi və dirsəklərinizə qədər əllərinizi yuyun və başınızavə iki ayaqlarınızın üzərinə hər iki ayağınızın üstündəki qabarıq yerə kimi məsh edin. Əgər cənabətli olsanız yuyunun (qüsledin). Əgər xəstə və ya səfərdə ikən sizlərdən biri ayaqyolundan gəlmiş, yaxud qadınlarla yaxınlıq etmiş olsa və su tapmasanız,onda pak torpaq axtarın. (Hər iki əlinizin içini ona vurduqdan sonra) həmin torpaqdan üzünüzə və əllərinizə çəkin (təyəmmümedin). Allah əsla sizə çətinlik yaratmaq istəmir, lakin sizi paklaşdırmaq və Öz nemətini sizə tamamlamaq istəyir (ki,) bəlkə şükredəsiniz.",
       "5:55": "Həqiqətən, sizin başçınız və işlərinizin ağası yalnız Allah, Onun peyğəmbəri və iman gətirənlər - namaz qılıb rüku halında zəkat verən kəslərdir. (Hər iki məzhəb tərəfindən nəql edilmiş rəvayətlərə əsasən, cəm şəkildə buyurulan bu ayənin yeganə nümunəsi Əli (ə) və onun rüku halında üzük bağışlamasıdır)."
@@ -488,451 +729,16 @@
       26: [46, 1], 27: [51, 31], 28: [58, 1], 29: [67, 1], 30: [78, 1]
     };
 
+    const MANZIL_START_POINTS = {
+      1: [1, 1],
+      2: [5, 1],
+      3: [10, 1],
+      4: [17, 1],
+      5: [26, 1],
+      6: [37, 1],
+      7: [50, 1]
+    };
+
     const SURAH_NAMES_AZ = [
       "Fatihə", "Bəqərə", "Ali-İmran", "Nisa", "Maidə", "Ənam", "Əraf", "Ənfal", "Tövbə", "Yunus",
-      "Hud", "Yusuf", "Rəd", "İbrahim", "Hicr", "Nəhl", "İsra", "Kəhf", "Məryəm", "Taha",
-      "Ənbiya", "Həcc", "Muminun", "Nur", "Furqan", "Şüəra", "Nəml", "Qəsəs", "Ənkəbut", "Rum",
-      "Loğman", "Səcdə", "Əhzab", "Səba", "Fatir", "Yasin", "Saffat", "Sad", "Zumər", "Mumin",
-      "Fussilət", "Şura", "Zuxruf", "Duxan", "Casiyə", "Əhqaf", "Muhəmməd", "Fəth", "Hucurat", "Qaf",
-      "Zariyat", "Tur", "Nəcm", "Qəmər", "Rəhman", "Vaqiə", "Hədid", "Mücadilə", "Həşr", "Mumtəhinə",
-      "Səff", "Cümə", "Munafiqun", "Təğabun", "Təlaq", "Təhrim", "Mülk", "Qələm", "Haqqə", "Məaric",
-      "Nuh", "Cin", "Muzzəmmil", "Muddəssir", "Qiyamət", "İnsan", "Mursəlat", "Nəbə", "Naziat", "Əbəsə",
-      "Təkvir", "İnfitar", "Mutəffifin", "İnşiqaq", "Buruc", "Tariq", "Əla", "Ğaşiyə", "Fəcr", "Bələd",
-      "Şəms", "Leyl", "Duha", "İnşirah", "Tin", "Ələq", "Qədr", "Bəyyinə", "Zilzal", "Adiyat",
-      "Qariə", "Təkasur", "Əsr", "Huməzə", "Fil", "Qureyş", "Maun", "Kövsər", "Kafirun", "Nəsr",
-      "Məsəd", "İxlas", "Fələq", "Nas"
-    ];
-
-    let currentSurahNum = 1;
-    let currentAyahItems = [];
-    let displayMode = "both";
-    let arabicRemSize = 1.95;
-    let trRemSize = 1.02;
-    let selectedReciter = "ar.alafasy";
-    let selectedTranslation = "default_tr";
-    let savedPos = loadSavedPos();
-
-    const audioPlayer = document.getElementById("quranAudioPlayer");
-    let playingAyahNum = null;
-    let autoPlaySurah = false;
-
-    function getReciterName(code) {
-      return RECITER_LABELS[code] || code;
-    }
-
-    function sanitizeArabicText(text) {
-      if (!text) return "";
-      return String(text).replace(/[\u0617-\u061A\u06D6-\u06DC\u06DF-\u06E4\u06E7-\u06E8\u06EA-\u06ED]/g, "");
-    }
-
-    function loadSavedPos() {
-      try {
-        const raw = localStorage.getItem(POS_STORAGE_KEY);
-        if (!raw) return null;
-        const p = JSON.parse(raw);
-        if (p && Number(p.surah) >= 1 && Number(p.surah) <= 114) {
-          return {
-            surah: Number(p.surah),
-            ayah: Number(p.ayah) || 1,
-            surahName: String(p.surahName || "")
-          };
-        }
-      } catch {}
-      return null;
-    }
-
-    function savePosition(surah, ayah, surahName) {
-      savedPos = { surah: Number(surah), ayah: Number(ayah), surahName };
-      try {
-        localStorage.setItem(POS_STORAGE_KEY, JSON.stringify(savedPos));
-      } catch {}
-      renderResumeBar();
-      highlightSavedAyah();
-    }
-
-    function renderResumeBar() {
-      const bar = document.getElementById("resumeBar");
-      const label = document.getElementById("resumeLabel");
-      if (!savedPos) {
-        bar.classList.add("hidden");
-        return;
-      }
-      const name = savedPos.surahName || SURAH_NAMES_AZ[savedPos.surah - 1] || `${savedPos.surah}-ci surə`;
-      label.textContent = `${savedPos.surah}. ${name} — ${savedPos.ayah}-ci ayə`;
-      bar.classList.remove("hidden");
-    }
-
-    function highlightSavedAyah() {
-      document.querySelectorAll(".ayah-card").forEach(el => {
-        const isTarget = savedPos &&
-          Number(el.dataset.surah) === Number(savedPos.surah) &&
-          Number(el.dataset.ayah) === Number(savedPos.ayah);
-        el.classList.toggle("bookmarked", Boolean(isTarget));
-        const btn = el.querySelector(".save-pos-btn");
-        if (btn) {
-          btn.classList.toggle("saved", Boolean(isTarget));
-          btn.textContent = isTarget ? "✓ Qaldığım yer" : "📍 Burada saxla";
-        }
-      });
-    }
-
-    function highlightPlayingAyah() {
-      document.querySelectorAll(".ayah-card").forEach(el => {
-        const isPlaying = playingAyahNum !== null &&
-          Number(el.dataset.surah) === Number(currentSurahNum) &&
-          Number(el.dataset.ayah) === Number(playingAyahNum);
-        el.classList.toggle("playing", Boolean(isPlaying));
-        const btn = el.querySelector(".play-ayah-btn");
-        if (btn) {
-          btn.classList.toggle("playing", Boolean(isPlaying));
-          btn.textContent = isPlaying ? "⏸ Dayandır" : "🔊 Tilavəti dinlə";
-        }
-      });
-
-      const playSurahBtn = document.getElementById("playSurahBtn");
-      playSurahBtn.classList.toggle("active", autoPlaySurah);
-      playSurahBtn.textContent = autoPlaySurah ? "⏸ Ardıcıl oxutma aktivdir" : "▶ Surəni ardıcıl oxut";
-    }
-
-    function setAudioStatus(msg) {
-      document.getElementById("audioStatusText").textContent = msg;
-    }
-
-    function stopAudio() {
-      autoPlaySurah = false;
-      playingAyahNum = null;
-      audioPlayer.pause();
-      audioPlayer.removeAttribute("src");
-      setAudioStatus(`Tilavət: Hazırdır (${getReciterName(selectedReciter)})`);
-      highlightPlayingAyah();
-    }
-
-    function playAyahByNumber(ayahNum, isAutoChain = false) {
-      const item = currentAyahItems.find(a => Number(a.numberInSurah) === Number(ayahNum));
-      if (!item || !item.globalNumber) {
-        stopAudio();
-        return;
-      }
-
-      if (!isAutoChain && playingAyahNum === Number(ayahNum) && !audioPlayer.paused) {
-        stopAudio();
-        return;
-      }
-
-      playingAyahNum = Number(ayahNum);
-      autoPlaySurah = Boolean(isAutoChain || autoPlaySurah);
-      audioPlayer.src = `${AUDIO_CDN_BASE}/${selectedReciter}/${item.globalNumber}.mp3`;
-      setAudioStatus(`Dinlənir (${getReciterName(selectedReciter)}): ${currentSurahNum}-ci surə, ${ayahNum}-ci ayə`);
-      highlightPlayingAyah();
-
-      const cardEl = document.getElementById(`ayah-${currentSurahNum}-${ayahNum}`);
-      if (cardEl && autoPlaySurah) {
-        cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-
-      audioPlayer.play().catch(() => {
-        setAudioStatus("Səs faylı oxudula bilmədi. İnternet bağlantısını yoxlayın.");
-        stopAudio();
-      });
-    }
-
-    function onReciterChange() {
-      const val = document.getElementById("reciterSelect").value;
-      if (RECITER_LABELS[val]) {
-        selectedReciter = val;
-        savePrefs();
-        const activeAyah = playingAyahNum;
-        const wasAuto = autoPlaySurah;
-        if (activeAyah !== null) {
-          playAyahByNumber(activeAyah, wasAuto);
-        } else {
-          setAudioStatus(`Tilavət: Hazırdır (${getReciterName(selectedReciter)})`);
-        }
-      }
-    }
-
-    function resolveAyahTranslation(surahNum, ayahNum, baseText) {
-      const key = `${Number(surahNum)}:${Number(ayahNum)}`;
-      return CUSTOM_AYAH_TRANSLATIONS[key] || baseText;
-    }
-
-    async function onTranslationChange() {
-      selectedTranslation = "default_tr";
-      savePrefs();
-      await loadSurah(currentSurahNum, null);
-    }
-
-    function toggleSurahAutoPlay() {
-      if (autoPlaySurah) {
-        stopAudio();
-        return;
-      }
-      if (!currentAyahItems.length) return;
-      const startAyah = playingAyahNum || currentAyahItems[0].numberInSurah;
-      autoPlaySurah = true;
-      playAyahByNumber(startAyah, true);
-    }
-
-    audioPlayer.addEventListener("ended", () => {
-      if (!playingAyahNum) return;
-      const currentIndex = currentAyahItems.findIndex(a => Number(a.numberInSurah) === Number(playingAyahNum));
-      const nextItem = currentIndex >= 0 ? currentAyahItems[currentIndex + 1] : null;
-
-      if (autoPlaySurah && nextItem) {
-        playAyahByNumber(nextItem.numberInSurah, true);
-      } else {
-        playingAyahNum = null;
-        autoPlaySurah = false;
-        setAudioStatus(`Tilavət tamamlandı (${getReciterName(selectedReciter)}).`);
-        highlightPlayingAyah();
-      }
-    });
-
-    function loadPrefs() {
-      try {
-        const raw = localStorage.getItem(PREF_STORAGE_KEY);
-        if (raw) {
-          const p = JSON.parse(raw);
-          if (["both", "ar", "tr"].includes(p.displayMode)) displayMode = p.displayMode;
-          if (Number(p.arabicRemSize) >= 1.3 && Number(p.arabicRemSize) <= 3.6) {
-            arabicRemSize = Number(p.arabicRemSize);
-          }
-          if (Number(p.trRemSize) >= 0.85 && Number(p.trRemSize) <= 1.65) {
-            trRemSize = Number(p.trRemSize);
-          }
-          if (p.reciter && RECITER_LABELS[p.reciter]) {
-            selectedReciter = p.reciter;
-          }
-        }
-      } catch {}
-      selectedTranslation = "default_tr";
-      document.documentElement.style.setProperty("--arabic-size", `${arabicRemSize}rem`);
-      document.documentElement.style.setProperty("--tr-size", `${trRemSize}rem`);
-      document.getElementById("reciterSelect").value = selectedReciter;
-      document.getElementById("translationSelect").value = selectedTranslation;
-      setAudioStatus(`Tilavət: Hazırdır (${getReciterName(selectedReciter)})`);
-      updateModeButtons();
-    }
-
-    function savePrefs() {
-      try {
-        localStorage.setItem(PREF_STORAGE_KEY, JSON.stringify({
-          displayMode,
-          arabicRemSize,
-          trRemSize,
-          reciter: selectedReciter,
-          translation: selectedTranslation
-        }));
-      } catch {}
-    }
-
-    function updateModeButtons() {
-      document.getElementById("modeBothBtn").classList.toggle("active", displayMode === "both");
-      document.getElementById("modeArBtn").classList.toggle("active", displayMode === "ar");
-      document.getElementById("modeTrBtn").classList.toggle("active", displayMode === "tr");
-    }
-
-    function setDisplayMode(mode) {
-      displayMode = mode;
-      updateModeButtons();
-      savePrefs();
-      document.querySelectorAll(".ayah-ar").forEach(el => {
-        el.classList.toggle("hidden", displayMode === "tr");
-      });
-      document.querySelectorAll(".ayah-tr").forEach(el => {
-        el.classList.toggle("hidden", displayMode === "ar");
-      });
-    }
-
-    function changeArabicSize(delta) {
-      arabicRemSize = Math.min(3.6, Math.max(1.3, Number((arabicRemSize + delta).toFixed(2))));
-      document.documentElement.style.setProperty("--arabic-size", `${arabicRemSize}rem`);
-      savePrefs();
-    }
-
-    function changeTranslationSize(delta) {
-      trRemSize = Math.min(1.65, Math.max(0.85, Number((trRemSize + delta).toFixed(2))));
-      document.documentElement.style.setProperty("--tr-size", `${trRemSize}rem`);
-      savePrefs();
-    }
-
-    function populateStaticSelects() {
-      const juzSelect = document.getElementById("juzSelect");
-      juzSelect.innerHTML = `<option value="">Cüz seçin...</option>`;
-      for (let j = 1; j <= 30; j++) {
-        const [s, a] = JUZ_START_POINTS[j];
-        const sName = SURAH_NAMES_AZ[s - 1] || s;
-        juzSelect.innerHTML += `<option value="${j}">${j}-ci cüz (${sName}, ${a}-ci ayədən)</option>`;
-      }
-
-      const surahSelect = document.getElementById("surahSelect");
-      surahSelect.innerHTML = "";
-      for (let i = 1; i <= 114; i++) {
-        surahSelect.innerHTML += `<option value="${i}">${i}. ${SURAH_NAMES_AZ[i - 1]}</option>`;
-      }
-    }
-
-    async function loadSurahMeta() {
-      try {
-        const res = await fetch(`${API_BASE}/surah`);
-        if (res.ok) {
-          const json = await res.json();
-          if (Array.isArray(json.data) && json.data.length === 114) {
-            const surahSelect = document.getElementById("surahSelect");
-            surahSelect.innerHTML = json.data.map(s => {
-              const azName = SURAH_NAMES_AZ[s.number - 1] || s.englishName;
-              return `<option value="${s.number}">${s.number}. ${azName} (${s.numberOfAyahs} ayə)</option>`;
-            }).join("");
-            surahSelect.value = String(currentSurahNum);
-          }
-        }
-      } catch {}
-    }
-
-    async function loadSurah(surahNumber, targetAyah = null) {
-      stopAudio();
-      const num = Math.min(114, Math.max(1, Number(surahNumber) || 1));
-      currentSurahNum = num;
-      currentAyahItems = [];
-      document.getElementById("surahSelect").value = String(num);
-      document.getElementById("prevSurahBtn").disabled = num <= 1;
-      document.getElementById("nextSurahBtn").disabled = num >= 114;
-
-      const ayahContainer = document.getElementById("ayahContainer");
-      ayahContainer.innerHTML = `<div class="status-box">${num}-ci surə yüklənir...</div>`;
-
-      try {
-        const res = await fetch(`${API_BASE}/surah/${num}/editions/quran-uthmani,az.musayev`);
-        if (!res.ok) throw new Error("API cavab vermədi");
-        const json = await res.json();
-
-        const arEdition = Array.isArray(json.data) ? json.data.find(d => d.edition?.language === "ar") || json.data[0] : null;
-        const azEdition = Array.isArray(json.data) ? json.data.find(d => d.edition?.language === "az") || json.data[1] : null;
-
-        if (!arEdition || !Array.isArray(arEdition.ayahs)) {
-          throw new Error("Məlumat natamamdır");
-        }
-
-        const azName = SURAH_NAMES_AZ[num - 1] || arEdition.englishName || `${num}-ci surə`;
-        const revType = arEdition.revelationType === "Meccan" ? "Məkkə" : "Mədinə";
-
-        document.getElementById("surahTitleAz").textContent = `${num}. ${azName} surəsi`;
-        document.getElementById("surahTitleAr").textContent = sanitizeArabicText(arEdition.name || "");
-        document.getElementById("surahMeta").textContent = `${arEdition.numberOfAyahs} ayə • ${revType} surəsi`;
-
-        const bismillahBox = document.getElementById("bismillahBox");
-        bismillahBox.classList.toggle("hidden", num === 1 || num === 9);
-
-        currentAyahItems = arEdition.ayahs.map((arAyah, idx) => {
-          const baseText = azEdition?.ayahs?.[idx]?.text || "Tərcümə yüklənmədi.";
-          const finalTrText = resolveAyahTranslation(num, arAyah.numberInSurah, baseText);
-          return {
-            numberInSurah: arAyah.numberInSurah,
-            globalNumber: arAyah.number,
-            arText: sanitizeArabicText(arAyah.text),
-            trText: finalTrText
-          };
-        });
-
-        const frag = document.createDocumentFragment();
-        currentAyahItems.forEach(item => {
-          const ayahNum = item.numberInSurah;
-          const card = document.createElement("article");
-          card.className = "ayah-card";
-          card.id = `ayah-${num}-${ayahNum}`;
-          card.dataset.surah = String(num);
-          card.dataset.ayah = String(ayahNum);
-
-          const isSaved = savedPos && Number(savedPos.surah) === num && Number(savedPos.ayah) === ayahNum;
-          const safeAzName = azName.replace(/'/g, "\\'");
-
-          card.innerHTML = `
-            <div class="ayah-top">
-              <span class="ayah-num">${num}:${ayahNum}</span>
-              <div class="ayah-actions">
-                <button type="button" class="chip-btn play-ayah-btn" onclick="playAyahByNumber(${ayahNum}, false)">🔊 Tilavəti dinlə</button>
-                <button type="button" class="chip-btn save-pos-btn ${isSaved ? "saved" : ""}" onclick="savePosition(${num}, ${ayahNum}, '${safeAzName}')">
-                  ${isSaved ? "✓ Qaldığım yer" : "📍 Burada saxla"}
-                </button>
-              </div>
-            </div>
-            <div class="ayah-ar ${displayMode === "tr" ? "hidden" : ""}">${item.arText}</div>
-            <div class="ayah-tr ${displayMode === "ar" ? "hidden" : ""}">${item.trText}</div>
-          `;
-          frag.appendChild(card);
-        });
-
-        ayahContainer.innerHTML = "";
-        ayahContainer.appendChild(frag);
-        highlightSavedAyah();
-
-        if (targetAyah) {
-          const el = document.getElementById(`ayah-${num}-${targetAyah}`);
-          if (el) {
-            setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
-          }
-        }
-      } catch {
-        ayahContainer.innerHTML = `
-          <div class="status-box">
-            Quran mətni yüklənərkən xəta baş verdi. İnternet bağlantısını yoxlayıb yenidən cəhd edin.<br /><br />
-            <button type="button" class="mini-btn" onclick="loadSurah(${num}, ${targetAyah || "null"})">↻ Yenidən yüklə</button>
-          </div>
-        `;
-      }
-    }
-
-    function onSurahSelectChange() {
-      const val = Number(document.getElementById("surahSelect").value);
-      if (val >= 1 && val <= 114) {
-        loadSurah(val, null);
-      }
-    }
-
-    function onJuzSelectChange() {
-      const juzNum = Number(document.getElementById("juzSelect").value);
-      const start = JUZ_START_POINTS[juzNum];
-      if (start) {
-        loadSurah(start[0], start[1]);
-      }
-    }
-
-    function stepSurah(delta) {
-      const next = currentSurahNum + delta;
-      if (next >= 1 && next <= 114) {
-        loadSurah(next, null);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-    }
-
-    function jumpToSavedPosition() {
-      if (!savedPos) return;
-      loadSurah(savedPos.surah, savedPos.ayah);
-    }
-
-    window.setDisplayMode = setDisplayMode;
-    window.changeArabicSize = changeArabicSize;
-    window.changeTranslationSize = changeTranslationSize;
-    window.onSurahSelectChange = onSurahSelectChange;
-    window.onJuzSelectChange = onJuzSelectChange;
-    window.onTranslationChange = onTranslationChange;
-    window.stepSurah = stepSurah;
-    window.savePosition = savePosition;
-    window.jumpToSavedPosition = jumpToSavedPosition;
-    window.playAyahByNumber = playAyahByNumber;
-    window.toggleSurahAutoPlay = toggleSurahAutoPlay;
-    window.stopAudio = stopAudio;
-
-    loadPrefs();
-    populateStaticSelects();
-    renderResumeBar();
-    loadSurahMeta();
-
-    if (savedPos) {
-      loadSurah(savedPos.surah, savedPos.ayah);
-    } else {
-      loadSurah(1, null);
-    }
-  </script>
-</body>
-</html>
+      "Hud
