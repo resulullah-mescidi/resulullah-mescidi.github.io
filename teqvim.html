@@ -513,7 +513,6 @@
     const ADMIN_EMAIL = "rasulullah2014@gmail.com";
     const LOCAL_CAL_KEY = "resulullah_namaz_teqvim_v3";
 
-    // Dekabr 2026 rəsmi cədvəlinə əsasən hicri günlər (MM-DD)
     const DEC_2026_HIJRI = {
       "12-01": { day: 22, month: "Cəmadiyülaxır", year: 1448 },
       "12-02": { day: 23, month: "Cəmadiyülaxır", year: 1448 },
@@ -549,32 +548,31 @@
     };
 
     const DEFAULT_EVENTS = [
-      { id: "e1", title: "Həzrət İmam Muhəmməd Baqir (ə) — Mövlud", hijri: "1 Rəcəb", gregorianHint: "10 dekabr", category: "mövlud", note: "Beşinci İmamın (ə) doğum günü • Rəğaib gecəsi", isPublished: true },
-      { id: "e2", title: "İmam Əli Nəqi (ə) — Mövlud", hijri: "2 Rəcəb", gregorianHint: "11 dekabr", category: "mövlud", note: "Onuncu İmamın (ə) doğum günü", isPublished: true },
-      { id: "e3", title: "Həzrət İmam Əliyyən-Nəqi (ə) — Şəhadət", hijri: "3 Rəcəb", gregorianHint: "12 dekabr", category: "vəfat", note: "Samərrada şəhadət günü", isPublished: true },
-      { id: "e4", title: "Həzrət İmam Muhəmməd Təqi (ə) — Mövlud", hijri: "10 Rəcəb", gregorianHint: "19 dekabr", category: "mövlud", note: "Doqquzuncu İmamın (ə) doğum günü", isPublished: true },
-      { id: "e5", title: "Həzrət İmam Əli (ə) — Mövlud", hijri: "13 Rəcəb", gregorianHint: "22 dekabr", category: "mövlud", note: "Əmirəlmöminin (ə) Kəbədə dünyaya gəldiyi gün", isPublished: true },
-      { id: "e6", title: "Dünya Azərbaycanlılarının Həmrəyliyi Günü", hijri: "22 Rəcəb", gregorianHint: "31 dekabr", category: "bayram", note: "31 dekabr əlamətdar günü", isPublished: true },
-      { id: "e7", title: "İmam Musa Kazım (ə) — Şəhadət", hijri: "25 Rəcəb", category: "vəfat", note: "Yeddinci İmamın (ə) şəhadət günü", isPublished: true },
-      { id: "e8", title: "Məbəs Günü", hijri: "27 Rəcəb", category: "bayram", note: "Həzrət Məhəmmədin (s.ə.v.v.) peyğəmbərliyə seçildiyi gün", isPublished: true },
-      { id: "e9", title: "İmam Hüseyn (ə) — Mövlud", hijri: "3 Şaban", category: "mövlud", note: "Üçüncü İmamın (ə) doğum günü", isPublished: true },
-      { id: "e10", title: "İmam Mehdi (ə.f.) — Mövlud (Nimə-Şaban)", hijri: "15 Şaban", category: "mövlud", note: "On ikinci İmamın (ə.f.) mövlud günü", isPublished: true },
-      { id: "e11", title: "İmam Həsən Müctəba (ə) — Mövlud", hijri: "15 Ramazan", category: "mövlud", note: "İkinci İmamın (ə) doğum günü", isPublished: true },
-      { id: "e12", title: "Qədr Gecələri", hijri: "19 Ramazan", category: "bayram", note: "Əhya gecələrinin başlanğıcı (19, 21, 23 Ramazan)", isPublished: true },
-      { id: "e13", title: "İmam Əli (ə) — Şəhadət", hijri: "21 Ramazan", category: "vəfat", note: "İmam Əlinin (ə) şəhadət günü", isPublished: true },
-      { id: "e14", title: "İydül-Fitr (Ramazan Bayramı)", hijri: "1 Şəvval", category: "bayram", note: "Ramazan bayramı", isPublished: true },
-      { id: "e15", title: "İmam Cəfər Sadiq (ə) — Şəhadət", hijri: "25 Şəvval", category: "vəfat", note: "Altıncı İmamın (ə) şəhadət günü", isPublished: true },
-      { id: "e16", title: "İmam Əli Rza (ə) — Mövlud", hijri: "11 Zilqədə", category: "mövlud", note: "Səkkizinci İmamın (ə) doğum günü", isPublished: true },
-      { id: "e17", title: "Ərəfə Günü", hijri: "9 Zilhiccə", category: "bayram", note: "Zilhiccə ayının doqquzuncu günü", isPublished: true },
-      { id: "e18", title: "İydül-Əzha (Qurban Bayramı)", hijri: "10 Zilhiccə", category: "bayram", note: "Qurban bayramı", isPublished: true },
-      { id: "e19", title: "Qədir-Xum Bayramı", hijri: "18 Zilhiccə", category: "bayram", note: "Vilayət və Qədir-Xum bayramı", isPublished: true },
-      { id: "e20", title: "Aşura Günü", hijri: "10 Məhərrəm", category: "vəfat", note: "İmam Hüseynin (ə) Kərbəlada şəhadəti", isPublished: true },
-      { id: "e21", title: "İmam Zeynəlabidin (ə) — Şəhadət", hijri: "25 Məhərrəm", category: "vəfat", note: "Dördüncü İmamın (ə) şəhadət günü", isPublished: true },
-      { id: "e22", title: "Ərbəin Günü", hijri: "20 Səfər", category: "bayram", note: "İmam Hüseynin (ə) şəhadətinin 40-cı günü", isPublished: true },
-      { id: "e23", title: "İmam Həsən Müctəba (ə) — Şəhadət", hijri: "28 Səfər", category: "vəfat", note: "İkinci İmamın (ə) və Həzrət Peyğəmbərin (s.ə.v.v.) xatirə günü", isPublished: true },
-      { id: "e24", title: "Xanım Fatimeyi-Zəhra (s.ə.) — Şəhadət", hijri: "3 Cəmadiyüs-sani", category: "vəfat", note: "Xanım Zəhranın (s.ə.) şəhadət günü", isPublished: true },
-      { id: "e25", title: "Xanım Fatimeyi-Zəhra (s.ə.) — Mövlud", hijri: "20 Cəmadiyüs-sani", category: "mövlud", note: "Xanım Fatimeyi-Zəhranın (s.ə.) doğum günü", isPublished: true },
-      { id: "e26", title: "Həzrət Məhəmməd (s.ə.v.v.) və İmam Cəfər Sadiq (ə) — Mövlud", hijri: "17 Rəbiüləvvəl", category: "mövlud", note: "Peyğəmbərin (s.ə.v.v.) və İmam Sadiqin (ə) mövlud günü", isPublished: true }
+      { id: "e1", title: "1 Rəcəb (10 dekabr) – Həzrət İmam Muhəmməd Baqirin (ə) mövludu / Rəğaib gecəsi", hijri: "1 Rəcəb", gregorianHint: "10 dekabr", category: "mövlud", note: "", isPublished: true },
+      { id: "e2", title: "3 Rəcəb (12 dekabr) – Həzrət İmam Əliyyən-Nəqinin (ə) şəhadəti", hijri: "3 Rəcəb", gregorianHint: "12 dekabr", category: "vəfat", note: "", isPublished: true },
+      { id: "e3", title: "10 Rəcəb (19 dekabr) – Həzrət İmam Muhəmməd Təqinin (ə) mövludu", hijri: "10 Rəcəb", gregorianHint: "19 dekabr", category: "mövlud", note: "", isPublished: true },
+      { id: "e4", title: "13 Rəcəb (22 dekabr) – Həzrət İmam Əlinin (ə) mövludu", hijri: "13 Rəcəb", gregorianHint: "22 dekabr", category: "mövlud", note: "", isPublished: true },
+      { id: "e5", title: "31 dekabr – Dünya Azərbaycanlılarının Həmrəyliyi Günü", hijri: "22 Rəcəb", gregorianHint: "31 dekabr", category: "bayram", note: "", isPublished: true },
+      { id: "e6", title: "İmam Musa Kazım (ə.) — Şəhadət", hijri: "25 Rəcəb", category: "vəfat", note: "Yeddinci İmamın (ə.) şəhadət günü", isPublished: true },
+      { id: "e7", title: "Məbəs Günü", hijri: "27 Rəcəb", category: "bayram", note: "Həzrət Məhəmmədin (s.ə.v.v.) peyğəmbərliyə seçildiyi gün", isPublished: true },
+      { id: "e8", title: "İmam Hüseyn (ə.) — Mövlud", hijri: "3 Şaban", category: "mövlud", note: "Üçüncü İmamın (ə.) doğum günü", isPublished: true },
+      { id: "e9", title: "İmam Mehdi (ə.f.) — Mövlud (Nimə-Şaban)", hijri: "15 Şaban", category: "mövlud", note: "On ikinci İmamın (ə.f.) mövlud günü", isPublished: true },
+      { id: "e10", title: "İmam Həsən Müctəba (ə.) — Mövlud", hijri: "15 Ramazan", category: "mövlud", note: "İkinci İmamın (ə.) doğum günü", isPublished: true },
+      { id: "e11", title: "Qədr Gecələri", hijri: "19 Ramazan", category: "bayram", note: "Əhya gecələrinin başlanğıcı (19, 21, 23 Ramazan)", isPublished: true },
+      { id: "e12", title: "İmam Əli (ə.) — Şəhadət", hijri: "21 Ramazan", category: "vəfat", note: "İmam Əlinin (ə.) şəhadət günü", isPublished: true },
+      { id: "e13", title: "İydül-Fitr (Ramazan Bayramı)", hijri: "1 Şəvval", category: "bayram", note: "Ramazan bayramı", isPublished: true },
+      { id: "e14", title: "İmam Cəfər Sadiq (ə.) — Şəhadət", hijri: "25 Şəvval", category: "vəfat", note: "Altıncı İmamın (ə.) şəhadət günü", isPublished: true },
+      { id: "e15", title: "İmam Əli Rza (ə.) — Mövlud", hijri: "11 Zilqədə", category: "mövlud", note: "Səkkizinci İmamın (ə.) doğum günü", isPublished: true },
+      { id: "e16", title: "Ərəfə Günü", hijri: "9 Zilhiccə", category: "bayram", note: "Zilhiccə ayının doqquzuncu günü", isPublished: true },
+      { id: "e17", title: "İydül-Əzha (Qurban Bayramı)", hijri: "10 Zilhiccə", category: "bayram", note: "Qurban bayramı", isPublished: true },
+      { id: "e18", title: "Qədir-Xum Bayramı", hijri: "18 Zilhiccə", category: "bayram", note: "Vilayət və Qədir-Xum bayramı", isPublished: true },
+      { id: "e19", title: "Aşura Günü", hijri: "10 Məhərrəm", category: "vəfat", note: "İmam Hüseynin (ə.) Kərbəlada şəhadəti", isPublished: true },
+      { id: "e20", title: "İmam Zeynəlabidin (ə.) — Şəhadət", hijri: "25 Məhərrəm", category: "vəfat", note: "Dördüncü İmamın (ə.) şəhadət günü", isPublished: true },
+      { id: "e21", title: "Ərbəin Günü", hijri: "20 Səfər", category: "bayram", note: "İmam Hüseynin (ə.) şəhadətinin 40-cı günü", isPublished: true },
+      { id: "e22", title: "İmam Həsən Müctəba (ə.) — Şəhadət", hijri: "28 Səfər", category: "vəfat", note: "İkinci İmamın (ə.) və Həzrət Peyğəmbərin (s.ə.v.v.) xatirə günü", isPublished: true },
+      { id: "e23", title: "Xanım Fatimeyi-Zəhra (s.ə.) — Şəhadət", hijri: "3 Cəmadiyüs-sani", category: "vəfat", note: "Xanım Zəhranın (s.ə.) şəhadət günü", isPublished: true },
+      { id: "e24", title: "Xanım Fatimeyi-Zəhra (s.ə.) — Mövlud", hijri: "20 Cəmadiyüs-sani", category: "mövlud", note: "Xanım Fatimeyi-Zəhranın (s.ə.) doğum günü", isPublished: true },
+      { id: "e25", title: "Həzrət Məhəmməd (s.ə.v.v.) və İmam Cəfər Sadiq (ə.) — Mövlud", hijri: "17 Rəbiüləvvəl", category: "mövlud", note: "Peyğəmbərin (s.ə.v.v.) və İmam Sadiqin (ə.) mövlud günü", isPublished: true }
     ];
 
     const app = initializeApp({
@@ -697,7 +695,7 @@
 
       const banner = document.getElementById("todayEventBanner");
       if (todayMatches.length) {
-        banner.innerHTML = `<strong>Bugünkü əlamətdar gün:</strong> ${todayMatches.map(e => `${escapeHtml(e.title)} (${escapeHtml(e.hijri)})`).join(" • ")}`;
+        banner.innerHTML = `<strong>Bugünkü əlamətdar gün:</strong> ${todayMatches.map(e => escapeHtml(e.title)).join(" • ")}`;
         banner.classList.remove("hidden");
       } else {
         banner.classList.add("hidden");
@@ -725,7 +723,9 @@
         const isDraft = ev.isPublished === false;
         const div = document.createElement("div");
         div.className = `event-card${isDraft ? " is-draft" : ""}`;
-        const dateLine = ev.gregorianHint ? `${ev.hijri} (${ev.gregorianHint})` : ev.hijri;
+        const dateLine = ev.gregorianHint && !String(ev.title).includes(ev.gregorianHint)
+          ? `${ev.hijri} (${ev.gregorianHint})`
+          : ev.hijri;
         div.innerHTML = `
           <div>
             <div class="event-title">
