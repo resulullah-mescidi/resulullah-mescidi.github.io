@@ -38,6 +38,7 @@
     }
 
     .container {
+      width: 100%;
       max-width: 900px;
       margin: 0 auto;
     }
@@ -360,6 +361,25 @@
     .msg-ok { color: var(--ok); font-size: 0.92rem; margin-top: 8px; }
     .hidden { display: none !important; }
 
+    @media (min-width: 960px) {
+      body {
+        padding: 24px 32px 56px;
+      }
+
+      .container {
+        max-width: 1380px;
+      }
+
+      .card {
+        padding: 28px 26px;
+      }
+
+      .events-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+    }
+
     @media (max-width: 720px) {
       .summary-grid, .form-row {
         grid-template-columns: 1fr;
@@ -488,56 +508,85 @@
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-    const FIREBASE_API_KEY = "AIzaSyALW0hM-ObvvcWdfTELDHusDWwbjX9t5bA";
-    const DB_URL = "https://resulullah-mescidi-default-rtdb.firebaseio.com";
+    const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
+    const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
     const ADMIN_EMAIL = "rasulullah2014@gmail.com";
     const LOCAL_CAL_KEY = "resulullah_namaz_teqvim_v3";
 
-    const EMPTY_ADJ = { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 };
+    // Dekabr 2026 rəsmi cədvəlinə əsasən hicri günlər (MM-DD)
+    const DEC_2026_HIJRI = {
+      "12-01": { day: 22, month: "Cəmadiyülaxır", year: 1448 },
+      "12-02": { day: 23, month: "Cəmadiyülaxır", year: 1448 },
+      "12-03": { day: 24, month: "Cəmadiyülaxır", year: 1448 },
+      "12-04": { day: 25, month: "Cəmadiyülaxır", year: 1448 },
+      "12-05": { day: 26, month: "Cəmadiyülaxır", year: 1448 },
+      "12-06": { day: 27, month: "Cəmadiyülaxır", year: 1448 },
+      "12-07": { day: 28, month: "Cəmadiyülaxır", year: 1448 },
+      "12-08": { day: 29, month: "Cəmadiyülaxır", year: 1448 },
+      "12-09": { day: 30, month: "Cəmadiyülaxır", year: 1448 },
+      "12-10": { day: 1, month: "Rəcəb", year: 1448 },
+      "12-11": { day: 2, month: "Rəcəb", year: 1448 },
+      "12-12": { day: 3, month: "Rəcəb", year: 1448 },
+      "12-13": { day: 4, month: "Rəcəb", year: 1448 },
+      "12-14": { day: 5, month: "Rəcəb", year: 1448 },
+      "12-15": { day: 6, month: "Rəcəb", year: 1448 },
+      "12-16": { day: 7, month: "Rəcəb", year: 1448 },
+      "12-17": { day: 8, month: "Rəcəb", year: 1448 },
+      "12-18": { day: 9, month: "Rəcəb", year: 1448 },
+      "12-19": { day: 10, month: "Rəcəb", year: 1448 },
+      "12-20": { day: 11, month: "Rəcəb", year: 1448 },
+      "12-21": { day: 12, month: "Rəcəb", year: 1448 },
+      "12-22": { day: 13, month: "Rəcəb", year: 1448 },
+      "12-23": { day: 14, month: "Rəcəb", year: 1448 },
+      "12-24": { day: 15, month: "Rəcəb", year: 1448 },
+      "12-25": { day: 16, month: "Rəcəb", year: 1448 },
+      "12-26": { day: 17, month: "Rəcəb", year: 1448 },
+      "12-27": { day: 18, month: "Rəcəb", year: 1448 },
+      "12-28": { day: 19, month: "Rəcəb", year: 1448 },
+      "12-29": { day: 20, month: "Rəcəb", year: 1448 },
+      "12-30": { day: 21, month: "Rəcəb", year: 1448 },
+      "12-31": { day: 22, month: "Rəcəb", year: 1448 }
+    };
 
     const DEFAULT_EVENTS = [
-      { id: "e1", title: "İmam Məhəmməd Baqir (ə.) — Mövlud", hijri: "1 Rəcəb", category: "mövlud", note: "Beşinci İmamın (ə.) doğum günü", isPublished: true },
-      { id: "e2", title: "İmam Əli Nəqi (ə.) — Mövlud", hijri: "2 Rəcəb", category: "mövlud", note: "Onuncu İmamın (ə.) doğum günü", isPublished: true },
-      { id: "e3", title: "İmam Əli Nəqi (ə.) — Şəhadət", hijri: "3 Rəcəb", category: "vəfat", note: "Samərrada şəhadət günü", isPublished: true },
-      { id: "e4", title: "İmam Məhəmməd Təqi (ə.) — Mövlud", hijri: "10 Rəcəb", category: "mövlud", note: "Doqquzuncu İmamın (ə.) doğum günü", isPublished: true },
-      { id: "e5", title: "İmam Əli (ə.) — Mövlud", hijri: "13 Rəcəb", category: "mövlud", note: "Əmirəlmöminin (ə.) Kəbədə dünyaya gəldiyi gün", isPublished: true },
-      { id: "e6", title: "İmam Musa Kazım (ə.) — Şəhadət", hijri: "25 Rəcəb", category: "vəfat", note: "Yeddinci İmamın (ə.) şəhadət günü", isPublished: true },
-      { id: "e7", title: "Məbəs Günü", hijri: "27 Rəcəb", category: "bayram", note: "Həzrət Məhəmmədin (s.ə.v.v.) peyğəmbərliyə seçildiyi gün", isPublished: true },
-      { id: "e8", title: "İmam Hüseyn (ə.) — Mövlud", hijri: "3 Şaban", category: "mövlud", note: "Üçüncü İmamın (ə.) doğum günü", isPublished: true },
-      { id: "e9", title: "İmam Mehdi (ə.f.) — Mövlud (Nimə-Şaban)", hijri: "15 Şaban", category: "mövlud", note: "On ikinci İmamın (ə.f.) mövlud günü", isPublished: true },
-      { id: "e10", title: "İmam Həsən Müctəba (ə.) — Mövlud", hijri: "15 Ramazan", category: "mövlud", note: "İkinci İmamın (ə.) doğum günü", isPublished: true },
-      { id: "e11", title: "Qədr Gecələri", hijri: "19 Ramazan", category: "bayram", note: "Əhya gecələrinin başlanğıcı (19, 21, 23 Ramazan)", isPublished: true },
-      { id: "e12", title: "İmam Əli (ə.) — Şəhadət", hijri: "21 Ramazan", category: "vəfat", note: "İmam Əlinin (ə.) şəhadət günü", isPublished: true },
-      { id: "e13", title: "İydül-Fitr (Ramazan Bayramı)", hijri: "1 Şəvval", category: "bayram", note: "Ramazan bayramı", isPublished: true },
-      { id: "e14", title: "İmam Cəfər Sadiq (ə.) — Şəhadət", hijri: "25 Şəvval", category: "vəfat", note: "Altıncı İmamın (ə.) şəhadət günü", isPublished: true },
-      { id: "e15", title: "İmam Əli Rza (ə.) — Mövlud", hijri: "11 Zilqədə", category: "mövlud", note: "Səkkizinci İmamın (ə.) doğum günü", isPublished: true },
-      { id: "e16", title: "Ərəfə Günü", hijri: "9 Zilhiccə", category: "bayram", note: "Zilhiccə ayının doqquzuncu günü", isPublished: true },
-      { id: "e17", title: "İydül-Əzha (Qurban Bayramı)", hijri: "10 Zilhiccə", category: "bayram", note: "Qurban bayramı", isPublished: true },
-      { id: "e18", title: "Qədir-Xum Bayramı", hijri: "18 Zilhiccə", category: "bayram", note: "Vilayət və Qədir-Xum bayramı", isPublished: true },
-      { id: "e19", title: "Aşura Günü", hijri: "10 Məhərrəm", category: "vəfat", note: "İmam Hüseynin (ə.) Kərbəlada şəhadəti", isPublished: true },
-      { id: "e20", title: "İmam Zeynəlabidin (ə.) — Şəhadət", hijri: "25 Məhərrəm", category: "vəfat", note: "Dördüncü İmamın (ə.) şəhadət günü", isPublished: true },
-      { id: "e21", title: "Ərbəin Günü", hijri: "20 Səfər", category: "bayram", note: "İmam Hüseynin (ə.) şəhadətinin 40-cı günü", isPublished: true },
-      { id: "e22", title: "İmam Həsən Müctəba (ə.) — Şəhadət", hijri: "28 Səfər", category: "vəfat", note: "İkinci İmamın (ə.) və Həzrət Peyğəmbərin (s.ə.v.v.) xatirə günü", isPublished: true },
-      { id: "e23", title: "Xanım Fatimeyi-Zəhra (s.ə.) — Şəhadət", hijri: "3 Cəmadiyüs-sani", category: "vəfat", note: "Xanım Zəhranın (s.ə.) şəhadət günü", isPublished: true },
-      { id: "e24", title: "Xanım Fatimeyi-Zəhra (s.ə.) — Mövlud", hijri: "20 Cəmadiyüs-sani", category: "mövlud", note: "Xanım Fatimeyi-Zəhranın (s.ə.) doğum günü", isPublished: true },
-      { id: "e25", title: "Həzrət Məhəmməd (s.ə.v.v.) və İmam Cəfər Sadiq (ə.) — Mövlud", hijri: "17 Rəbiüləvvəl", category: "mövlud", note: "Peyğəmbərin (s.ə.v.v.) və İmam Sadiqin (ə.) mövlud günü", isPublished: true }
+      { id: "e1", title: "Həzrət İmam Muhəmməd Baqir (ə) — Mövlud", hijri: "1 Rəcəb", gregorianHint: "10 dekabr", category: "mövlud", note: "Beşinci İmamın (ə) doğum günü • Rəğaib gecəsi", isPublished: true },
+      { id: "e2", title: "İmam Əli Nəqi (ə) — Mövlud", hijri: "2 Rəcəb", gregorianHint: "11 dekabr", category: "mövlud", note: "Onuncu İmamın (ə) doğum günü", isPublished: true },
+      { id: "e3", title: "Həzrət İmam Əliyyən-Nəqi (ə) — Şəhadət", hijri: "3 Rəcəb", gregorianHint: "12 dekabr", category: "vəfat", note: "Samərrada şəhadət günü", isPublished: true },
+      { id: "e4", title: "Həzrət İmam Muhəmməd Təqi (ə) — Mövlud", hijri: "10 Rəcəb", gregorianHint: "19 dekabr", category: "mövlud", note: "Doqquzuncu İmamın (ə) doğum günü", isPublished: true },
+      { id: "e5", title: "Həzrət İmam Əli (ə) — Mövlud", hijri: "13 Rəcəb", gregorianHint: "22 dekabr", category: "mövlud", note: "Əmirəlmöminin (ə) Kəbədə dünyaya gəldiyi gün", isPublished: true },
+      { id: "e6", title: "Dünya Azərbaycanlılarının Həmrəyliyi Günü", hijri: "22 Rəcəb", gregorianHint: "31 dekabr", category: "bayram", note: "31 dekabr əlamətdar günü", isPublished: true },
+      { id: "e7", title: "İmam Musa Kazım (ə) — Şəhadət", hijri: "25 Rəcəb", category: "vəfat", note: "Yeddinci İmamın (ə) şəhadət günü", isPublished: true },
+      { id: "e8", title: "Məbəs Günü", hijri: "27 Rəcəb", category: "bayram", note: "Həzrət Məhəmmədin (s.ə.v.v.) peyğəmbərliyə seçildiyi gün", isPublished: true },
+      { id: "e9", title: "İmam Hüseyn (ə) — Mövlud", hijri: "3 Şaban", category: "mövlud", note: "Üçüncü İmamın (ə) doğum günü", isPublished: true },
+      { id: "e10", title: "İmam Mehdi (ə.f.) — Mövlud (Nimə-Şaban)", hijri: "15 Şaban", category: "mövlud", note: "On ikinci İmamın (ə.f.) mövlud günü", isPublished: true },
+      { id: "e11", title: "İmam Həsən Müctəba (ə) — Mövlud", hijri: "15 Ramazan", category: "mövlud", note: "İkinci İmamın (ə) doğum günü", isPublished: true },
+      { id: "e12", title: "Qədr Gecələri", hijri: "19 Ramazan", category: "bayram", note: "Əhya gecələrinin başlanğıcı (19, 21, 23 Ramazan)", isPublished: true },
+      { id: "e13", title: "İmam Əli (ə) — Şəhadət", hijri: "21 Ramazan", category: "vəfat", note: "İmam Əlinin (ə) şəhadət günü", isPublished: true },
+      { id: "e14", title: "İydül-Fitr (Ramazan Bayramı)", hijri: "1 Şəvval", category: "bayram", note: "Ramazan bayramı", isPublished: true },
+      { id: "e15", title: "İmam Cəfər Sadiq (ə) — Şəhadət", hijri: "25 Şəvval", category: "vəfat", note: "Altıncı İmamın (ə) şəhadət günü", isPublished: true },
+      { id: "e16", title: "İmam Əli Rza (ə) — Mövlud", hijri: "11 Zilqədə", category: "mövlud", note: "Səkkizinci İmamın (ə) doğum günü", isPublished: true },
+      { id: "e17", title: "Ərəfə Günü", hijri: "9 Zilhiccə", category: "bayram", note: "Zilhiccə ayının doqquzuncu günü", isPublished: true },
+      { id: "e18", title: "İydül-Əzha (Qurban Bayramı)", hijri: "10 Zilhiccə", category: "bayram", note: "Qurban bayramı", isPublished: true },
+      { id: "e19", title: "Qədir-Xum Bayramı", hijri: "18 Zilhiccə", category: "bayram", note: "Vilayət və Qədir-Xum bayramı", isPublished: true },
+      { id: "e20", title: "Aşura Günü", hijri: "10 Məhərrəm", category: "vəfat", note: "İmam Hüseynin (ə) Kərbəlada şəhadəti", isPublished: true },
+      { id: "e21", title: "İmam Zeynəlabidin (ə) — Şəhadət", hijri: "25 Məhərrəm", category: "vəfat", note: "Dördüncü İmamın (ə) şəhadət günü", isPublished: true },
+      { id: "e22", title: "Ərbəin Günü", hijri: "20 Səfər", category: "bayram", note: "İmam Hüseynin (ə) şəhadətinin 40-cı günü", isPublished: true },
+      { id: "e23", title: "İmam Həsən Müctəba (ə) — Şəhadət", hijri: "28 Səfər", category: "vəfat", note: "İkinci İmamın (ə) və Həzrət Peyğəmbərin (s.ə.v.v.) xatirə günü", isPublished: true },
+      { id: "e24", title: "Xanım Fatimeyi-Zəhra (s.ə.) — Şəhadət", hijri: "3 Cəmadiyüs-sani", category: "vəfat", note: "Xanım Zəhranın (s.ə.) şəhadət günü", isPublished: true },
+      { id: "e25", title: "Xanım Fatimeyi-Zəhra (s.ə.) — Mövlud", hijri: "20 Cəmadiyüs-sani", category: "mövlud", note: "Xanım Fatimeyi-Zəhranın (s.ə.) doğum günü", isPublished: true },
+      { id: "e26", title: "Həzrət Məhəmməd (s.ə.v.v.) və İmam Cəfər Sadiq (ə) — Mövlud", hijri: "17 Rəbiüləvvəl", category: "mövlud", note: "Peyğəmbərin (s.ə.v.v.) və İmam Sadiqin (ə) mövlud günü", isPublished: true }
     ];
 
     const app = initializeApp({
       apiKey: FIREBASE_API_KEY,
-      authDomain: "resulullah-mescidi.firebaseapp.com",
+      authDomain: "resulullah-klub.firebaseapp.com",
       databaseURL: DB_URL,
-      projectId: "resulullah-mescidi"
+      projectId: "resulullah-klub"
     });
     const auth = getAuth(app);
     let currentUser = null;
 
     let calState = {
-      adjustments: {
-        baku: { ...EMPTY_ADJ, draft: null },
-        sumqayit: { ...EMPTY_ADJ, draft: null },
-        absheron: { ...EMPTY_ADJ, draft: null }
-      },
       hijriOffset: 0,
       events: DEFAULT_EVENTS.map(e => ({ ...e }))
     };
@@ -565,8 +614,27 @@
       });
     }
 
+    function getMonthDayKey(dateObj) {
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${m}-${d}`;
+    }
+
     function getHijriInfo(offsetDays = 0) {
       const targetDate = new Date(Date.now() + offsetDays * 86400000);
+      const y = targetDate.getFullYear();
+      const mmdd = getMonthDayKey(targetDate);
+
+      if (y === 2026 && DEC_2026_HIJRI[mmdd]) {
+        const entry = DEC_2026_HIJRI[mmdd];
+        return {
+          formatted: `${entry.day} ${entry.month} ${entry.year}`,
+          shortDayMonth: `${entry.day} ${entry.month}`.toLowerCase(),
+          gregorianDayMonth: targetDate.toLocaleDateString("az-AZ", { day: "numeric", month: "long" }).toLowerCase(),
+          sourceLabel: "Dekabr 2026 təqvim cədvəli"
+        };
+      }
+
       try {
         const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
           day: "numeric",
@@ -588,13 +656,20 @@
           const monthName = hijriMonthsAz[monthNum - 1];
           return {
             formatted: `${dayNum} ${monthName} ${yearNum}`,
-            shortDayMonth: `${dayNum} ${monthName}`.toLowerCase()
+            shortDayMonth: `${dayNum} ${monthName}`.toLowerCase(),
+            gregorianDayMonth: targetDate.toLocaleDateString("az-AZ", { day: "numeric", month: "long" }).toLowerCase(),
+            sourceLabel: "Qəməri təqvim"
           };
         }
       } catch {}
 
       const fallback = targetDate.toLocaleDateString("az-AZ");
-      return { formatted: fallback, shortDayMonth: fallback.toLowerCase() };
+      return {
+        formatted: fallback,
+        shortDayMonth: fallback.toLowerCase(),
+        gregorianDayMonth: fallback.toLowerCase(),
+        sourceLabel: "Qəməri təqvim"
+      };
     }
 
     function renderDates() {
@@ -609,12 +684,17 @@
       const hInfo = getHijriInfo(calState.hijriOffset);
       document.getElementById("hijriDateDisplay").textContent = hInfo.formatted;
       document.getElementById("hijriNoteDisplay").textContent =
-        calState.hijriOffset === 0 ? "Qəməri təqvim" : `Qəməri təqvim (${calState.hijriOffset > 0 ? "+" : ""}${calState.hijriOffset} gün düzəliş)`;
+        calState.hijriOffset === 0
+          ? hInfo.sourceLabel
+          : `${hInfo.sourceLabel} (${calState.hijriOffset > 0 ? "+" : ""}${calState.hijriOffset} gün düzəliş)`;
 
       const visibleEvents = getVisibleEvents();
-      const todayMatches = visibleEvents.filter(ev =>
-        String(ev.hijri || "").trim().toLowerCase() === hInfo.shortDayMonth
-      );
+      const todayMatches = visibleEvents.filter(ev => {
+        const hijriMatch = String(ev.hijri || "").trim().toLowerCase() === hInfo.shortDayMonth;
+        const gregMatch = ev.gregorianHint && String(ev.gregorianHint).trim().toLowerCase() === hInfo.gregorianDayMonth;
+        return hijriMatch || gregMatch;
+      });
+
       const banner = document.getElementById("todayEventBanner");
       if (todayMatches.length) {
         banner.innerHTML = `<strong>Bugünkü əlamətdar gün:</strong> ${todayMatches.map(e => `${escapeHtml(e.title)} (${escapeHtml(e.hijri)})`).join(" • ")}`;
@@ -645,6 +725,7 @@
         const isDraft = ev.isPublished === false;
         const div = document.createElement("div");
         div.className = `event-card${isDraft ? " is-draft" : ""}`;
+        const dateLine = ev.gregorianHint ? `${ev.hijri} (${ev.gregorianHint})` : ev.hijri;
         div.innerHTML = `
           <div>
             <div class="event-title">
@@ -654,7 +735,7 @@
             ${ev.note ? `<div class="event-desc">${escapeHtml(ev.note)}</div>` : ""}
           </div>
           <div class="event-meta">
-            <div class="event-date">${escapeHtml(ev.hijri)}</div>
+            <div class="event-date">${escapeHtml(dateLine)}</div>
             <span class="event-cat">${escapeHtml(ev.category)}</span>
           </div>
         `;
@@ -678,7 +759,6 @@
         : DEFAULT_EVENTS.map(e => ({ ...e }));
 
       return {
-        adjustments: parsed.adjustments && typeof parsed.adjustments === "object" ? parsed.adjustments : {},
         hijriOffset: Number(parsed.hijriOffset) || 0,
         events: eventsList
       };
@@ -686,7 +766,7 @@
 
     async function loadCalendarState() {
       try {
-        const res = await fetch(`${DB_URL}/namazTeqvimi.json`, { cache: "no-store" });
+        const res = await fetch(`${DB_URL}/namazTeqvimi/calendarMeta.json`, { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
           if (data && typeof data === "object") {
@@ -715,7 +795,7 @@
       }
       try {
         const idToken = await currentUser.getIdToken();
-        const res = await fetch(`${DB_URL}/namazTeqvimi.json?auth=${encodeURIComponent(idToken)}`, {
+        const res = await fetch(`${DB_URL}/namazTeqvimi/calendarMeta.json?auth=${encodeURIComponent(idToken)}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(calState)
