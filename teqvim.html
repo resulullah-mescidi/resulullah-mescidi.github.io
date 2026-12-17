@@ -612,6 +612,13 @@
       });
     }
 
+    function formatDotDate(dateObj) {
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      const y = dateObj.getFullYear();
+      return `${m}.${d}.${y}`;
+    }
+
     function getMonthDayKey(dateObj) {
       const m = String(dateObj.getMonth() + 1).padStart(2, "0");
       const d = String(dateObj.getDate()).padStart(2, "0");
@@ -676,8 +683,7 @@
       document.getElementById("clockDisplay").textContent =
         `Saat: ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
 
-      document.getElementById("gregorianDateDisplay").textContent =
-        now.toLocaleDateString("az-AZ", { day: "numeric", month: "long", year: "numeric" });
+      document.getElementById("gregorianDateDisplay").textContent = formatDotDate(now);
 
       const hInfo = getHijriInfo(calState.hijriOffset);
       document.getElementById("hijriDateDisplay").textContent = hInfo.formatted;
