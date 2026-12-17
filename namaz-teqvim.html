@@ -671,4 +671,512 @@
 
       ["absheron", "baku", "sumqayit"].forEach(reg => {
         if (overrideSch[reg] && typeof overrideSch[reg] === "object") {
-          Object
+          Object.entries(overrideSch[reg]).forEach(([mmdd, entry]) => {
+            if (entry && typeof entry === "object") {
+              merged[reg][mmdd] = { ...(merged[reg][mmdd] || {}), ...entry };
+            }
+          });
+        }
+      });
+      return merged;
+    }
+
+    const app = initializeApp({
+      apiKey: FIREBASE_API_KEY,
+      authDomain: "resulullah-klub.firebaseapp.com",
+      databaseURL: DB_URL,
+      projectId: "resulullah-klub"
+    });
+    const auth = getAuth(app);
+    let currentUser = null;
+
+    let scheduleData = cloneDefaultSchedule();
+    let scheduleSourceNote = "Yerləşdirilmiş aylıq cədvəl (Dekabr 2026)";
+
+    try {
+      const savedLocal = localStorage.getItem(LOCAL_SCHEDULE_KEY);
+      if (savedLocal) {
+        scheduleData = mergeSchedules(BUILTIN_SCHEDULE, JSON.parse(savedLocal));
+      }
+    } catch {}
+
+    let selectedRegion = localStorage.getItem(REGION_PREF_KEY) || "absheron";
+    if (!REGION_LABELS[selectedRegion]) selectedRegion = "absheron";
+
+    let hideAsrIsha = localStorage.getItem(HIDE_ASR_ISHA_KEY) === "1";
+    const savedAzanStyle = localStorage.getItem(AZAN_STYLE_KEY);
+    let azanStyle = Object.prototype.hasOwnProperty.call(AZAN_OPTIONS, savedAzanStyle) ? savedAzanStyle : "shia_1";
+    let autoAzanAlert = localStorage.getItem(AUTO_AZAN_KEY) !== "0";
+    let lastTriggeredPrayerKey = "";
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function isAuthorizedAdmin(user) {
+      return Boolean(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+    }
+
+    function formatDotDate(dateObj) {
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      const y = dateObj.getFullYear();
+      return `${m}.${d}.${y}`;
+    }
+
+    function getMonthDayKey(dateObj) {
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${m}-${d}`;
+    }
+
+    function parseTimeToMinutes(hm) {
+      const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || "").trim());
+      if (!m) return null;
+      return Number(m[1]) * 60 + Number(m[2]);
+    }
+
+    function getTodayTimesForRegion(dateObj, regKey) {
+      const mmdd = getMonthDayKey(dateObj);
+      const regMap = scheduleData[regKey] || BUILTIN_SCHEDULE[regKey] || {};
+      if (regMap[mmdd]) return regMap[mmdd];
+
+      const monthPrefix = `${mmdd.slice(0, 2)}-`;
+      const sameMonthKeys = Object.keys(regMap).filter(k => k.startsWith(monthPrefix)).sort();
+      if (sameMonthKeys.length) {
+        return regMap[sameMonthKeys[sameMonthKeys.length - 1]];
+      }
+      return null;
+    }
+
+    function getCurrentAzanConfig() {
+      return AZAN_OPTIONS[azanStyle] || AZAN_OPTIONS.shia_1;
+    }
+
+    function getAzanSrc() {
+      return getCurrentAzanConfig().track === "sunni" ? "./azan-sunni.mp3" : "./azan-shia.mp3";
+    }
+
+    function getAzanLabel() {
+      return getCurrentAzanConfig().label;
+    }
+
+    function syncAzanUi() {
+      const select = document.getElementById("azanStyleSelect");
+      if (select) select.value = azanStyle;
+      document.getElementById("azanTitleLabel").textContent = getAzanLabel();
+
+      const autoBtn = document.getElementById("autoAzanAlertBtn");
+      autoBtn.textContent = autoAzanAlert ? "🔔 Vaxt xəbərdarlığı: Açıq" : "🔕 Vaxt xəbərdarlığı: Bağlı";
+    }
+
+    function stopAzanAudio() {
+      const audio = document.getElementById("azanAudio");
+      const playBtn = document.getElementById("playAzanBtn");
+      if (audio) {
+        audio.pause();
+        audio.currentTime = 0;
+      }
+      if (playBtn) {
+        playBtn.textContent = "▶ Azan oxut";
+        playBtn.classList.remove("active");
+      }
+    }
+
+    function playSelectedAzan(isAuto = false) {
+      const audio = document.getElementById("azanAudio");
+      const playBtn = document.getElementById("playAzanBtn");
+      if (!audio) return;
+
+      const targetSrc = getAzanSrc();
+      if (audio.src.indexOf(targetSrc.replace("./", "")) === -1 || !audio.src) {
+        audio.src = targetSrc;
+      }
+
+      audio.play().then(() => {
+        if (playBtn) {
+          playBtn.textContent = "⏹ Dayandır";
+          playBtn.classList.add("active");
+        }
+        if (!isAuto) {
+          document.getElementById("azanStatusLabel").textContent = `Oxudulur: ${getAzanLabel()}`;
+        }
+      }).catch(() => {
+        document.getElementById("azanStatusLabel").textContent =
+          "Səs oxudula bilmədi. Azan faylını (azan-shia.mp3 / azan-sunni.mp3) və ya səs icazəsini yoxlayın.";
+        stopAzanAudio();
+      });
+    }
+
+    function toggleAzanAudio() {
+      const audio = document.getElementById("azanAudio");
+      if (!audio) return;
+      if (!audio.paused) {
+        stopAzanAudio();
+        document.getElementById("azanStatusLabel").textContent = "Dayandırıldı — oxutmaq üçün düyməni basın";
+      } else {
+        playSelectedAzan(false);
+      }
+    }
+
+    function changeAzanStyle() {
+      const nextVal = document.getElementById("azanStyleSelect").value;
+      azanStyle = Object.prototype.hasOwnProperty.call(AZAN_OPTIONS, nextVal) ? nextVal : "shia_1";
+      localStorage.setItem(AZAN_STYLE_KEY, azanStyle);
+      syncAzanUi();
+
+      const audio = document.getElementById("azanAudio");
+      const wasPlaying = audio && !audio.paused;
+      stopAzanAudio();
+      if (wasPlaying) {
+        playSelectedAzan(false);
+      } else {
+        document.getElementById("azanStatusLabel").textContent = "Hazırdır — oxutmaq üçün düyməni basın";
+      }
+    }
+
+    function toggleAutoAzanAlert() {
+      autoAzanAlert = !autoAzanAlert;
+      localStorage.setItem(AUTO_AZAN_KEY, autoAzanAlert ? "1" : "0");
+      syncAzanUi();
+    }
+
+    function renderClockAndPrayers() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+
+      document.getElementById("clockDisplay").textContent =
+        `Saat: ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+      document.getElementById("currentDateLine").textContent = formatDotDate(now);
+
+      document.getElementById("regionDisplay").textContent = REGION_LABELS[selectedRegion] || "Abşeron";
+
+      document.querySelectorAll(".btn-pill[data-region]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.region === selectedRegion);
+      });
+
+      const asrIshaBtn = document.getElementById("toggleAsrIshaBtn");
+      if (hideAsrIsha) {
+        asrIshaBtn.textContent = "Əsr və İşa: Söndürülüb (Yandır)";
+        asrIshaBtn.classList.add("off");
+      } else {
+        asrIshaBtn.textContent = "Əsr və İşa: Aktiv (Söndür)";
+        asrIshaBtn.classList.remove("off");
+      }
+
+      document.getElementById("syncSourceNote").textContent =
+        `${scheduleSourceNote} • Tarix kodu: ${getMonthDayKey(now)}`;
+
+      const times = getTodayTimesForRegion(now, selectedRegion);
+      const grid = document.getElementById("prayerGrid");
+
+      if (!times) {
+        document.getElementById("nextPrayerDisplay").textContent = "Cədvəl əlavə edilməyib";
+        document.getElementById("countdownDisplay").textContent = `${getMonthDayKey(now)} üçün vaxt tapılmadı`;
+        grid.innerHTML = `<div class="prayer-item"><div><span class="prayer-name">Bu ay üçün vaxt daxil edilməyib</span></div></div>`;
+        return;
+      }
+
+      const allPrayers = [
+        { key: "imsak", name: "İmsak", time: times.imsak, countForNext: false, triggerAzan: false },
+        { key: "fajr", name: "Sübh", time: times.fajr, countForNext: true, triggerAzan: true },
+        { key: "sunrise", name: "Gün çıxır", time: times.sunrise, countForNext: false, triggerAzan: false },
+        { key: "dhuhr", name: "Zöhr", time: times.dhuhr, countForNext: true, triggerAzan: true },
+        { key: "asr", name: "Əsr", time: times.asr, countForNext: !hideAsrIsha, hiddenByToggle: hideAsrIsha, triggerAzan: !hideAsrIsha },
+        { key: "sunset", name: "Gün batır", time: times.sunset, countForNext: false, triggerAzan: false },
+        { key: "maghrib", name: "Məğrib", time: times.maghrib, countForNext: true, triggerAzan: true },
+        { key: "isha", name: "İşa", time: times.isha, countForNext: !hideAsrIsha, hiddenByToggle: hideAsrIsha, triggerAzan: !hideAsrIsha },
+        { key: "midnight", name: "Gecə yarısı", time: times.midnight, countForNext: false, triggerAzan: false }
+      ];
+
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const candidates = allPrayers
+        .filter(p => p.countForNext)
+        .map(p => ({ ...p, mins: parseTimeToMinutes(p.time) }))
+        .filter(p => p.mins !== null);
+
+      let nextPrayer = candidates.find(p => p.mins > nowMins);
+      let diffMins = null;
+      if (nextPrayer) {
+        diffMins = nextPrayer.mins - nowMins;
+      } else if (candidates.length) {
+        nextPrayer = candidates[0];
+        diffMins = (24 * 60 - nowMins) + nextPrayer.mins;
+      }
+
+      if (nextPrayer) {
+        document.getElementById("nextPrayerDisplay").textContent = `${nextPrayer.name} (${nextPrayer.time})`;
+        const h = Math.floor(diffMins / 60);
+        const m = diffMins % 60;
+        document.getElementById("countdownDisplay").textContent = `${h} saat ${m} dəq qalıb`;
+      }
+
+      grid.innerHTML = "";
+      allPrayers.forEach(p => {
+        if (p.hiddenByToggle || !p.time) return;
+        const isNext = nextPrayer && nextPrayer.key === p.key;
+        const div = document.createElement("div");
+        div.className = `prayer-item${isNext ? " next" : ""}`;
+        div.innerHTML = `
+          <div>
+            <span class="prayer-name">${escapeHtml(p.name)}</span>
+            ${isNext ? `<span class="prayer-tag">Növbəti</span>` : ""}
+          </div>
+          <div class="prayer-time">${escapeHtml(p.time)}</div>
+        `;
+        grid.appendChild(div);
+      });
+
+      const currentHM = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const currentStamp = `${now.toDateString()}_${currentHM}`;
+      const matchPrayer = allPrayers.find(p => !p.hiddenByToggle && p.triggerAzan && p.time === currentHM);
+      if (autoAzanAlert && matchPrayer && currentStamp !== lastTriggeredPrayerKey) {
+        lastTriggeredPrayerKey = currentStamp;
+        document.getElementById("azanStatusLabel").textContent = `${matchPrayer.name} namazının vaxtı daxil oldu (${matchPrayer.time})`;
+        playSelectedAzan(true);
+      }
+    }
+
+    function selectRegion(regKey) {
+      if (!REGION_LABELS[regKey]) return;
+      selectedRegion = regKey;
+      localStorage.setItem(REGION_PREF_KEY, selectedRegion);
+      const regSelect = document.getElementById("editRegionSelect");
+      if (regSelect) regSelect.value = selectedRegion;
+      loadDayIntoEditor();
+      renderClockAndPrayers();
+    }
+
+    function toggleAsrIsha() {
+      hideAsrIsha = !hideAsrIsha;
+      localStorage.setItem(HIDE_ASR_ISHA_KEY, hideAsrIsha ? "1" : "0");
+      renderClockAndPrayers();
+    }
+
+    async function reloadScheduleFromDb() {
+      try {
+        const res = await fetch(`${DB_URL}/namazTeqvimi/schedule.json`, { cache: "no-store" });
+        if (res.ok) {
+          const remoteSch = await res.json();
+          if (remoteSch && typeof remoteSch === "object") {
+            scheduleData = mergeSchedules(BUILTIN_SCHEDULE, remoteSch);
+            localStorage.setItem(LOCAL_SCHEDULE_KEY, JSON.stringify(scheduleData));
+            scheduleSourceNote = "Firebase bazası + yerləşdirilmiş aylıq cədvəl";
+          }
+        }
+      } catch {}
+      loadDayIntoEditor();
+      renderClockAndPrayers();
+    }
+
+    async function persistScheduleToDb() {
+      if (!isAuthorizedAdmin(currentUser)) {
+        alert("Bu əməliyyat yalnız idarəçi (rasulullah2014@gmail.com) üçün icazəlidir.");
+        return false;
+      }
+
+      try {
+        const idToken = await currentUser.getIdToken();
+        const res = await fetch(`${DB_URL}/namazTeqvimi/schedule.json?auth=${encodeURIComponent(idToken)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(scheduleData)
+        });
+        if (!res.ok) {
+          alert("Bazaya yazma zamanı xəta baş verdi.");
+          return false;
+        }
+        localStorage.setItem(LOCAL_SCHEDULE_KEY, JSON.stringify(scheduleData));
+        scheduleSourceNote = "Firebase bazasından yenilənib";
+        renderClockAndPrayers();
+        return true;
+      } catch {
+        alert("Firebase bağlantısında xəta baş verdi.");
+        return false;
+      }
+    }
+
+    function showAdminMsg(text) {
+      const el = document.getElementById("adminMsg");
+      el.textContent = text;
+      el.classList.remove("hidden");
+    }
+
+    function loadDayIntoEditor() {
+      const mmddInput = document.getElementById("editMonthDayInput");
+      const regSelect = document.getElementById("editRegionSelect");
+      if (!mmddInput || !regSelect) return;
+
+      const mmdd = (mmddInput.value || getMonthDayKey(new Date())).trim();
+      mmddInput.value = mmdd;
+      const reg = regSelect.value || selectedRegion;
+      const entry = (scheduleData[reg] && scheduleData[reg][mmdd]) || {};
+
+      document.getElementById("tImsak").value = entry.imsak || "";
+      document.getElementById("tFajr").value = entry.fajr || "";
+      document.getElementById("tSunrise").value = entry.sunrise || "";
+      document.getElementById("tDhuhr").value = entry.dhuhr || "";
+      document.getElementById("tAsr").value = entry.asr || "";
+      document.getElementById("tSunset").value = entry.sunset || "";
+      document.getElementById("tMaghrib").value = entry.maghrib || "";
+      document.getElementById("tIsha").value = entry.isha || "";
+      document.getElementById("tMidnight").value = entry.midnight || "";
+    }
+
+    async function saveSingleDayTime() {
+      const mmdd = document.getElementById("editMonthDayInput").value.trim();
+      const reg = document.getElementById("editRegionSelect").value;
+      if (!/^\d{2}-\d{2}$/.test(mmdd)) {
+        alert("Tarix kodunu Ay-Gün formatında yazın (məsələn: 12-17).");
+        return;
+      }
+
+      if (!scheduleData[reg]) scheduleData[reg] = {};
+      scheduleData[reg][mmdd] = {
+        imsak: document.getElementById("tImsak").value.trim(),
+        fajr: document.getElementById("tFajr").value.trim(),
+        sunrise: document.getElementById("tSunrise").value.trim(),
+        dhuhr: document.getElementById("tDhuhr").value.trim(),
+        asr: document.getElementById("tAsr").value.trim(),
+        sunset: document.getElementById("tSunset").value.trim(),
+        maghrib: document.getElementById("tMaghrib").value.trim(),
+        isha: document.getElementById("tIsha").value.trim(),
+        midnight: document.getElementById("tMidnight").value.trim()
+      };
+
+      const ok = await persistScheduleToDb();
+      if (ok) {
+        showAdminMsg(`✓ ${REGION_LABELS[reg]} (${mmdd}) vaxtları bazada yadda saxlanıldı.`);
+      }
+    }
+
+    function exportScheduleJson() {
+      const reg = document.getElementById("editRegionSelect").value || selectedRegion;
+      document.getElementById("bulkJsonTextarea").value = JSON.stringify({ [reg]: scheduleData[reg] || {} }, null, 2);
+      showAdminMsg(`✓ ${REGION_LABELS[reg]} cədvəli JSON sahəsinə çıxarıldı.`);
+    }
+
+    async function importBulkScheduleJson() {
+      const raw = document.getElementById("bulkJsonTextarea").value.trim();
+      if (!raw) {
+        alert("Əvvəlcə JSON cədvəli yapışdırın.");
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(raw);
+        const hasRegionKeys = parsed && (parsed.absheron || parsed.baku || parsed.sumqayit);
+        if (hasRegionKeys) {
+          scheduleData = mergeSchedules(scheduleData, parsed);
+        } else {
+          const reg = document.getElementById("editRegionSelect").value || selectedRegion;
+          scheduleData = mergeSchedules(scheduleData, { [reg]: parsed });
+        }
+
+        const ok = await persistScheduleToDb();
+        if (ok) {
+          loadDayIntoEditor();
+          showAdminMsg("✓ JSON cədvəl bazaya uğurla yükləndi.");
+        }
+      } catch {
+        alert("JSON formatı düzgün deyil. Mötərizə və dırnaqları yoxlayın.");
+      }
+    }
+
+    function toggleAdminBox() {
+      const box = document.getElementById("adminBox");
+      const willOpen = box.classList.contains("hidden");
+      box.classList.toggle("hidden");
+      if (willOpen) {
+        document.getElementById("loginErr").classList.add("hidden");
+        document.getElementById("adminMsg").classList.add("hidden");
+        loadDayIntoEditor();
+        box.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    async function loginAdmin() {
+      const errEl = document.getElementById("loginErr");
+      errEl.classList.add("hidden");
+      const email = document.getElementById("adminEmailInput").value.trim();
+      const password = document.getElementById("adminPasswordInput").value;
+
+      if (!email || !password) {
+        errEl.textContent = "Zəhmət olmasa e-poçt və şifrəni daxil edin.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        if (!isAuthorizedAdmin(cred.user)) {
+          await signOut(auth);
+          errEl.textContent = "Bu hesab idarəçi (rasulullah2014@gmail.com) deyil.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        document.getElementById("adminPasswordInput").value = "";
+      } catch {
+        errEl.textContent = "Giriş uğursuz oldu. E-poçt və ya şifrə yanlışdır.";
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    async function logoutAdmin() {
+      await signOut(auth);
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = isAuthorizedAdmin(user) ? user : null;
+      const loginStep = document.getElementById("loginStep");
+      const adminControls = document.getElementById("adminControls");
+      const topAdminBtn = document.getElementById("topAdminBtn");
+
+      if (currentUser) {
+        loginStep.classList.add("hidden");
+        adminControls.classList.remove("hidden");
+        document.getElementById("loggedAdminEmail").textContent = currentUser.email;
+        topAdminBtn.textContent = "🔓 İdarəçi (Aktiv)";
+        document.getElementById("editMonthDayInput").value = getMonthDayKey(new Date());
+        document.getElementById("editRegionSelect").value = selectedRegion;
+        loadDayIntoEditor();
+      } else {
+        loginStep.classList.remove("hidden");
+        adminControls.classList.add("hidden");
+        topAdminBtn.textContent = "🔒 İdarəçi";
+      }
+      renderClockAndPrayers();
+    });
+
+    document.getElementById("azanAudio").addEventListener("ended", () => {
+      stopAzanAudio();
+      document.getElementById("azanStatusLabel").textContent = "Azan səsləndirilməsi tamamlandı.";
+    });
+
+    window.selectRegion = selectRegion;
+    window.reloadScheduleFromDb = reloadScheduleFromDb;
+    window.toggleAsrIsha = toggleAsrIsha;
+    window.changeAzanStyle = changeAzanStyle;
+    window.toggleAzanAudio = toggleAzanAudio;
+    window.toggleAutoAzanAlert = toggleAutoAzanAlert;
+    window.toggleAdminBox = toggleAdminBox;
+    window.loginAdmin = loginAdmin;
+    window.logoutAdmin = logoutAdmin;
+    window.loadDayIntoEditor = loadDayIntoEditor;
+    window.saveSingleDayTime = saveSingleDayTime;
+    window.exportScheduleJson = exportScheduleJson;
+    window.importBulkScheduleJson = importBulkScheduleJson;
+
+    syncAzanUi();
+    renderClockAndPrayers();
+    reloadScheduleFromDb();
+    setInterval(renderClockAndPrayers, 1000);
+  </script>
+</body>
+</html>
