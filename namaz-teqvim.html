@@ -341,7 +341,6 @@
     .msg-ok { color: var(--ok); font-size: 0.92rem; margin-top: 8px; }
     .hidden { display: none !important; }
 
-    /* Noutbuk və geniş ekranlar */
     @media (min-width: 960px) {
       body {
         padding: 24px 32px 56px;
@@ -361,7 +360,6 @@
       }
     }
 
-    /* Mobil görünüş */
     @media (max-width: 720px) {
       .summary-grid, .prayer-grid, .form-row {
         grid-template-columns: 1fr;
@@ -811,7 +809,7 @@
       if (isAuthorizedAdmin(currentUser) && base.draft && typeof base.draft === "object") {
         return { ...EMPTY_ADJ, ...base.draft, _hasDraft: true };
       }
-      return { ...base, _hasDraft: Boolean(base.draft && typeof base.draft === "object') };
+      return { ...base, _hasDraft: Boolean(base.draft && typeof base.draft === "object") };
     }
 
     function getCurrentAzanConfig() {
