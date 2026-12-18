@@ -128,15 +128,124 @@
       color: var(--muted);
       margin-top: 3px;
     }
+
+    /* İşıqlı banner + geri sayım + dua qutusu */
     .alert-banner {
-      background: rgba(235, 208, 162, 0.12);
-      border: 1px solid rgba(235, 208, 162, 0.4);
-      border-radius: 12px;
-      padding: 12px 14px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(120deg, rgba(235, 208, 162, 0.14), rgba(126, 224, 179, 0.08), rgba(235, 208, 162, 0.16));
+      border: 1px solid rgba(235, 208, 162, 0.55);
+      border-radius: 14px;
+      padding: 14px 16px;
       margin-top: 12px;
       color: var(--gold);
       font-size: 0.96rem;
+      box-shadow: 0 0 24px rgba(235, 208, 162, 0.16), inset 0 0 18px rgba(235, 208, 162, 0.08);
+      animation: bannerGlow 3.6s ease-in-out infinite;
     }
+    .alert-banner::before {
+      content: "";
+      position: absolute;
+      top: -40%;
+      left: -65%;
+      width: 45%;
+      height: 180%;
+      background: linear-gradient(90deg, transparent, rgba(255, 244, 214, 0.22), transparent);
+      transform: rotate(18deg);
+      animation: lightSweep 6.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .alert-banner.is-mourning {
+      background: linear-gradient(120deg, rgba(166, 189, 178, 0.12), rgba(15, 36, 28, 0.92));
+      border-color: rgba(166, 189, 178, 0.45);
+      box-shadow: 0 0 16px rgba(0, 0, 0, 0.35);
+      animation: none;
+    }
+    .alert-banner.is-mourning::before {
+      display: none;
+    }
+    .banner-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .banner-main {
+      flex: 1 1 280px;
+      min-width: 0;
+    }
+    .countdown-pill {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ok);
+      background: rgba(126, 224, 179, 0.12);
+      border: 1px solid rgba(126, 224, 179, 0.35);
+    }
+    .banner-dua-btn {
+      position: relative;
+      z-index: 1;
+      background: rgba(9, 24, 18, 0.72);
+      color: var(--gold);
+      border: 1px solid rgba(235, 208, 162, 0.5);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+    .banner-dua-btn:hover {
+      background: rgba(235, 208, 162, 0.2);
+      border-color: var(--gold);
+    }
+    .banner-dua-box {
+      position: relative;
+      z-index: 1;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(9, 24, 18, 0.82);
+      border: 1px solid rgba(235, 208, 162, 0.28);
+      color: var(--text);
+      font-size: 0.93rem;
+    }
+    .banner-dua-box .dua-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--gold-soft);
+      margin-bottom: 4px;
+    }
+    .banner-dua-box .dua-text {
+      color: var(--gold);
+      font-style: italic;
+      margin-top: 6px;
+    }
+    @keyframes bannerGlow {
+      0%, 100% { box-shadow: 0 0 16px rgba(235, 208, 162, 0.12), inset 0 0 12px rgba(235, 208, 162, 0.06); }
+      50% { box-shadow: 0 0 28px rgba(235, 208, 162, 0.28), inset 0 0 20px rgba(235, 208, 162, 0.14); }
+    }
+    @keyframes lightSweep {
+      0%, 65% { left: -65%; opacity: 0; }
+      78% { opacity: 1; }
+      100% { left: 135%; opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .alert-banner, .alert-banner::before { animation: none; }
+    }
+
     .filter-row {
       display: flex;
       gap: 8px;
@@ -176,6 +285,10 @@
       gap: 12px;
       flex-wrap: wrap;
     }
+    .event-card > div:first-child {
+      flex: 1 1 240px;
+      min-width: 0;
+    }
     .event-card.is-draft {
       border-style: dashed;
       border-color: rgba(247, 199, 115, 0.65);
@@ -204,6 +317,7 @@
       font-weight: 700;
       color: var(--gold);
       font-size: 1.02rem;
+      overflow-wrap: anywhere;
     }
     .event-desc {
       color: var(--muted);
@@ -213,6 +327,7 @@
     .event-meta {
       text-align: right;
       font-size: 0.9rem;
+      flex-shrink: 0;
     }
     .event-date {
       font-weight: 700;
@@ -317,27 +432,14 @@
     .msg-ok { color: var(--ok); font-size: 0.92rem; margin-top: 8px; }
     .hidden { display: none !important; }
     @media (min-width: 960px) {
-      body {
-        padding: 24px 32px 56px;
-      }
-      .container {
-        max-width: 1380px;
-      }
-      .card {
-        padding: 28px 26px;
-      }
-      .events-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px;
-      }
+      body { padding: 24px 32px 56px; }
+      .container { max-width: 1380px; }
+      .card { padding: 28px 26px; }
+      .events-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     }
     @media (max-width: 720px) {
-      .summary-grid, .form-row {
-        grid-template-columns: 1fr;
-      }
-      .event-meta {
-        text-align: left;
-      }
+      .summary-grid, .form-row { grid-template-columns: 1fr; }
+      .event-meta { text-align: left; }
     }
   </style>
 </head>
@@ -366,8 +468,21 @@
           <div class="summary-sub" id="hijriNoteDisplay">Qəməri təqvim</div>
         </div>
       </div>
-      <div id="todayEventBanner" class="alert-banner hidden"></div>
+
+      <div id="todayEventBanner" class="alert-banner hidden">
+        <div class="banner-top">
+          <div class="banner-main">
+            <div id="bannerHeadline"></div>
+            <div id="bannerCountdown" class="countdown-pill hidden"></div>
+          </div>
+          <button type="button" class="banner-dua-btn" id="toggleBannerDuaBtn" onclick="toggleBannerDua()">
+            📖 Təfərrüat / Dua
+          </button>
+        </div>
+        <div id="bannerDuaBox" class="banner-dua-box hidden"></div>
+      </div>
     </section>
+
     <section class="card">
       <h2>Əlamətdar Günlər (Mövlud, Vəfat, Bayram və Milli Tarixlər)</h2>
       <div class="filter-row">
@@ -379,6 +494,7 @@
       </div>
       <div class="events-list" id="eventsList"></div>
     </section>
+
     <section id="adminBox" class="card hidden">
       <h2>İdarəçi Paneli (Hicri Gün və Əlamətdar Günlər)</h2>
       <div id="loginStep">
@@ -427,6 +543,8 @@
         </div>
         <label for="evNoteInput">Qısa qeyd</label>
         <input type="text" id="evNoteInput" placeholder="Əlavə məlumat (istəyə bağlı)" />
+        <label for="evDuaInput">Dua / Ziyarət qeydi</label>
+        <input type="text" id="evDuaInput" placeholder="Qısa dua və ya xatirə sözü (istəyə bağlı)" />
         <label class="check-inline">
           <input type="checkbox" id="evDraftOnlyCheck" checked />
           <span>Qaralama kimi saxla (yalnız mən görüm, hazır olanda ictimaiyyətə açım)</span>
@@ -437,6 +555,7 @@
       </div>
     </section>
   </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -493,46 +612,44 @@
     };
 
     const DEFAULT_EVENTS = [
-      // Azərbaycanın milli, anım və rəsmi tarixləri
-      { id: "m1", title: "20 Yanvar – Ümumxalq Hüzn Günü", hijri: "20 yanvar", gregorianHint: "20 yanvar", category: "milli", note: "Azərbaycanın müstəqilliyi və ərazi bütövlüyü uğrunda şəhid olanların xatirə günü", isPublished: true },
-      { id: "m2", title: "8 Mart – Beynəlxalq Qadınlar Günü", hijri: "8 mart", gregorianHint: "8 mart", category: "milli", note: "Qeyri-iş günü", isPublished: true },
-      { id: "m3", title: "20–24 Mart – Novruz Bayramı", hijri: "21 mart", gregorianHint: "21 mart", category: "milli", note: "Bahar bayramı və milli ənənə günü", isPublished: true },
-      { id: "m4", title: "9 May – Faşizm üzərində Qələbə Günü", hijri: "9 may", gregorianHint: "9 may", category: "milli", note: "Qeyri-iş günü", isPublished: true },
-      { id: "m5", title: "28 May – Müstəqillik Günü", hijri: "28 may", gregorianHint: "28 may", category: "milli", note: "Azərbaycan Xalq Cümhuriyyətinin yaranması günü", isPublished: true },
-      { id: "m6", title: "15 İyun – Milli Qurtuluş Günü", hijri: "15 iyun", gregorianHint: "15 iyun", category: "milli", note: "Azərbaycan xalqının milli qurtuluş günü", isPublished: true },
+      { id: "m1", title: "20 Yanvar – Ümumxalq Hüzn Günü", hijri: "20 yanvar", gregorianHint: "20 yanvar", category: "milli", note: "Azərbaycanın müstəqilliyi və ərazi bütövlüyü uğrunda şəhid olanların xatirə günü", dua: "Allah şəhidlərimizə rəhmət eləsin, məqamlarını ali etsin.", isPublished: true },
+      { id: "m2", title: "8 Mart – Beynəlxalq Qadınlar Günü", hijri: "8 mart", gregorianHint: "8 mart", category: "milli", note: "Qeyri-iş günü", dua: "Analara və xanımlara sağlamlıq, bərəkət və səadət diləyirik.", isPublished: true },
+      { id: "m3", title: "20–24 Mart – Novruz Bayramı", hijri: "21 mart", gregorianHint: "21 mart", category: "milli", note: "Bahar bayramı və milli ənənə günü", dua: "Ya müqəllibəl-qulubi vəl-əbsar... Xeyirli və bərəkətli il nəsib et.", isPublished: true },
+      { id: "m4", title: "9 May – Faşizm üzərində Qələbə Günü", hijri: "9 may", gregorianHint: "9 may", category: "milli", note: "Qeyri-iş günü", dua: "Sülh və əmin-amanlıq daimi olsun.", isPublished: true },
+      { id: "m5", title: "28 May – Müstəqillik Günü", hijri: "28 may", gregorianHint: "28 may", category: "milli", note: "Azərbaycan Xalq Cümhuriyyətinin yaranması günü", dua: "Vətənimizin müstəqilliyi və tərəqqisi daimi olsun.", isPublished: true },
+      { id: "m6", title: "15 İyun – Milli Qurtuluş Günü", hijri: "15 iyun", gregorianHint: "15 iyun", category: "milli", note: "Azərbaycan xalqının milli qurtuluş günü", dua: "Xalqımıza birlik, sabitlik və firavanlıq arzulayırıq.", isPublished: true },
       { id: "m7", title: "26 İyun – Silahlı Qüvvələr Günü", hijri: "26 iyun", gregorianHint: "26 iyun", category: "milli", note: "Azərbaycan Respublikası Silahlı Qüvvələrinin günü", isPublished: true },
-      { id: "m8", title: "27 Sentyabr – Anım Günü", hijri: "27 sentyabr", gregorianHint: "27 sentyabr", category: "milli", note: "Vətən müharibəsində şəhid olan əsgər və zabitlərin xatirə günü", isPublished: true },
-      { id: "m9", title: "8 Noyabr – Zəfər Günü", hijri: "8 noyabr", gregorianHint: "8 noyabr", category: "milli", note: "Vətən müharibəsində qazanılan tarixi Qələbə günü", isPublished: true },
+      { id: "m8", title: "27 Sentyabr – Anım Günü", hijri: "27 sentyabr", gregorianHint: "27 sentyabr", category: "milli", note: "Vətən müharibəsində şəhid olan əsgər və zabitlərin xatirə günü", dua: "Fatihə və dualarla Vətən şəhidlərini yad edirik.", isPublished: true },
+      { id: "m9", title: "8 Noyabr – Zəfər Günü", hijri: "8 noyabr", gregorianHint: "8 noyabr", category: "milli", note: "Vətən müharibəsində qazanılan tarixi Qələbə günü", dua: "Şükür olsun o günə; Allah ordumuzu və xalqımızı qorusun.", isPublished: true },
       { id: "m10", title: "9 Noyabr – Dövlət Bayrağı Günü", hijri: "9 noyabr", gregorianHint: "9 noyabr", category: "milli", note: "Azərbaycan Respublikasının Dövlət Bayrağı günü", isPublished: true },
       { id: "m11", title: "12 Noyabr – Konstitusiya Günü", hijri: "12 noyabr", gregorianHint: "12 noyabr", category: "milli", note: "Azərbaycan Respublikasının Konstitusiyası günü", isPublished: true },
       { id: "m12", title: "17 Noyabr – Milli Dirçəliş Günü", hijri: "17 noyabr", gregorianHint: "17 noyabr", category: "milli", note: "Milli dirçəliş və oyanış günü", isPublished: true },
-      { id: "e5", title: "31 dekabr – Dünya Azərbaycanlılarının Həmrəyliyi Günü", hijri: "31 dekabr", gregorianHint: "31 dekabr", category: "milli", note: "Dünya azərbaycanlılarının həmrəylik və birlik günü", isPublished: true },
+      { id: "e5", title: "31 dekabr – Dünya Azərbaycanlılarının Həmrəyliyi Günü", hijri: "31 dekabr", gregorianHint: "31 dekabr", category: "milli", note: "Dünya azərbaycanlılarının həmrəylik və birlik günü", dua: "Dünyanın hər yerində yaşayan soydaşlarımıza birlik və xeyir-bərəkət diləyirik.", isPublished: true },
 
-      // Hicri-qəməri əlamətdar günlər
-      { id: "e1", title: "1 Rəcəb (10 dekabr) – Həzrət İmam Muhəmməd Baqirin (ə) mövludu / Rəğaib gecəsi", hijri: "1 Rəcəb", gregorianHint: "10 dekabr", category: "mövlud", note: "", isPublished: true },
-      { id: "e2", title: "3 Rəcəb (12 dekabr) – Həzrət İmam Əliyyən-Nəqinin (ə) şəhadəti", hijri: "3 Rəcəb", gregorianHint: "12 dekabr", category: "vəfat", note: "", isPublished: true },
-      { id: "e3", title: "10 Rəcəb (19 dekabr) – Həzrət İmam Muhəmməd Təqinin (ə) mövludu", hijri: "10 Rəcəb", gregorianHint: "19 dekabr", category: "mövlud", note: "", isPublished: true },
-      { id: "e4", title: "13 Rəcəb (22 dekabr) – Həzrət İmam Əlinin (ə) mövludu", hijri: "13 Rəcəb", gregorianHint: "22 dekabr", category: "mövlud", note: "", isPublished: true },
-      { id: "e6", title: "İmam Musa Kazım (ə.) — Şəhadət", hijri: "25 Rəcəb", category: "vəfat", note: "Yeddinci İmamın (ə.) şəhadət günü", isPublished: true },
-      { id: "e7", title: "Məbəs Günü", hijri: "27 Rəcəb", category: "bayram", note: "Həzrət Məhəmmədin (s.ə.v.v.) peyğəmbərliyə seçildiyi gün", isPublished: true },
-      { id: "e8", title: "İmam Hüseyn (ə.) — Mövlud", hijri: "3 Şaban", category: "mövlud", note: "Üçüncü İmamın (ə.) doğum günü", isPublished: true },
-      { id: "e9", title: "İmam Mehdi (ə.f.) — Mövlud (Nimə-Şaban)", hijri: "15 Şaban", category: "mövlud", note: "On ikinci İmamın (ə.f.) mövlud günü", isPublished: true },
-      { id: "e10", title: "İmam Həsən Müctəba (ə.) — Mövlud", hijri: "15 Ramazan", category: "mövlud", note: "İkinci İmamın (ə.) doğum günü", isPublished: true },
-      { id: "e11", title: "Qədr Gecələri", hijri: "19 Ramazan", category: "bayram", note: "Əhya gecələrinin başlanğıcı (19, 21, 23 Ramazan)", isPublished: true },
-      { id: "e12", title: "İmam Əli (ə.) — Şəhadət", hijri: "21 Ramazan", category: "vəfat", note: "İmam Əlinin (ə.) şəhadət günü", isPublished: true },
-      { id: "e13", title: "İydül-Fitr (Ramazan Bayramı)", hijri: "1 Şəvval", category: "bayram", note: "Ramazan bayramı", isPublished: true },
-      { id: "e14", title: "İmam Cəfər Sadiq (ə.) — Şəhadət", hijri: "25 Şəvval", category: "vəfat", note: "Altıncı İmamın (ə.) şəhadət günü", isPublished: true },
-      { id: "e15", title: "İmam Əli Rza (ə.) — Mövlud", hijri: "11 Zilqədə", category: "mövlud", note: "Səkkizinci İmamın (ə.) doğum günü", isPublished: true },
-      { id: "e16", title: "Ərəfə Günü", hijri: "9 Zilhiccə", category: "bayram", note: "Zilhiccə ayının doqquzuncu günü", isPublished: true },
-      { id: "e17", title: "İydül-Əzha (Qurban Bayramı)", hijri: "10 Zilhiccə", category: "bayram", note: "Qurban bayramı", isPublished: true },
-      { id: "e18", title: "Qədir-Xum Bayramı", hijri: "18 Zilhiccə", category: "bayram", note: "Vilayət və Qədir-Xum bayramı", isPublished: true },
-      { id: "e19", title: "Aşura Günü", hijri: "10 Məhərrəm", category: "vəfat", note: "İmam Hüseynin (ə.) Kərbəlada şəhadəti", isPublished: true },
-      { id: "e20", title: "İmam Zeynəlabidin (ə.) — Şəhadət", hijri: "25 Məhərrəm", category: "vəfat", note: "Dördüncü İmamın (ə.) şəhadət günü", isPublished: true },
-      { id: "e21", title: "Ərbəin Günü", hijri: "20 Səfər", category: "bayram", note: "İmam Hüseynin (ə.) şəhadətinin 40-cı günü", isPublished: true },
-      { id: "e22", title: "İmam Həsən Müctəba (ə.) — Şəhadət", hijri: "28 Səfər", category: "vəfat", note: "İkinci İmamın (ə.) və Həzrət Peyğəmbərin (s.ə.v.v.) xatirə günü", isPublished: true },
-      { id: "e23", title: "Xanım Fatimeyi-Zəhra (s.ə.) — Şəhadət", hijri: "3 Cəmadiyüs-sani", category: "vəfat", note: "Xanım Zəhranın (s.ə.) şəhadət günü", isPublished: true },
-      { id: "e24", title: "Xanım Fatimeyi-Zəhra (s.ə.) — Mövlud", hijri: "20 Cəmadiyüs-sani", category: "mövlud", note: "Xanım Fatimeyi-Zəhranın (s.ə.) doğum günü", isPublished: true },
-      { id: "e25", title: "Həzrət Məhəmməd (s.ə.v.v.) və İmam Cəfər Sadiq (ə.) — Mövlud", hijri: "17 Rəbiüləvvəl", category: "mövlud", note: "Peyğəmbərin (s.ə.v.v.) və İmam Sadiqin (ə.) mövlud günü", isPublished: true }
+      { id: "e1", title: "1 Rəcəb (10 dekabr) – Həzrət İmam Muhəmməd Baqirin (ə) mövludu / Rəğaib gecəsi", hijri: "1 Rəcəb", gregorianHint: "10 dekabr", category: "mövlud", note: "Rəcəb ayının ilk günü və bərəkətli mövlud", dua: "Allahummə barik ləna fi Rəcəb və Şəban və bəlliğna Rəm discovery... (Rəcəb ayının gündəlik duaları)", isPublished: true },
+      { id: "e2", title: "3 Rəcəb (12 dekabr) – Həzrət İmam Əliyyən-Nəqinin (ə) şəhadəti", hijri: "3 Rəcəb", gregorianHint: "12 dekabr", category: "vəfat", note: "Onuncu İmamın (ə) şəhadət günü", dua: "Əssalamu ələykə ya Əbəl-Həsən Əliyyəbnə Muhəmməd.", isPublished: true },
+      { id: "e3", title: "10 Rəcəb (19 dekabr) – Həzrət İmam Muhəmməd Təqinin (ə) mövludu", hijri: "10 Rəcəb", gregorianHint: "19 dekabr", category: "mövlud", note: "Doqquzuncu İmam (ə) Cavadül-Əimmənin mövlud günü", dua: "Əssalamu ələykə ya Əba Cəfər Muhəmmədəbnə Əliyyin ət-Təqiyyəl-Cəvad.", isPublished: true },
+      { id: "e4", title: "13 Rəcəb (22 dekabr) – Həzrət İmam Əlinin (ə) mövludu", hijri: "13 Rəcəb", gregorianHint: "22 dekabr", category: "mövlud", note: "Əmirəl-mömininin (ə) Kəbədə dünyaya gəldiyi gün", dua: "Əssalamu ələykə ya Əmirəl-möminin və rəhmətullahi və bərəkatuh.", isPublished: true },
+      { id: "e6", title: "İmam Musa Kazım (ə.) — Şəhadət", hijri: "25 Rəcəb", category: "vəfat", note: "Yeddinci İmamın (ə.) şəhadət günü", dua: "Əssalamu ələykə ya Babəl-Həvaic.", isPublished: true },
+      { id: "e7", title: "Məbəs Günü", hijri: "27 Rəcəb", category: "bayram", note: "Həzrət Məhəmmədin (s.ə.v.v.) peyğəmbərliyə seçildiyi gün", dua: "Əlhəmdulillahilləzi əkraməna bi-Muhəmmədin (s.ə.v.v.).", isPublished: true },
+      { id: "e8", title: "İmam Hüseyn (ə.) — Mövlud", hijri: "3 Şaban", category: "mövlud", note: "Üçüncü İmamın (ə.) doğum günü", dua: "Əssalamu ələykə ya Əba Əbdillah.", isPublished: true },
+      { id: "e9", title: "İmam Mehdi (ə.f.) — Mövlud (Nimə-Şaban)", hijri: "15 Şaban", category: "mövlud", note: "On ikinci İmamın (ə.f.) mövlud günü", dua: "Allahummə kən li-vəliyyikəl-Hüccətibnil-Həsən...", isPublished: true },
+      { id: "e10", title: "İmam Həsən Müctəba (ə.) — Mövlud", hijri: "15 Ramazan", category: "mövlud", note: "İkinci İmamın (ə.) doğum günü", dua: "Əssalamu ələykə ya Əba Muhəmməd əl-Həsən.", isPublished: true },
+      { id: "e11", title: "Qədr Gecələri", hijri: "19 Ramazan", category: "bayram", note: "Əhya gecələrinin başlanğıcı (19, 21, 23 Ramazan)", dua: "Allahummə innəkə əfuvvun kərimun tuhibbul-əfvə fə'fu ənni.", isPublished: true },
+      { id: "e12", title: "İmam Əli (ə.) — Şəhadət", hijri: "21 Ramazan", category: "vəfat", note: "İmam Əlinin (ə.) şəhadət günü", dua: "Əssalamu ələykə ya Seyyidəl-Vəsiyyin.", isPublished: true },
+      { id: "e13", title: "İydül-Fitr (Ramazan Bayramı)", hijri: "1 Şəvval", category: "bayram", note: "Ramazan bayramı", dua: "Təqəbbəlallahu minna və minkum.", isPublished: true },
+      { id: "e14", title: "İmam Cəfər Sadiq (ə.) — Şəhadət", hijri: "25 Şəvval", category: "vəfat", note: "Altıncı İmamın (ə.) şəhadət günü", dua: "Əssalamu ələykə ya Sadiqə Ali Muhəmməd.", isPublished: true },
+      { id: "e15", title: "İmam Əli Rza (ə.) — Mövlud", hijri: "11 Zilqədə", category: "mövlud", note: "Səkkizinci İmamın (ə.) doğum günü", dua: "Əssalamu ələykə ya Əliyyəbnə Musa ər-Rza.", isPublished: true },
+      { id: "e16", title: "Ərəfə Günü", hijri: "9 Zilhiccə", category: "bayram", note: "Zilhiccə ayının doqquzuncu günü", dua: "Ərəfə duasının nuru ilə qəlblərimiz saflaşsın.", isPublished: true },
+      { id: "e17", title: "İydül-Əzha (Qurban Bayramı)", hijri: "10 Zilhiccə", category: "bayram", note: "Qurban bayramı", dua: "Allahummə təqəbbəl minna.", isPublished: true },
+      { id: "e18", title: "Qədir-Xum Bayramı", hijri: "18 Zilhiccə", category: "bayram", note: "Vilayət və Qədir-Xum bayramı", dua: "Əlhəmdulillahilləzi cə'aləna minəl-mutəməssikinə bi-vilayəti Əmirəl-möminin.", isPublished: true },
+      { id: "e19", title: "Aşura Günü", hijri: "10 Məhərrəm", category: "vəfat", note: "İmam Hüseynin (ə.) Kərbəlada şəhadəti", dua: "Lə yəvmə kə-yövmikə ya Əba Əbdillah.", isPublished: true },
+      { id: "e20", title: "İmam Zeynəlabidin (ə.) — Şəhadət", hijri: "25 Məhərrəm", category: "vəfat", note: "Dördüncü İmamın (ə.) şəhadət günü", dua: "Əssalamu ələykə ya Zeynəl-Abidin.", isPublished: true },
+      { id: "e21", title: "Ərbəin Günü", hijri: "20 Səfər", category: "bayram", note: "İmam Hüseynin (ə.) şəhadətinin 40-cı günü", dua: "Ziyarəti-Ərbəin ilə salam olsun sənə.", isPublished: true },
+      { id: "e22", title: "İmam Həsən Müctəba (ə.) — Şəhadət", hijri: "28 Səfər", category: "vəfat", note: "İkinci İmamın (ə.) və Həzrət Peyğəmbərin (s.ə.v.v.) xatirə günü", dua: "Səlat və salam olsun Rəsulullaha (s.ə.v.v.) və Əhli-Beytinə (ə).", isPublished: true },
+      { id: "e23", title: "Xanım Fatimeyi-Zəhra (s.ə.) — Şəhadət", hijri: "3 Cəmadiyüs-sani", category: "vəfat", note: "Xanım Zəhranın (s.ə.) şəhadət günü", dua: "Əssalamu ələykə ya Bəntə Rəsulillah.", isPublished: true },
+      { id: "e24", title: "Xanım Fatimeyi-Zəhra (s.ə.) — Mövlud", hijri: "20 Cəmadiyüs-sani", category: "mövlud", note: "Xanım Fatimeyi-Zəhranın (s.ə.) doğum günü", dua: "Əssalamu ələykə ya Siddiqətəş-Şəhidə.", isPublished: true },
+      { id: "e25", title: "Həzrət Məhəmməd (s.ə.v.v.) və İmam Cəfər Sadiq (ə.) — Mövlud", hijri: "17 Rəbiüləvvəl", category: "mövlud", note: "Peyğəmbərin (s.ə.v.v.) və İmam Sadiqin (ə.) mövlud günü", dua: "Allahummə səlli əla Muhəmmədin və Ali Muhəmməd.", isPublished: true }
     ];
 
     const app = initializeApp({
@@ -548,6 +665,8 @@
       events: DEFAULT_EVENTS.map(e => ({ ...e }))
     };
     let eventFilter = "all";
+    let bannerDuaOpen = false;
+    let activeBannerEvents = [];
 
     function escapeHtml(str) {
       return String(str || "")
@@ -578,8 +697,8 @@
       const d = String(dateObj.getDate()).padStart(2, "0");
       return `${m}-${d}`;
     }
-    function getHijriInfo(offsetDays = 0) {
-      const targetDate = new Date(Date.now() + offsetDays * 86400000);
+    function getHijriForDate(dateObj, offsetDays = 0) {
+      const targetDate = new Date(dateObj.getTime() + offsetDays * 86400000);
       const y = targetDate.getFullYear();
       const mmdd = getMonthDayKey(targetDate);
       if (y === 2026 && DEC_2026_HIJRI[mmdd]) {
@@ -620,18 +739,67 @@
         sourceLabel: "Qəməri təqvim"
       };
     }
+
+    function findNextUpcomingEvent(now, visibleEvents) {
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      for (let offset = 1; offset <= 45; offset++) {
+        const candidateDate = new Date(startOfToday.getTime() + offset * 86400000);
+        const hInfo = getHijriForDate(candidateDate, calState.hijriOffset);
+        const gregShort = `${candidateDate.getDate()} ${candidateDate.toLocaleDateString("az-AZ", { month: "long" })}`.toLowerCase();
+        const matches = visibleEvents.filter(ev => {
+          const hijriMatch = String(ev.hijri || "").trim().toLowerCase() === hInfo.shortDayMonth;
+          const gregMatch = ev.gregorianHint && String(ev.gregorianHint).trim().toLowerCase() === gregShort;
+          return hijriMatch || gregMatch;
+        });
+        if (matches.length) {
+          return { daysLeft: offset, events: matches, date: candidateDate };
+        }
+      }
+      return null;
+    }
+
+    function renderBannerDuaContent() {
+      const box = document.getElementById("bannerDuaBox");
+      if (!activeBannerEvents.length) {
+        box.innerHTML = "";
+        return;
+      }
+      box.innerHTML = activeBannerEvents.map(ev => {
+        const noteHtml = ev.note ? `<div>${escapeHtml(ev.note)}</div>` : "";
+        const duaHtml = ev.dua ? `<div class="dua-text">🤲 ${escapeHtml(ev.dua)}</div>` : `<div class="dua-text">🤲 Allahummə səlli əla Muhəmmədin və Ali Muhəmməd.</div>`;
+        return `
+          <div style="margin-bottom:8px;">
+            <div class="dua-label">${escapeHtml(ev.title)}</div>
+            ${noteHtml}
+            ${duaHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleBannerDua() {
+      bannerDuaOpen = !bannerDuaOpen;
+      const box = document.getElementById("bannerDuaBox");
+      const btn = document.getElementById("toggleBannerDuaBtn");
+      box.classList.toggle("hidden", !bannerDuaOpen);
+      btn.textContent = bannerDuaOpen ? "✕ Bağla" : "📖 Təfərrüat / Dua";
+      if (bannerDuaOpen) renderBannerDuaContent();
+    }
+
     function renderDates() {
       const now = new Date();
       const pad = n => String(n).padStart(2, "0");
       document.getElementById("clockDisplay").textContent =
         `Saat: ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
       document.getElementById("gregorianDateDisplay").textContent = formatDotDate(now);
-      const hInfo = getHijriInfo(calState.hijriOffset);
+
+      const hInfo = getHijriForDate(now, calState.hijriOffset);
       document.getElementById("hijriDateDisplay").textContent = hInfo.formatted;
       document.getElementById("hijriNoteDisplay").textContent =
         calState.hijriOffset === 0
           ? hInfo.sourceLabel
           : `${hInfo.sourceLabel} (${calState.hijriOffset > 0 ? "+" : ""}${calState.hijriOffset} gün düzəliş)`;
+
       const visibleEvents = getVisibleEvents();
       const todayGregShort = `${now.getDate()} ${now.toLocaleDateString("az-AZ", { month: "long" })}`.toLowerCase();
       const todayMatches = visibleEvents.filter(ev => {
@@ -639,14 +807,44 @@
         const gregMatch = ev.gregorianHint && String(ev.gregorianHint).trim().toLowerCase() === todayGregShort;
         return hijriMatch || gregMatch;
       });
+
       const banner = document.getElementById("todayEventBanner");
+      const headline = document.getElementById("bannerHeadline");
+      const countdownEl = document.getElementById("bannerCountdown");
+
       if (todayMatches.length) {
-        banner.innerHTML = `<strong>Bugünkü əlamətdar gün:</strong> ${todayMatches.map(e => escapeHtml(e.title)).join(" • ")}`;
+        activeBannerEvents = todayMatches;
+        const hasMourning = todayMatches.some(e => e.category === "vəfat" || String(e.title).toLowerCase().includes("hüzn"));
+        banner.classList.toggle("is-mourning", hasMourning);
+        headline.innerHTML = `✦ <strong>Bugünkü əlamətdar gün:</strong> ${todayMatches.map(e => escapeHtml(e.title)).join(" • ")} ✦`;
+
+        const nextInfo = findNextUpcomingEvent(now, visibleEvents);
+        if (nextInfo) {
+          countdownEl.textContent = `⏳ Növbəti əlamətdar günə ${nextInfo.daysLeft} gün qalıb (${nextInfo.events[0].hijri})`;
+          countdownEl.classList.remove("hidden");
+        } else {
+          countdownEl.classList.add("hidden");
+        }
         banner.classList.remove("hidden");
+        if (bannerDuaOpen) renderBannerDuaContent();
       } else {
-        banner.classList.add("hidden");
+        const nextInfo = findNextUpcomingEvent(now, visibleEvents);
+        if (nextInfo) {
+          activeBannerEvents = nextInfo.events;
+          const hasMourning = nextInfo.events.some(e => e.category === "vəfat" || String(e.title).toLowerCase().includes("hüzn"));
+          banner.classList.toggle("is-mourning", hasMourning);
+          headline.innerHTML = `✦ <strong>Yaxınlaşan əlamətdar gün:</strong> ${nextInfo.events.map(e => escapeHtml(e.title)).join(" • ")}`;
+          countdownEl.textContent = `⏳ ${nextInfo.daysLeft} gün qalıb`;
+          countdownEl.classList.remove("hidden");
+          banner.classList.remove("hidden");
+          if (bannerDuaOpen) renderBannerDuaContent();
+        } else {
+          activeBannerEvents = [];
+          banner.classList.add("hidden");
+        }
       }
     }
+
     function renderEvents() {
       document.querySelectorAll(".btn-pill[data-filter]").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.filter === eventFilter);
@@ -688,18 +886,17 @@
         renderAdminEvents();
       }
     }
+
     function setEventFilter(filter) {
       eventFilter = filter;
       renderEvents();
     }
+
     function normalizeState(raw) {
       const parsed = raw && typeof raw === "object" ? raw : {};
       const incoming = Array.isArray(parsed.events) ? parsed.events : [];
       const byId = new Map();
-
-      DEFAULT_EVENTS.forEach(ev => {
-        byId.set(ev.id, { ...ev });
-      });
+      DEFAULT_EVENTS.forEach(ev => byId.set(ev.id, { ...ev }));
       incoming.forEach(ev => {
         if (!ev || !ev.id) return;
         const normalizedCat = ev.id === "e5" && ev.category === "bayram" ? "milli" : ev.category;
@@ -710,18 +907,16 @@
           isPublished: ev.isPublished !== false
         });
       });
-
       return {
         hijriOffset: Number(parsed.hijriOffset) || 0,
         events: Array.from(byId.values())
       };
     }
+
     async function loadCalendarState() {
       try {
         const cached = localStorage.getItem(LOCAL_CAL_KEY);
-        if (cached) {
-          calState = normalizeState(JSON.parse(cached));
-        }
+        if (cached) calState = normalizeState(JSON.parse(cached));
       } catch {}
       try {
         const res = await fetch(`${DB_URL}/namazTeqvimi/calendarMeta.json`, { cache: "no-store" });
@@ -737,6 +932,7 @@
       renderDates();
       renderEvents();
     }
+
     async function saveCalendarState(okMessage = "✓ Yadda saxlanıldı.") {
       if (!isAuthorizedAdmin(currentUser)) {
         alert("Bu əməliyyat yalnız daxil olmuş idarəçi üçün icazəlidir.");
@@ -765,6 +961,7 @@
         return false;
       }
     }
+
     async function saveHijriOffset() {
       calState.hijriOffset = Number(document.getElementById("hijriOffsetSelect").value) || 0;
       if (isAuthorizedAdmin(currentUser)) {
@@ -773,11 +970,13 @@
         renderDates();
       }
     }
+
     async function addCalendarEvent() {
       const title = document.getElementById("evTitleInput").value.trim();
       const hijri = document.getElementById("evHijriInput").value.trim();
       const category = document.getElementById("evCategorySelect").value;
       const note = document.getElementById("evNoteInput").value.trim();
+      const dua = document.getElementById("evDuaInput").value.trim();
       const isPublished = !document.getElementById("evDraftOnlyCheck").checked;
       if (!title || !hijri) {
         alert("Zəhmət olmasa hadisənin adını və tarixi yazın.");
@@ -790,6 +989,7 @@
         gregorianHint: category === "milli" ? hijri : "",
         category,
         note,
+        dua,
         isPublished
       });
       const ok = await saveCalendarState(
@@ -801,8 +1001,10 @@
         document.getElementById("evTitleInput").value = "";
         document.getElementById("evHijriInput").value = "";
         document.getElementById("evNoteInput").value = "";
+        document.getElementById("evDuaInput").value = "";
       }
     }
+
     async function toggleEventPublish(id) {
       const target = calState.events.find(e => e.id === id);
       if (!target) return;
@@ -813,11 +1015,13 @@
           : `✓ "${target.title}" qaralamaya qaytarıldı (istifadəçilərə gizlədildi).`
       );
     }
+
     async function deleteCalendarEvent(id) {
       if (!confirm("Bu günü siyahıdan silmək istəyirsiniz?")) return;
       calState.events = calState.events.filter(e => e.id !== id);
       await saveCalendarState("✓ Günü siyahıdan sildiniz.");
     }
+
     function renderAdminEvents() {
       const container = document.getElementById("adminEventList");
       container.innerHTML = "";
@@ -842,6 +1046,7 @@
         container.appendChild(div);
       });
     }
+
     function toggleAdminBox() {
       const box = document.getElementById("adminBox");
       box.classList.toggle("hidden");
@@ -849,6 +1054,7 @@
         box.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }
+
     async function loginAdmin() {
       const errEl = document.getElementById("loginErr");
       errEl.classList.add("hidden");
@@ -868,9 +1074,11 @@
         errEl.classList.remove("hidden");
       }
     }
+
     async function logoutAdmin() {
       await signOut(auth);
     }
+
     onAuthStateChanged(auth, (user) => {
       currentUser = isAuthorizedAdmin(user) ? user : null;
       const loginStep = document.getElementById("loginStep");
@@ -881,24 +1089,27 @@
         adminControls.classList.remove("hidden");
         document.getElementById("loggedAdminEmail").textContent = currentUser.email;
         topBtn.textContent = "🔓 İdarəçi (Aktiv)";
-        renderDates();
-        renderEvents();
       } else {
         loginStep.classList.remove("hidden");
         adminControls.classList.add("hidden");
         topBtn.textContent = "🔒 İdarəçi";
-        renderDates();
-        renderEvents();
       }
+      renderDates();
+      renderEvents();
     });
-    window.setEventFilter = setEventFilter;
-    window.toggleAdminBox = toggleAdminBox;
-    window.loginAdmin = loginAdmin;
-    window.logoutAdmin = logoutAdmin;
-    window.saveHijriOffset = saveHijriOffset;
-    window.addCalendarEvent = addCalendarEvent;
-    window.toggleEventPublish = toggleEventPublish;
-    window.deleteCalendarEvent = deleteCalendarEvent;
+
+    Object.assign(window, {
+      setEventFilter,
+      toggleBannerDua,
+      toggleAdminBox,
+      loginAdmin,
+      logoutAdmin,
+      saveHijriOffset,
+      addCalendarEvent,
+      toggleEventPublish,
+      deleteCalendarEvent
+    });
+
     loadCalendarState();
     setInterval(renderDates, 1000);
   </script>
