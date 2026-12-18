@@ -20,7 +20,11 @@
       --warn: #f7c773;
       --err: #ff9c92;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
     body {
       font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
       background: radial-gradient(circle at top, #15382b 0%, var(--bg) 68%);
@@ -30,74 +34,266 @@
       font-size: 17px;
       line-height: 1.55;
     }
-    .container { width: 100%; max-width: 900px; margin: 0 auto; }
+    .container {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+    }
     .top-bar {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 10px; margin-bottom: 14px; flex-wrap: wrap;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
     }
     .back-link, .admin-btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(235, 208, 162, 0.14); color: var(--gold);
-      border: 1px solid var(--border); padding: 8px 15px; border-radius: 999px;
-      font-size: 0.92rem; font-weight: 600; cursor: pointer; text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(235, 208, 162, 0.14);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.2s;
     }
-    .back-link:hover, .admin-btn:hover { background: rgba(235, 208, 162, 0.25); border-color: var(--gold); }
+    .back-link:hover, .admin-btn:hover {
+      background: rgba(235, 208, 162, 0.25);
+      border-color: var(--gold);
+    }
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 22px 18px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); margin-bottom: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      margin-bottom: 18px;
     }
-    .badge { text-align: center; font-size: 0.85rem; letter-spacing: 2px; color: var(--gold-soft); text-transform: uppercase; margin-bottom: 8px; }
-    h1 { text-align: center; font-size: 1.65rem; color: var(--gold); margin-bottom: 6px; }
-    h2 { font-size: 1.25rem; color: var(--gold); margin-bottom: 12px; }
-    .subtitle { text-align: center; color: var(--muted); font-size: 0.98rem; margin-bottom: 16px; }
-    .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
-    .summary-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
-    .summary-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.7px; color: var(--gold-soft); margin-bottom: 4px; }
-    .summary-val { font-size: 1.12rem; font-weight: 700; color: var(--gold); }
-    .summary-sub { font-size: 0.88rem; color: var(--muted); margin-top: 3px; }
+    .badge {
+      text-align: center;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      color: var(--gold-soft);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    h1 {
+      text-align: center;
+      font-size: 1.65rem;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    h2 {
+      font-size: 1.25rem;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.98rem;
+      margin-bottom: 16px;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .summary-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .summary-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--gold-soft);
+      margin-bottom: 4px;
+    }
+    .summary-val {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .summary-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
     .toolbar {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 10px; flex-wrap: wrap; background: var(--card-2);
-      border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
     }
-    .btn-pill, .btn-secondary, .btn-small-del, .btn-small-pub { border-radius: 10px; font-weight: 600; cursor: pointer; }
-    .btn-pill { background: var(--card); color: var(--gold); border: 1px solid var(--border); padding: 7px 13px; font-size: 0.9rem; }
-    .btn-pill:hover, .btn-pill.active { border-color: var(--gold); background: rgba(235, 208, 162, 0.18); }
-    .btn-pill.off { color: var(--warn); border-color: rgba(247, 199, 115, 0.45); background: rgba(247, 199, 115, 0.1); }
-    .prayer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .btn-pill, .btn-secondary, .btn-small-del, .btn-small-pub {
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-pill {
+      background: var(--card);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      font-size: 0.9rem;
+    }
+    .btn-pill:hover, .btn-pill.active {
+      border-color: var(--gold);
+      background: rgba(235, 208, 162, 0.18);
+    }
+    .btn-pill.off {
+      color: var(--warn);
+      border-color: rgba(247, 199, 115, 0.45);
+      background: rgba(247, 199, 115, 0.1);
+    }
+    .prayer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
     .prayer-item {
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 13px 14px; display: flex; justify-content: space-between; align-items: center;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
-    .prayer-item.next { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(235, 208, 162, 0.35); }
-    .prayer-name { font-weight: 700; color: var(--text); font-size: 1rem; }
-    .prayer-tag { display: inline-block; font-size: 0.74rem; color: var(--gold); background: rgba(235, 208, 162, 0.14); padding: 2px 7px; border-radius: 999px; margin-left: 6px; }
-    .prayer-time { font-size: 1.15rem; font-weight: 700; color: var(--gold); }
+    .prayer-item.next {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(235, 208, 162, 0.35);
+    }
+    .prayer-name {
+      font-weight: 700;
+      color: var(--text);
+      font-size: 1rem;
+    }
+    .prayer-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      color: var(--gold);
+      background: rgba(235, 208, 162, 0.14);
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+    .prayer-time {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
     .azan-panel {
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 14px;
-      padding: 15px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    .azan-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    label { display: block; font-size: 0.94rem; color: var(--gold); margin-top: 10px; margin-bottom: 5px; }
+    .azan-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    label {
+      display: block;
+      font-size: 0.94rem;
+      color: var(--gold);
+      margin-top: 10px;
+      margin-bottom: 5px;
+    }
     input, select, textarea {
-      width: 100%; background: #091812; border: 1px solid var(--border); color: var(--text);
-      border-radius: 10px; padding: 10px 12px; font-size: 0.96rem; font-family: inherit;
+      width: 100%;
+      background: #091812;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.96rem;
+      font-family: inherit;
     }
-    textarea { min-height: 110px; resize: vertical; }
-    .btn-secondary { background: var(--card-2); color: var(--gold); border: 1px solid var(--border); padding: 10px 15px; font-size: 0.94rem; margin-top: 12px; }
-    .btn-small-pub { background: rgba(126, 224, 179, 0.14); color: var(--ok); border: 1px solid rgba(126, 224, 179, 0.45); padding: 9px 14px; font-size: 0.9rem; margin-top: 12px; }
-    .btn-small-del { background: rgba(158, 59, 51, 0.22); color: #ffb4ac; border: 1px solid rgba(255, 130, 118, 0.35); padding: 6px 10px; font-size: 0.85rem; }
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      padding: 10px 15px;
+      font-size: 0.94rem;
+      margin-top: 12px;
+    }
+    .btn-secondary:hover {
+      border-color: var(--gold);
+    }
+    .btn-small-pub {
+      background: rgba(126, 224, 179, 0.14);
+      color: var(--ok);
+      border: 1px solid rgba(126, 224, 179, 0.45);
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      margin-top: 12px;
+    }
+    .btn-small-del {
+      background: rgba(158, 59, 51, 0.22);
+      color: #ffb4ac;
+      border: 1px solid rgba(255, 130, 118, 0.35);
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
     .msg-err { color: var(--err); font-size: 0.92rem; margin-top: 8px; }
     .msg-ok { color: var(--ok); font-size: 0.92rem; margin-top: 8px; }
     .hidden { display: none !important; }
     @media (min-width: 960px) {
-      body { padding: 24px 32px 56px; }
-      .container { max-width: 1380px; }
-      .prayer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+      body {
+        padding: 24px 32px 56px;
+      }
+      .container {
+        max-width: 1380px;
+      }
+      .card {
+        padding: 28px 26px;
+      }
+      .prayer-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
     }
     @media (max-width: 720px) {
-      .summary-grid, .prayer-grid, .form-row { grid-template-columns: 1fr; }
+      .summary-grid, .prayer-grid, .form-row {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -135,11 +331,15 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <button type="button" class="btn-pill" onclick="reloadScheduleFromDb()">🔄 Bazadan yenilə</button>
-          <button type="button" class="btn-pill" id="toggleAsrIshaBtn" onclick="toggleAsrIsha()">Əsr və İşa: Aktiv (Söndür)</button>
+          <button type="button" class="btn-pill" id="toggleAsrIshaBtn" onclick="toggleAsrIsha()">
+            Əsr və İşa: Aktiv (Söndür)
+          </button>
         </div>
       </div>
       <div class="prayer-grid" id="prayerGrid"></div>
-      <div class="summary-sub" id="syncSourceNote" style="margin-top:10px; text-align:center;">Aylıq təqvim cədvəli aktivdir.</div>
+      <div class="summary-sub" id="syncSourceNote" style="margin-top:10px; text-align:center;">
+        Aylıq təqvim cədvəli aktivdir.
+      </div>
     </section>
 
     <section class="card">
@@ -155,7 +355,8 @@
             <option value="./azan-sunni.mp3">Sünni azanı</option>
           </select>
           <button type="button" class="btn-pill active" id="playAzanBtn" onclick="toggleAzanAudio()">▶ Azan oxut</button>
-          <button type="button" class="btn-pill" id="autoAzanAlertBtn" onclick="toggleAutoAzanAlert()">🔔 Vaxt xəbərdarlığı: Açıq</button>
+          <button type="button" class="btn-pill" id="azanPlaybackModeBtn" onclick="toggleAzanPlaybackMode()">🔊 Avto-azan: Oxut</button>
+          <button type="button" class="btn-pill" id="autoAzanAlertBtn" onclick="toggleAutoAzanAlert()">🔔 Xəbərdarlıq: Açıq</button>
         </div>
       </div>
       <audio id="azanAudio" preload="none"></audio>
@@ -176,6 +377,7 @@
           <div>Daxil olundu: <strong id="loggedAdminEmail">rasulullah2014@gmail.com</strong></div>
           <button type="button" class="btn-small-del" onclick="logoutAdmin()">Çıxış et</button>
         </div>
+        <h2 style="margin-top:12px;">Seçilmiş Gün Üzrə Vaxtları Yadda Saxla (MM-DD)</h2>
         <div class="form-row">
           <div>
             <label for="editMonthDayInput">Tarix kodu (Ay-Gün, məs: 12-19)</label>
@@ -191,23 +393,23 @@
           </div>
         </div>
         <div class="form-row">
-          <div><label for="tImsak">İmsak</label><input type="text" id="tImsak" /></div>
-          <div><label for="tFajr">Sübh azanı</label><input type="text" id="tFajr" /></div>
+          <div><label for="tImsak">İmsak vaxtı</label><input type="text" id="tImsak" placeholder="06:27" /></div>
+          <div><label for="tFajr">Sübh azanı</label><input type="text" id="tFajr" placeholder="06:32" /></div>
         </div>
         <div class="form-row">
-          <div><label for="tSunrise">Gün çıxır</label><input type="text" id="tSunrise" /></div>
-          <div><label for="tDhuhr">Zöhr azanı</label><input type="text" id="tDhuhr" /></div>
+          <div><label for="tSunrise">Gün çıxır</label><input type="text" id="tSunrise" placeholder="07:59" /></div>
+          <div><label for="tDhuhr">Zöhr azanı</label><input type="text" id="tDhuhr" placeholder="12:38" /></div>
         </div>
         <div class="form-row">
-          <div><label for="tAsr">Əsr azanı</label><input type="text" id="tAsr" /></div>
-          <div><label for="tSunset">Gün batır</label><input type="text" id="tSunset" /></div>
+          <div><label for="tAsr">Əsr azanı</label><input type="text" id="tAsr" placeholder="15:36" /></div>
+          <div><label for="tSunset">Gün batır</label><input type="text" id="tSunset" placeholder="17:17" /></div>
         </div>
         <div class="form-row">
-          <div><label for="tMaghrib">Məğrib azanı</label><input type="text" id="tMaghrib" /></div>
-          <div><label for="tIsha">İşa azanı</label><input type="text" id="tIsha" /></div>
+          <div><label for="tMaghrib">Məğrib azanı</label><input type="text" id="tMaghrib" placeholder="17:33" /></div>
+          <div><label for="tIsha">İşa azanı</label><input type="text" id="tIsha" placeholder="18:38" /></div>
         </div>
         <div class="form-row">
-          <div><label for="tMidnight">Gecə yarısı</label><input type="text" id="tMidnight" /></div>
+          <div><label for="tMidnight">Gecə yarısı</label><input type="text" id="tMidnight" placeholder="23:54" /></div>
           <div></div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -215,7 +417,7 @@
           <button type="button" class="btn-small-pub" onclick="exportScheduleJson()">Cari cədvəli JSON kimi göstər</button>
         </div>
         <label for="bulkJsonTextarea">Aylıq JSON Cədvəl</label>
-        <textarea id="bulkJsonTextarea"></textarea>
+        <textarea id="bulkJsonTextarea" placeholder='{"absheron":{"12-19":{"imsak":"06:27","fajr":"06:32","sunrise":"07:59","dhuhr":"12:38","asr":"15:36","sunset":"17:17","maghrib":"17:33","isha":"18:38","midnight":"23:54"}}}'></textarea>
         <button type="button" class="btn-secondary" onclick="importBulkScheduleJson()">JSON cədvəli bazaya yüklə</button>
         <div id="adminMsg" class="msg-ok hidden"></div>
       </div>
@@ -224,7 +426,12 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
@@ -233,10 +440,16 @@
     const REGION_PREF_KEY = "resulullah_region_v1";
     const HIDE_ASR_ISHA_KEY = "resulullah_hide_asr_isha_v1";
     const AZAN_CHOICE_KEY = "resulullah_azan_choice_v1";
+    const AZAN_MODE_KEY = "resulullah_azan_mode_v1"; // "play" | "mute"
     const AUTO_AZAN_KEY = "resulullah_auto_azan_v1";
     const LOCAL_SCHEDULE_KEY = "resulullah_monthly_schedule_v1";
 
-    const REGION_LABELS = { absheron: "Abşeron", baku: "Bakı", sumqayit: "Sumqayıt" };
+    const REGION_LABELS = {
+      absheron: "Abşeron",
+      baku: "Bakı",
+      sumqayit: "Sumqayıt"
+    };
+
     const AZAN_FILES = {
       "./azan-shia.mp3": "Şiə azanı",
       "./azan-sunni.mp3": "Sünni azanı"
@@ -244,15 +457,48 @@
 
     const BUILTIN_SCHEDULE = {
       absheron: {
-        "12-19": { imsak: "06:27", fajr: "06:32", sunrise: "07:59", dhuhr: "12:38", asr: "15:36", sunset: "17:17", maghrib: "17:33", isha: "18:38", midnight: "23:54" }
+        "12-01": { imsak: "06:14", fajr: "06:19", sunrise: "07:45", dhuhr: "12:30", asr: "15:34", sunset: "17:15", maghrib: "17:30", isha: "18:35", midnight: "23:47" },
+        "12-19": { imsak: "06:27", fajr: "06:32", sunrise: "07:59", dhuhr: "12:38", asr: "15:36", sunset: "17:17", maghrib: "17:33", isha: "18:38", midnight: "23:54" },
+        "12-31": { imsak: "06:31", fajr: "06:36", sunrise: "08:03", dhuhr: "12:43", asr: "15:43", sunset: "17:23", maghrib: "17:39", isha: "18:45", midnight: "00:00" }
       },
       baku: {
-        "12-19": { imsak: "06:27", fajr: "06:32", sunrise: "07:59", dhuhr: "12:38", asr: "15:36", sunset: "17:17", maghrib: "17:33", isha: "18:38", midnight: "23:54" }
+        "12-01": { imsak: "06:14", fajr: "06:19", sunrise: "07:45", dhuhr: "12:30", asr: "15:34", sunset: "17:15", maghrib: "17:30", isha: "18:35", midnight: "23:47" },
+        "12-19": { imsak: "06:27", fajr: "06:32", sunrise: "07:59", dhuhr: "12:38", asr: "15:36", sunset: "17:17", maghrib: "17:33", isha: "18:38", midnight: "23:54" },
+        "12-31": { imsak: "06:31", fajr: "06:36", sunrise: "08:03", dhuhr: "12:43", asr: "15:43", sunset: "17:23", maghrib: "17:39", isha: "18:45", midnight: "00:00" }
       },
       sumqayit: {
-        "12-19": { imsak: "06:28", fajr: "06:33", sunrise: "08:01", dhuhr: "12:39", asr: "15:36", sunset: "17:17", maghrib: "17:33", isha: "18:39", midnight: "23:55" }
+        "12-01": { imsak: "06:15", fajr: "06:20", sunrise: "07:46", dhuhr: "12:30", asr: "15:34", sunset: "17:15", maghrib: "17:31", isha: "18:36", midnight: "23:48" },
+        "12-19": { imsak: "06:28", fajr: "06:33", sunrise: "08:01", dhuhr: "12:39", asr: "15:36", sunset: "17:17", maghrib: "17:33", isha: "18:39", midnight: "23:55" },
+        "12-31": { imsak: "06:32", fajr: "06:37", sunrise: "08:05", dhuhr: "12:44", asr: "15:43", sunset: "17:24", maghrib: "17:40", isha: "18:45", midnight: "00:01" }
       }
     };
+
+    function cloneDefaultSchedule() {
+      return {
+        absheron: { ...(BUILTIN_SCHEDULE.absheron || {}) },
+        baku: { ...(BUILTIN_SCHEDULE.baku || {}) },
+        sumqayit: { ...(BUILTIN_SCHEDULE.sumqayit || {}) }
+      };
+    }
+
+    function mergeSchedules(baseSch, overrideSch) {
+      const merged = {
+        absheron: { ...(baseSch.absheron || {}) },
+        baku: { ...(baseSch.baku || {}) },
+        sumqayit: { ...(baseSch.sumqayit || {}) }
+      };
+      if (!overrideSch || typeof overrideSch !== "object") return merged;
+      ["absheron", "baku", "sumqayit"].forEach(reg => {
+        if (overrideSch[reg] && typeof overrideSch[reg] === "object") {
+          Object.entries(overrideSch[reg]).forEach(([mmdd, entry]) => {
+            if (entry && typeof entry === "object") {
+              merged[reg][mmdd] = { ...(merged[reg][mmdd] || {}), ...entry };
+            }
+          });
+        }
+      });
+      return merged;
+    }
 
     const app = initializeApp({
       apiKey: FIREBASE_API_KEY,
@@ -263,28 +509,36 @@
     const auth = getAuth(app);
 
     let currentUser = null;
-    let scheduleData = structuredClone(BUILTIN_SCHEDULE);
+    let scheduleData = cloneDefaultSchedule();
     let scheduleSourceNote = "Yerləşdirilmiş cədvəl";
 
     try {
       const savedLocal = localStorage.getItem(LOCAL_SCHEDULE_KEY);
       if (savedLocal) {
-        const parsed = JSON.parse(savedLocal);
-        ["absheron", "baku", "sumqayit"].forEach(reg => {
-          scheduleData[reg] = { ...(BUILTIN_SCHEDULE[reg] || {}), ...(parsed[reg] || {}) };
-        });
+        scheduleData = mergeSchedules(BUILTIN_SCHEDULE, JSON.parse(savedLocal));
       }
     } catch {}
 
-    let selectedRegion = REGION_LABELS[localStorage.getItem(REGION_PREF_KEY)] ? localStorage.getItem(REGION_PREF_KEY) : "absheron";
+    let selectedRegion = localStorage.getItem(REGION_PREF_KEY) || "absheron";
+    if (!REGION_LABELS[selectedRegion]) selectedRegion = "absheron";
     let hideAsrIsha = localStorage.getItem(HIDE_ASR_ISHA_KEY) === "1";
+
     const savedAzan = localStorage.getItem(AZAN_CHOICE_KEY);
-    let azanSrc = Object.prototype.hasOwnProperty.call(AZAN_FILES, savedAzan) ? savedAzan : "./azan-shia.mp3";
+    let azanSrc = Object.prototype.hasOwnProperty.call(AZAN_FILES, savedAzan)
+      ? savedAzan
+      : "./azan-shia.mp3";
+
+    let azanPlaybackMode = localStorage.getItem(AZAN_MODE_KEY) === "mute" ? "mute" : "play";
     let autoAzanAlert = localStorage.getItem(AUTO_AZAN_KEY) !== "0";
     let lastTriggeredPrayerKey = "";
 
     function escapeHtml(str) {
-      return String(str || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+      return String(str || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
     }
     function isAuthorizedAdmin(user) {
       return Boolean(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
@@ -299,32 +553,77 @@
       const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || "").trim());
       return m ? Number(m[1]) * 60 + Number(m[2]) : null;
     }
+    function getTodayTimesForRegion(dateObj, regKey) {
+      const mmdd = getMonthDayKey(dateObj);
+      const regMap = scheduleData[regKey] || BUILTIN_SCHEDULE[regKey] || {};
+      if (regMap[mmdd]) return regMap[mmdd];
+      const monthPrefix = `${mmdd.slice(0, 2)}-`;
+      const sameMonthKeys = Object.keys(regMap).filter(k => k.startsWith(monthPrefix)).sort();
+      if (sameMonthKeys.length) return regMap[sameMonthKeys[sameMonthKeys.length - 1]];
+      return null;
+    }
+
     function syncAzanUi() {
       const select = document.getElementById("azanStyleSelect");
       if (select) select.value = azanSrc;
       document.getElementById("azanTitleLabel").textContent = AZAN_FILES[azanSrc] || "Şiə azanı";
-      document.getElementById("autoAzanAlertBtn").textContent = autoAzanAlert ? "🔔 Vaxt xəbərdarlığı: Açıq" : "🔕 Vaxt xəbərdarlığı: Bağlı";
+
+      const modeBtn = document.getElementById("azanPlaybackModeBtn");
+      if (azanPlaybackMode === "mute") {
+        modeBtn.textContent = "🔇 Avto-azan: Oxutma";
+        modeBtn.classList.add("off");
+      } else {
+        modeBtn.textContent = "🔊 Avto-azan: Oxut";
+        modeBtn.classList.remove("off");
+      }
+
+      const alertBtn = document.getElementById("autoAzanAlertBtn");
+      alertBtn.textContent = autoAzanAlert ? "🔔 Xəbərdarlıq: Açıq" : "🔕 Xəbərdarlıq: Bağlı";
+      alertBtn.classList.toggle("off", !autoAzanAlert);
     }
+
     function stopAzanAudio() {
       const audio = document.getElementById("azanAudio");
       const playBtn = document.getElementById("playAzanBtn");
-      if (audio) { audio.pause(); audio.currentTime = 0; }
-      if (playBtn) { playBtn.textContent = "▶ Azan oxut"; playBtn.classList.remove("active"); }
+      if (audio) {
+        audio.pause();
+        audio.currentTime = 0;
+      }
+      if (playBtn) {
+        playBtn.textContent = "▶ Azan oxut";
+        playBtn.classList.remove("active");
+      }
     }
-    function playSelectedAzan(isAuto = false) {
+
+    function playSelectedAzan({ isAuto = false, prayerName = "" } = {}) {
       const audio = document.getElementById("azanAudio");
       const playBtn = document.getElementById("playAzanBtn");
       if (!audio) return;
+
+      const label = AZAN_FILES[azanSrc] || "Azan";
+      if (isAuto && azanPlaybackMode === "mute") {
+        document.getElementById("azanStatusLabel").textContent =
+          `${prayerName} namazının vaxtı daxil oldu (avto-azan söndürülüb).`;
+        return;
+      }
+
       const desired = new URL(azanSrc, window.location.href).href;
       if (audio.src !== desired) audio.src = desired;
+
       audio.play().then(() => {
-        if (playBtn) { playBtn.textContent = "⏹ Dayandır"; playBtn.classList.add("active"); }
-        if (!isAuto) document.getElementById("azanStatusLabel").textContent = `Oxudulur: ${AZAN_FILES[azanSrc]}`;
+        if (playBtn) {
+          playBtn.textContent = "⏹ Dayandır";
+          playBtn.classList.add("active");
+        }
+        document.getElementById("azanStatusLabel").textContent =
+          isAuto ? `${prayerName} vaxtı — ${label} oxudulur` : `Oxudulur: ${label}`;
       }).catch(() => {
-        document.getElementById("azanStatusLabel").textContent = "Səs oxudula bilmədi. MP3 faylını və ya səs icazəsini yoxlayın.";
+        document.getElementById("azanStatusLabel").textContent =
+          "Səs oxudula bilmədi. MP3 faylını (azan-shia.mp3 / azan-sunni.mp3) və ya səs icazəsini yoxlayın.";
         stopAzanAudio();
       });
     }
+
     function toggleAzanAudio() {
       const audio = document.getElementById("azanAudio");
       if (!audio) return;
@@ -332,9 +631,10 @@
         stopAzanAudio();
         document.getElementById("azanStatusLabel").textContent = "Dayandırıldı — oxutmaq üçün düyməni basın";
       } else {
-        playSelectedAzan(false);
+        playSelectedAzan({ isAuto: false });
       }
     }
+
     function changeAzanStyle() {
       const val = document.getElementById("azanStyleSelect").value;
       azanSrc = Object.prototype.hasOwnProperty.call(AZAN_FILES, val) ? val : "./azan-shia.mp3";
@@ -343,33 +643,60 @@
       const audio = document.getElementById("azanAudio");
       const wasPlaying = audio && !audio.paused;
       stopAzanAudio();
-      if (wasPlaying) playSelectedAzan(false);
-      else document.getElementById("azanStatusLabel").textContent = "Hazırdır — oxutmaq üçün düyməni basın";
+      if (wasPlaying) {
+        playSelectedAzan({ isAuto: false });
+      } else {
+        document.getElementById("azanStatusLabel").textContent =
+          `Seçildi: ${AZAN_FILES[azanSrc]} — oxutmaq üçün düyməni basın`;
+      }
     }
+
+    function toggleAzanPlaybackMode() {
+      azanPlaybackMode = azanPlaybackMode === "play" ? "mute" : "play";
+      localStorage.setItem(AZAN_MODE_KEY, azanPlaybackMode);
+      if (azanPlaybackMode === "mute") stopAzanAudio();
+      syncAzanUi();
+      document.getElementById("azanStatusLabel").textContent =
+        azanPlaybackMode === "mute"
+          ? "Avto-azan bağlıdır (yalnız əl ilə oxuda bilərsiniz)."
+          : "Avto-azan aktivdir.";
+    }
+
     function toggleAutoAzanAlert() {
       autoAzanAlert = !autoAzanAlert;
       localStorage.setItem(AUTO_AZAN_KEY, autoAzanAlert ? "1" : "0");
       syncAzanUi();
     }
+
     function renderClockAndPrayers() {
       const now = new Date();
       const pad = n => String(n).padStart(2, "0");
-      document.getElementById("clockDisplay").textContent = `Saat: ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      document.getElementById("clockDisplay").textContent =
+        `Saat: ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
       document.getElementById("currentDateLine").textContent = formatDotDate(now);
-      document.getElementById("regionDisplay").textContent = REGION_LABELS[selectedRegion];
-      document.querySelectorAll(".btn-pill[data-region]").forEach(btn => btn.classList.toggle("active", btn.dataset.region === selectedRegion));
-      const asrBtn = document.getElementById("toggleAsrIshaBtn");
-      asrBtn.textContent = hideAsrIsha ? "Əsr və İşa: Söndürülüb (Yandır)" : "Əsr və İşa: Aktiv (Söndür)";
-      asrBtn.classList.toggle("off", hideAsrIsha);
-      document.getElementById("syncSourceNote").textContent = `${scheduleSourceNote} • Tarix kodu: ${getMonthDayKey(now)}`;
+      document.getElementById("regionDisplay").textContent = REGION_LABELS[selectedRegion] || "Abşeron";
+      document.querySelectorAll(".btn-pill[data-region]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.region === selectedRegion);
+      });
 
-      const regMap = scheduleData[selectedRegion] || {};
-      const times = regMap[getMonthDayKey(now)] || Object.values(regMap)[0] || null;
+      const asrIshaBtn = document.getElementById("toggleAsrIshaBtn");
+      if (hideAsrIsha) {
+        asrIshaBtn.textContent = "Əsr və İşa: Söndürülüb (Yandır)";
+        asrIshaBtn.classList.add("off");
+      } else {
+        asrIshaBtn.textContent = "Əsr və İşa: Aktiv (Söndür)";
+        asrIshaBtn.classList.remove("off");
+      }
+
+      document.getElementById("syncSourceNote").textContent =
+        `${scheduleSourceNote} • Tarix kodu: ${getMonthDayKey(now)}`;
+
+      const times = getTodayTimesForRegion(now, selectedRegion);
       const grid = document.getElementById("prayerGrid");
       if (!times) {
-        document.getElementById("nextPrayerDisplay").textContent = "Cədvəl yoxdur";
-        document.getElementById("countdownDisplay").textContent = "Bazadan yeniləyin";
-        grid.innerHTML = "";
+        document.getElementById("nextPrayerDisplay").textContent = "Cədvəl əlavə edilməyib";
+        document.getElementById("countdownDisplay").textContent = `${getMonthDayKey(now)} üçün vaxt tapılmadı`;
+        grid.innerHTML = `<div class="prayer-item"><div><span class="prayer-name">Bu ay üçün vaxt daxil edilməyib</span></div></div>`;
         return;
       }
 
@@ -378,17 +705,27 @@
         { key: "fajr", name: "Sübh", time: times.fajr, countForNext: true, triggerAzan: true },
         { key: "sunrise", name: "Gün çıxır", time: times.sunrise, countForNext: false, triggerAzan: false },
         { key: "dhuhr", name: "Zöhr", time: times.dhuhr, countForNext: true, triggerAzan: true },
-        { key: "asr", name: "Əsr", time: times.asr, countForNext: !hideAsrIsha, hidden: hideAsrIsha, triggerAzan: !hideAsrIsha },
+        { key: "asr", name: "Əsr", time: times.asr, countForNext: !hideAsrIsha, hiddenByToggle: hideAsrIsha, triggerAzan: !hideAsrIsha },
         { key: "sunset", name: "Gün batır", time: times.sunset, countForNext: false, triggerAzan: false },
         { key: "maghrib", name: "Məğrib", time: times.maghrib, countForNext: true, triggerAzan: true },
-        { key: "isha", name: "İşa", time: times.isha, countForNext: !hideAsrIsha, hidden: hideAsrIsha, triggerAzan: !hideAsrIsha },
+        { key: "isha", name: "İşa", time: times.isha, countForNext: !hideAsrIsha, hiddenByToggle: hideAsrIsha, triggerAzan: !hideAsrIsha },
         { key: "midnight", name: "Gecə yarısı", time: times.midnight, countForNext: false, triggerAzan: false }
       ];
 
       const nowMins = now.getHours() * 60 + now.getMinutes();
-      const candidates = allPrayers.filter(p => p.countForNext).map(p => ({ ...p, mins: parseTimeToMinutes(p.time) })).filter(p => p.mins !== null);
-      let nextPrayer = candidates.find(p => p.mins > nowMins) || candidates[0];
-      let diffMins = nextPrayer ? (nextPrayer.mins > nowMins ? nextPrayer.mins - nowMins : (1440 - nowMins) + nextPrayer.mins) : null;
+      const candidates = allPrayers
+        .filter(p => p.countForNext)
+        .map(p => ({ ...p, mins: parseTimeToMinutes(p.time) }))
+        .filter(p => p.mins !== null);
+
+      let nextPrayer = candidates.find(p => p.mins > nowMins);
+      let diffMins = null;
+      if (nextPrayer) {
+        diffMins = nextPrayer.mins - nowMins;
+      } else if (candidates.length) {
+        nextPrayer = candidates[0];
+        diffMins = (24 * 60 - nowMins) + nextPrayer.mins;
+      }
 
       if (nextPrayer && diffMins !== null) {
         document.getElementById("nextPrayerDisplay").textContent = `${nextPrayer.name} (${nextPrayer.time})`;
@@ -397,22 +734,28 @@
 
       grid.innerHTML = "";
       allPrayers.forEach(p => {
-        if (p.hidden || !p.time) return;
+        if (p.hiddenByToggle || !p.time) return;
         const isNext = nextPrayer && nextPrayer.key === p.key;
         const div = document.createElement("div");
         div.className = `prayer-item${isNext ? " next" : ""}`;
-        div.innerHTML = `<div><span class="prayer-name">${escapeHtml(p.name)}</span>${isNext ? `<span class="prayer-tag">Növbəti</span>` : ""}</div><div class="prayer-time">${escapeHtml(p.time)}</div>`;
+        div.innerHTML = `
+          <div>
+            <span class="prayer-name">${escapeHtml(p.name)}</span>
+            ${isNext ? `<span class="prayer-tag">Növbəti</span>` : ""}
+          </div>
+          <div class="prayer-time">${escapeHtml(p.time)}</div>
+        `;
         grid.appendChild(div);
       });
 
       const currentHM = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
-      const stamp = `${now.toDateString()}_${currentHM}`;
-      const matchPrayer = allPrayers.find(p => !p.hidden && p.triggerAzan && p.time === currentHM);
-      if (autoAzanAlert && matchPrayer && stamp !== lastTriggeredPrayerKey) {
-        lastTriggeredPrayerKey = stamp;
-        document.getElementById("azanStatusLabel").textContent = `${matchPrayer.name} namazının vaxtı daxil oldu (${matchPrayer.time})`;
-        playSelectedAzan(true);
+      const currentStamp = `${now.toDateString()}_${currentHM}`;
+      const matchPrayer = allPrayers.find(p => !p.hiddenByToggle && p.triggerAzan && p.time === currentHM);
+      if (autoAzanAlert && matchPrayer && currentStamp !== lastTriggeredPrayerKey) {
+        lastTriggeredPrayerKey = currentStamp;
+        playSelectedAzan({ isAuto: true, prayerName: matchPrayer.name });
       }
+      syncAzanUi();
     }
 
     function selectRegion(regKey) {
@@ -429,106 +772,182 @@
       localStorage.setItem(HIDE_ASR_ISHA_KEY, hideAsrIsha ? "1" : "0");
       renderClockAndPrayers();
     }
+
     async function reloadScheduleFromDb() {
       try {
         const res = await fetch(`${DB_URL}/namazTeqvimi/schedule.json`, { cache: "no-store" });
         if (res.ok) {
           const remoteSch = await res.json();
           if (remoteSch && typeof remoteSch === "object") {
-            ["absheron", "baku", "sumqayit"].forEach(reg => {
-              scheduleData[reg] = { ...(scheduleData[reg] || {}), ...(remoteSch[reg] || {}) };
-            });
+            scheduleData = mergeSchedules(BUILTIN_SCHEDULE, remoteSch);
             localStorage.setItem(LOCAL_SCHEDULE_KEY, JSON.stringify(scheduleData));
-            scheduleSourceNote = "Firebase bazası + yerli cədvəl";
+            scheduleSourceNote = "Firebase bazası + yerləşdirilmiş cədvəl";
           }
         }
       } catch {}
       loadDayIntoEditor();
       renderClockAndPrayers();
     }
+
     async function persistScheduleToDb() {
-      if (!isAuthorizedAdmin(currentUser)) return alert("Yalnız idarəçi yadda saxlaya bilər."), false;
-      const idToken = await currentUser.getIdToken();
-      const res = await fetch(`${DB_URL}/namazTeqvimi/schedule.json?auth=${encodeURIComponent(idToken)}`, {
-        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(scheduleData)
-      });
-      if (!res.ok) return alert("Bazaya yazma xətası."), false;
-      localStorage.setItem(LOCAL_SCHEDULE_KEY, JSON.stringify(scheduleData));
-      scheduleSourceNote = "Firebase bazasından yenilənib";
-      renderClockAndPrayers();
-      return true;
+      if (!isAuthorizedAdmin(currentUser)) {
+        alert("Bu əməliyyat yalnız idarəçi (rasulullah2014@gmail.com) üçün icazəlidir.");
+        return false;
+      }
+      try {
+        const idToken = await currentUser.getIdToken();
+        const res = await fetch(`${DB_URL}/namazTeqvimi/schedule.json?auth=${encodeURIComponent(idToken)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(scheduleData)
+        });
+        if (!res.ok) {
+          alert("Bazaya yazma zamanı xəta baş verdi.");
+          return false;
+        }
+        localStorage.setItem(LOCAL_SCHEDULE_KEY, JSON.stringify(scheduleData));
+        scheduleSourceNote = "Firebase bazasından yenilənib";
+        renderClockAndPrayers();
+        return true;
+      } catch {
+        alert("Firebase bağlantısında xəta baş verdi.");
+        return false;
+      }
     }
+
     function showAdminMsg(text) {
       const el = document.getElementById("adminMsg");
       el.textContent = text;
       el.classList.remove("hidden");
     }
+
     function loadDayIntoEditor() {
       const mmddInput = document.getElementById("editMonthDayInput");
       const regSelect = document.getElementById("editRegionSelect");
       if (!mmddInput || !regSelect) return;
       const mmdd = (mmddInput.value || getMonthDayKey(new Date())).trim();
       mmddInput.value = mmdd;
-      const entry = (scheduleData[regSelect.value] && scheduleData[regSelect.value][mmdd]) || {};
-      ["imsak", "fajr", "sunrise", "dhuhr", "asr", "sunset", "maghrib", "isha", "midnight"].forEach(k => {
-        const el = document.getElementById("t" + k[0].toUpperCase() + k.slice(1));
-        if (el) el.value = entry[k] || "";
-      });
+      const reg = regSelect.value || selectedRegion;
+      const entry = (scheduleData[reg] && scheduleData[reg][mmdd]) || {};
+      document.getElementById("tImsak").value = entry.imsak || "";
+      document.getElementById("tFajr").value = entry.fajr || "";
+      document.getElementById("tSunrise").value = entry.sunrise || "";
+      document.getElementById("tDhuhr").value = entry.dhuhr || "";
+      document.getElementById("tAsr").value = entry.asr || "";
+      document.getElementById("tSunset").value = entry.sunset || "";
+      document.getElementById("tMaghrib").value = entry.maghrib || "";
+      document.getElementById("tIsha").value = entry.isha || "";
+      document.getElementById("tMidnight").value = entry.midnight || "";
     }
+
     async function saveSingleDayTime() {
       const mmdd = document.getElementById("editMonthDayInput").value.trim();
       const reg = document.getElementById("editRegionSelect").value;
-      if (!/^\d{2}-\d{2}$/.test(mmdd)) return alert("Tarix kodunu Ay-Gün formatında yazın (məs: 12-19).");
-      scheduleData[reg] = scheduleData[reg] || {};
+      if (!/^\d{2}-\d{2}$/.test(mmdd)) {
+        alert("Tarix kodunu Ay-Gün formatında yazın (məsələn: 12-19).");
+        return;
+      }
+      if (!scheduleData[reg]) scheduleData[reg] = {};
       scheduleData[reg][mmdd] = {
-        imsak: tImsak.value.trim(), fajr: tFajr.value.trim(), sunrise: tSunrise.value.trim(),
-        dhuhr: tDhuhr.value.trim(), asr: tAsr.value.trim(), sunset: tSunset.value.trim(),
-        maghrib: tMaghrib.value.trim(), isha: tIsha.value.trim(), midnight: tMidnight.value.trim()
+        imsak: document.getElementById("tImsak").value.trim(),
+        fajr: document.getElementById("tFajr").value.trim(),
+        sunrise: document.getElementById("tSunrise").value.trim(),
+        dhuhr: document.getElementById("tDhuhr").value.trim(),
+        asr: document.getElementById("tAsr").value.trim(),
+        sunset: document.getElementById("tSunset").value.trim(),
+        maghrib: document.getElementById("tMaghrib").value.trim(),
+        isha: document.getElementById("tIsha").value.trim(),
+        midnight: document.getElementById("tMidnight").value.trim()
       };
-      if (await persistScheduleToDb()) showAdminMsg(`✓ ${REGION_LABELS[reg]} (${mmdd}) yadda saxlanıldı.`);
+      if (await persistScheduleToDb()) {
+        showAdminMsg(`✓ ${REGION_LABELS[reg]} (${mmdd}) vaxtları bazada yadda saxlanıldı.`);
+      }
     }
+
     function exportScheduleJson() {
       const reg = document.getElementById("editRegionSelect").value || selectedRegion;
       document.getElementById("bulkJsonTextarea").value = JSON.stringify({ [reg]: scheduleData[reg] || {} }, null, 2);
-      showAdminMsg(`✓ ${REGION_LABELS[reg]} cədvəli çıxarıldı.`);
+      showAdminMsg(`✓ ${REGION_LABELS[reg]} cədvəli JSON sahəsinə çıxarıldı.`);
     }
+
     async function importBulkScheduleJson() {
+      const raw = document.getElementById("bulkJsonTextarea").value.trim();
+      if (!raw) {
+        alert("Əvvəlcə JSON cədvəli yapışdırın.");
+        return;
+      }
       try {
-        const parsed = JSON.parse(document.getElementById("bulkJsonTextarea").value.trim());
-        const reg = document.getElementById("editRegionSelect").value || selectedRegion;
-        const patch = (parsed.absheron || parsed.baku || parsed.sumqayit) ? parsed : { [reg]: parsed };
-        ["absheron", "baku", "sumqayit"].forEach(r => {
-          if (patch[r]) scheduleData[r] = { ...(scheduleData[r] || {}), ...patch[r] };
-        });
-        if (await persistScheduleToDb()) { loadDayIntoEditor(); showAdminMsg("✓ JSON bazaya yükləndi."); }
-      } catch { alert("JSON formatı düzgün deyil."); }
+        const parsed = JSON.parse(raw);
+        const hasRegionKeys = parsed && (parsed.absheron || parsed.baku || parsed.sumqayit);
+        const patch = hasRegionKeys ? parsed : { [document.getElementById("editRegionSelect").value || selectedRegion]: parsed };
+        scheduleData = mergeSchedules(scheduleData, patch);
+        if (await persistScheduleToDb()) {
+          loadDayIntoEditor();
+          showAdminMsg("✓ JSON cədvəl bazaya uğurla yükləndi.");
+        }
+      } catch {
+        alert("JSON formatı düzgün deyil. Mötərizə və dırnaqları yoxlayın.");
+      }
     }
+
     function toggleAdminBox() {
       const box = document.getElementById("adminBox");
+      const willOpen = box.classList.contains("hidden");
       box.classList.toggle("hidden");
-      if (!box.classList.contains("hidden")) { loadDayIntoEditor(); box.scrollIntoView({ behavior: "smooth" }); }
+      if (willOpen) {
+        document.getElementById("loginErr").classList.add("hidden");
+        document.getElementById("adminMsg").classList.add("hidden");
+        loadDayIntoEditor();
+        box.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     }
+
     async function loginAdmin() {
       const errEl = document.getElementById("loginErr");
       errEl.classList.add("hidden");
+      const email = document.getElementById("adminEmailInput").value.trim();
+      const password = document.getElementById("adminPasswordInput").value;
+      if (!email || !password) {
+        errEl.textContent = "Zəhmət olmasa e-poçt və şifrəni daxil edin.";
+        errEl.classList.remove("hidden");
+        return;
+      }
       try {
-        const cred = await signInWithEmailAndPassword(auth, adminEmailInput.value.trim(), adminPasswordInput.value);
-        if (!isAuthorizedAdmin(cred.user)) { await signOut(auth); errEl.textContent = "İdarəçi hesabı deyil."; errEl.classList.remove("hidden"); return; }
-        adminPasswordInput.value = "";
-      } catch { errEl.textContent = "Giriş uğursuz oldu."; errEl.classList.remove("hidden"); }
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        if (!isAuthorizedAdmin(cred.user)) {
+          await signOut(auth);
+          errEl.textContent = "Bu hesab idarəçi (rasulullah2014@gmail.com) deyil.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        document.getElementById("adminPasswordInput").value = "";
+      } catch {
+        errEl.textContent = "Giriş uğursuz oldu. E-poçt və ya şifrə yanlışdır.";
+        errEl.classList.remove("hidden");
+      }
     }
-    async function logoutAdmin() { await signOut(auth); }
+
+    async function logoutAdmin() {
+      await signOut(auth);
+    }
 
     onAuthStateChanged(auth, (user) => {
       currentUser = isAuthorizedAdmin(user) ? user : null;
-      loginStep.classList.toggle("hidden", Boolean(currentUser));
-      adminControls.classList.toggle("hidden", !currentUser);
-      topAdminBtn.textContent = currentUser ? "🔓 İdarəçi (Aktiv)" : "🔒 İdarəçi";
+      const loginStep = document.getElementById("loginStep");
+      const adminControls = document.getElementById("adminControls");
+      const topAdminBtn = document.getElementById("topAdminBtn");
       if (currentUser) {
-        loggedAdminEmail.textContent = currentUser.email;
-        editMonthDayInput.value = getMonthDayKey(new Date());
-        editRegionSelect.value = selectedRegion;
+        loginStep.classList.add("hidden");
+        adminControls.classList.remove("hidden");
+        document.getElementById("loggedAdminEmail").textContent = currentUser.email;
+        topAdminBtn.textContent = "🔓 İdarəçi (Aktiv)";
+        document.getElementById("editMonthDayInput").value = getMonthDayKey(new Date());
+        document.getElementById("editRegionSelect").value = selectedRegion;
         loadDayIntoEditor();
+      } else {
+        loginStep.classList.remove("hidden");
+        adminControls.classList.add("hidden");
+        topAdminBtn.textContent = "🔒 İdarəçi";
       }
       renderClockAndPrayers();
     });
@@ -539,9 +958,20 @@
     });
 
     Object.assign(window, {
-      selectRegion, reloadScheduleFromDb, toggleAsrIsha, changeAzanStyle,
-      toggleAzanAudio, toggleAutoAzanAlert, toggleAdminBox, loginAdmin, logoutAdmin,
-      loadDayIntoEditor, saveSingleDayTime, exportScheduleJson, importBulkScheduleJson
+      selectRegion,
+      reloadScheduleFromDb,
+      toggleAsrIsha,
+      changeAzanStyle,
+      toggleAzanPlaybackMode,
+      toggleAzanAudio,
+      toggleAutoAzanAlert,
+      toggleAdminBox,
+      loginAdmin,
+      logoutAdmin,
+      loadDayIntoEditor,
+      saveSingleDayTime,
+      exportScheduleJson,
+      importBulkScheduleJson
     });
 
     syncAzanUi();
