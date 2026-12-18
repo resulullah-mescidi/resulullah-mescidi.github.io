@@ -568,10 +568,10 @@
       });
     }
     function formatDotDate(dateObj) {
-      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
       const d = String(dateObj.getDate()).padStart(2, "0");
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
       const y = dateObj.getFullYear();
-      return `${m}.${d}.${y}`;
+      return `${d}.${m}.${y}`;
     }
     function getMonthDayKey(dateObj) {
       const m = String(dateObj.getMonth() + 1).padStart(2, "0");
@@ -587,7 +587,6 @@
         return {
           formatted: `${entry.day} ${entry.month} ${entry.year}`,
           shortDayMonth: `${entry.day} ${entry.month}`.toLowerCase(),
-          gregorianDayMonth: targetDate.toLocaleDateString("az-AZ", { day: "numeric", month: "long" }).toLowerCase(),
           sourceLabel: "Dekabr 2026 təqvim cədvəli"
         };
       }
@@ -610,7 +609,6 @@
           return {
             formatted: `${dayNum} ${monthName} ${yearNum}`,
             shortDayMonth: `${dayNum} ${monthName}`.toLowerCase(),
-            gregorianDayMonth: targetDate.toLocaleDateString("az-AZ", { day: "numeric", month: "long" }).toLowerCase(),
             sourceLabel: "Qəməri təqvim"
           };
         }
@@ -619,7 +617,6 @@
       return {
         formatted: fallback,
         shortDayMonth: fallback.toLowerCase(),
-        gregorianDayMonth: fallback.toLowerCase(),
         sourceLabel: "Qəməri təqvim"
       };
     }
@@ -636,9 +633,10 @@
           ? hInfo.sourceLabel
           : `${hInfo.sourceLabel} (${calState.hijriOffset > 0 ? "+" : ""}${calState.hijriOffset} gün düzəliş)`;
       const visibleEvents = getVisibleEvents();
+      const todayGregShort = `${now.getDate()} ${now.toLocaleDateString("az-AZ", { month: "long" })}`.toLowerCase();
       const todayMatches = visibleEvents.filter(ev => {
         const hijriMatch = String(ev.hijri || "").trim().toLowerCase() === hInfo.shortDayMonth;
-        const gregMatch = ev.gregorianHint && String(ev.gregorianHint).trim().toLowerCase() === hInfo.gregorianDayMonth;
+        const gregMatch = ev.gregorianHint && String(ev.gregorianHint).trim().toLowerCase() === todayGregShort;
         return hijriMatch || gregMatch;
       });
       const banner = document.getElementById("todayEventBanner");
