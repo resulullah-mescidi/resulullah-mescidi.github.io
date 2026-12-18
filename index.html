@@ -47,7 +47,7 @@
       padding: 24px 18px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
       text-align: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     h1 {
@@ -60,12 +60,45 @@
     .address {
       color: var(--text);
       font-size: 1.02rem;
-      margin-bottom: 6px;
+    }
+
+    .friday-card {
+      background: var(--card);
+      border: 1px solid rgba(235, 208, 162, 0.55);
+      border-radius: 18px;
+      padding: 20px 18px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .friday-badge {
+      font-size: 0.84rem;
+      letter-spacing: 2px;
+      color: var(--gold-soft);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .friday-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .friday-text {
+      color: var(--text);
+      font-size: 1rem;
+      max-width: 680px;
+      margin: 0 auto;
     }
 
     .section-label {
       color: var(--muted);
       font-size: 0.96rem;
+      text-align: center;
+      margin-bottom: 12px;
     }
 
     .menu-grid {
@@ -110,38 +143,6 @@
       color: var(--muted);
     }
 
-    .friday-card {
-      background: var(--card);
-      border: 1px solid rgba(235, 208, 162, 0.55);
-      border-radius: 18px;
-      padding: 20px 18px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
-      text-align: center;
-      margin-top: 16px;
-    }
-
-    .friday-badge {
-      font-size: 0.84rem;
-      letter-spacing: 2px;
-      color: var(--gold-soft);
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
-
-    .friday-title {
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--gold);
-      margin-bottom: 8px;
-    }
-
-    .friday-text {
-      color: var(--text);
-      font-size: 1rem;
-      max-width: 680px;
-      margin: 0 auto;
-    }
-
     .hidden {
       display: none !important;
     }
@@ -167,8 +168,17 @@
     <section class="header-card">
       <h1>RƏSULULLAH MƏSCİDİ</h1>
       <p class="address">Ünvan: Abşeron rayonu, Güzdək qəsəbəsi</p>
-      <p class="section-label">Bölmə seçin</p>
     </section>
+
+    <section id="fridayGreetingCard" class="friday-card hidden" aria-label="Cümə təbriki">
+      <div class="friday-badge">✦ Mübarək Cümə Günü ✦</div>
+      <div class="friday-title">Cüməniz mübarək olsun!</div>
+      <p class="friday-text">
+        Uca Allah ibadətlərinizi, dualarınızı və xeyirli əməllərinizi qəbul etsin, ailənizə bərəkət, qəlblərinizə aramlıq versin.
+      </p>
+    </section>
+
+    <p class="section-label">Bölmə seçin</p>
 
     <nav class="menu-grid" aria-label="Əsas bölmələr">
       <a class="menu-card" href="./namaz-teqvim.html">
@@ -188,15 +198,25 @@
         <div class="menu-title">Qurani-Kərim</div>
         <div class="menu-desc">Surələr, ayələr və oxu bölməsi</div>
       </a>
-    </nav>
 
-    <section id="fridayGreetingCard" class="friday-card hidden" aria-label="Cümə təbriki">
-      <div class="friday-badge">✦ Mübarək Cümə Günü ✦</div>
-      <div class="friday-title">Cüməniz mübarək olsun!</div>
-      <p class="friday-text">
-        Uca Allah ibadətlərinizi, dualarınızı və xeyirli əməllərinizi qəbul etsin, ailənizə bərəkət, qəlblərinizə aramlıq versin.
-      </p>
-    </section>
+      <a class="menu-card" href="./dualar.html">
+        <div class="menu-icon">🤲</div>
+        <div class="menu-title">Dualar və Zikrlər</div>
+        <div class="menu-desc">Gündəlik dualar, ziyarətlər və zikrlər</div>
+      </a>
+
+      <a class="menu-card" href="./elanlar.html">
+        <div class="menu-icon">📢</div>
+        <div class="menu-title">Elanlar və Məlumatlar</div>
+        <div class="menu-desc">Məscid xəbərləri, dərslər və elanlar</div>
+      </a>
+
+      <a class="menu-card" href="./suallar.html">
+        <div class="menu-icon">❓</div>
+        <div class="menu-title">Suallar və Cavablar</div>
+        <div class="menu-desc">Şəri və gündəlik mövzularda cavablar</div>
+      </a>
+    </nav>
   </div>
 
   <script>
