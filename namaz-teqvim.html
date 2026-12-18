@@ -276,24 +276,13 @@
     .msg-ok { color: var(--ok); font-size: 0.92rem; margin-top: 8px; }
     .hidden { display: none !important; }
     @media (min-width: 960px) {
-      body {
-        padding: 24px 32px 56px;
-      }
-      .container {
-        max-width: 1380px;
-      }
-      .card {
-        padding: 28px 26px;
-      }
-      .prayer-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 14px;
-      }
+      body { padding: 24px 32px 56px; }
+      .container { max-width: 1380px; }
+      .card { padding: 28px 26px; }
+      .prayer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
     }
     @media (max-width: 720px) {
-      .summary-grid, .prayer-grid, .form-row {
-        grid-template-columns: 1fr;
-      }
+      .summary-grid, .prayer-grid, .form-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -306,7 +295,6 @@
       </div>
       <button class="admin-btn" id="topAdminBtn" type="button" onclick="toggleAdminBox()">🔒 İdarəçi</button>
     </div>
-
     <section class="card">
       <div class="badge">✦ Namaz Vaxtları ✦</div>
       <h1>Namaz Vaxtları</h1>
@@ -341,7 +329,6 @@
         Aylıq təqvim cədvəli aktivdir.
       </div>
     </section>
-
     <section class="card">
       <h2>Azan Pleyeri</h2>
       <div class="azan-panel">
@@ -361,7 +348,6 @@
       </div>
       <audio id="azanAudio" preload="none"></audio>
     </section>
-
     <section id="adminBox" class="card hidden">
       <h2>İdarəçi Paneli (Aylıq Cədvəl və Günlük Vaxtların Redaktəsi)</h2>
       <div id="loginStep">
@@ -423,7 +409,6 @@
       </div>
     </section>
   </div>
-
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -432,29 +417,24 @@
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
     const ADMIN_EMAIL = "rasulullah2014@gmail.com";
-
     const REGION_PREF_KEY = "resulullah_region_v1";
     const HIDE_ASR_ISHA_KEY = "resulullah_hide_asr_isha_v1";
     const AZAN_CHOICE_KEY = "resulullah_azan_choice_v1";
-    const AZAN_MODE_KEY = "resulullah_azan_mode_v1"; // "play" | "mute"
+    const AZAN_MODE_KEY = "resulullah_azan_mode_v1";
     const AUTO_AZAN_KEY = "resulullah_auto_azan_v1";
     const LOCAL_SCHEDULE_KEY = "resulullah_monthly_schedule_v1";
-
     const REGION_LABELS = {
       absheron: "Abşeron",
       baku: "Bakı",
       sumqayit: "Sumqayıt"
     };
-
     const AZAN_FILES = {
       "./azan-shia.mp3": "Şiə azanı",
       "./azan-sunni.mp3": "Sünni azanı"
     };
-
     const BUILTIN_SCHEDULE = {
       absheron: {
         "12-01": { imsak: "06:14", fajr: "06:19", sunrise: "07:45", dhuhr: "12:30", asr: "15:34", sunset: "17:15", maghrib: "17:30", isha: "18:35", midnight: "23:47" },
@@ -472,7 +452,109 @@
         "12-31": { imsak: "06:32", fajr: "06:37", sunrise: "08:05", dhuhr: "12:44", asr: "15:43", sunset: "17:24", maghrib: "17:40", isha: "18:45", midnight: "00:01" }
       }
     };
-
+    const YEARLY_SCHEDULE = {
+      "2027-01": {
+        baku: {
+          "01": { imsak: "06:32", fajr: "06:37", sunrise: "08:04", dhuhr: "12:44", asr: "15:44", sunset: "17:24", maghrib: "17:40", isha: "18:46", midnight: "00:01" },
+          "02": { imsak: "06:32", fajr: "06:37", sunrise: "08:04", dhuhr: "12:44", asr: "15:45", sunset: "17:25", maghrib: "17:41", isha: "18:47", midnight: "00:01" },
+          "03": { imsak: "06:32", fajr: "06:37", sunrise: "08:04", dhuhr: "12:45", asr: "15:45", sunset: "17:26", maghrib: "17:42", isha: "18:47", midnight: "00:02" },
+          "04": { imsak: "06:32", fajr: "06:37", sunrise: "08:04", dhuhr: "12:45", asr: "15:46", sunset: "17:27", maghrib: "17:43", isha: "18:48", midnight: "00:02" },
+          "05": { imsak: "06:32", fajr: "06:37", sunrise: "08:04", dhuhr: "12:46", asr: "15:47", sunset: "17:28", maghrib: "17:44", isha: "18:49", midnight: "00:03" },
+          "06": { imsak: "06:32", fajr: "06:37", sunrise: "08:04", dhuhr: "12:46", asr: "15:48", sunset: "17:29", maghrib: "17:45", isha: "18:50", midnight: "00:03" },
+          "07": { imsak: "06:32", fajr: "06:37", sunrise: "08:04", dhuhr: "12:47", asr: "15:49", sunset: "17:30", maghrib: "17:46", isha: "18:51", midnight: "00:03" },
+          "08": { imsak: "06:32", fajr: "06:37", sunrise: "08:04", dhuhr: "12:47", asr: "15:50", sunset: "17:31", maghrib: "17:47", isha: "18:52", midnight: "00:04" },
+          "09": { imsak: "06:32", fajr: "06:37", sunrise: "08:03", dhuhr: "12:48", asr: "15:51", sunset: "17:32", maghrib: "17:47", isha: "18:52", midnight: "00:04" },
+          "10": { imsak: "06:32", fajr: "06:37", sunrise: "08:03", dhuhr: "12:48", asr: "15:52", sunset: "17:33", maghrib: "17:48", isha: "18:53", midnight: "00:05" },
+          "11": { imsak: "06:32", fajr: "06:37", sunrise: "08:03", dhuhr: "12:48", asr: "15:53", sunset: "17:34", maghrib: "17:49", isha: "18:54", midnight: "00:05" },
+          "12": { imsak: "06:32", fajr: "06:37", sunrise: "08:03", dhuhr: "12:49", asr: "15:54", sunset: "17:35", maghrib: "17:50", isha: "18:55", midnight: "00:06" },
+          "13": { imsak: "06:32", fajr: "06:37", sunrise: "08:03", dhuhr: "12:49", asr: "15:55", sunset: "17:36", maghrib: "17:52", isha: "18:56", midnight: "00:06" },
+          "14": { imsak: "06:32", fajr: "06:37", sunrise: "08:02", dhuhr: "12:50", asr: "15:56", sunset: "17:37", maghrib: "17:53", isha: "18:57", midnight: "00:07" },
+          "15": { imsak: "06:31", fajr: "06:36", sunrise: "08:02", dhuhr: "12:50", asr: "15:57", sunset: "17:38", maghrib: "17:54", isha: "18:58", midnight: "00:07" },
+          "16": { imsak: "06:31", fajr: "06:36", sunrise: "08:01", dhuhr: "12:50", asr: "15:59", sunset: "17:39", maghrib: "17:55", isha: "18:59", midnight: "00:07" },
+          "17": { imsak: "06:31", fajr: "06:36", sunrise: "08:01", dhuhr: "12:51", asr: "16:00", sunset: "17:40", maghrib: "17:56", isha: "19:00", midnight: "00:08" },
+          "18": { imsak: "06:30", fajr: "06:35", sunrise: "08:01", dhuhr: "12:51", asr: "16:01", sunset: "17:41", maghrib: "17:57", isha: "19:01", midnight: "00:08" },
+          "19": { imsak: "06:30", fajr: "06:35", sunrise: "08:00", dhuhr: "12:51", asr: "16:02", sunset: "17:43", maghrib: "17:58", isha: "19:02", midnight: "00:09" },
+          "20": { imsak: "06:30", fajr: "06:35", sunrise: "07:59", dhuhr: "12:52", asr: "16:03", sunset: "17:44", maghrib: "17:59", isha: "19:03", midnight: "00:09" },
+          "21": { imsak: "06:29", fajr: "06:34", sunrise: "07:59", dhuhr: "12:52", asr: "16:04", sunset: "17:45", maghrib: "18:00", isha: "19:04", midnight: "00:09" },
+          "22": { imsak: "06:29", fajr: "06:34", sunrise: "07:58", dhuhr: "12:52", asr: "16:05", sunset: "17:46", maghrib: "18:01", isha: "19:05", midnight: "00:10" },
+          "23": { imsak: "06:28", fajr: "06:33", sunrise: "07:58", dhuhr: "12:52", asr: "16:07", sunset: "17:47", maghrib: "18:03", isha: "19:06", midnight: "00:10" },
+          "24": { imsak: "06:28", fajr: "06:33", sunrise: "07:57", dhuhr: "12:53", asr: "16:08", sunset: "17:48", maghrib: "18:04", isha: "19:07", midnight: "00:10" },
+          "25": { imsak: "06:27", fajr: "06:32", sunrise: "07:56", dhuhr: "12:53", asr: "16:09", sunset: "17:50", maghrib: "18:05", isha: "19:08", midnight: "00:11" },
+          "26": { imsak: "06:27", fajr: "06:32", sunrise: "07:55", dhuhr: "12:53", asr: "16:10", sunset: "17:51", maghrib: "18:06", isha: "19:09", midnight: "00:11" },
+          "27": { imsak: "06:26", fajr: "06:31", sunrise: "07:55", dhuhr: "12:53", asr: "16:11", sunset: "17:52", maghrib: "18:07", isha: "19:10", midnight: "00:11" },
+          "28": { imsak: "06:25", fajr: "06:30", sunrise: "07:54", dhuhr: "12:54", asr: "16:12", sunset: "17:53", maghrib: "18:08", isha: "19:11", midnight: "00:12" },
+          "29": { imsak: "06:25", fajr: "06:30", sunrise: "07:53", dhuhr: "12:54", asr: "16:14", sunset: "17:54", maghrib: "18:10", isha: "19:12", midnight: "00:12" },
+          "30": { imsak: "06:24", fajr: "06:29", sunrise: "07:52", dhuhr: "12:54", asr: "16:15", sunset: "17:56", maghrib: "18:11", isha: "19:14", midnight: "00:12" },
+          "31": { imsak: "06:23", fajr: "06:28", sunrise: "07:51", dhuhr: "12:54", asr: "16:16", sunset: "17:57", maghrib: "18:12", isha: "19:15", midnight: "00:12" }
+        },
+        absheron: {
+          "01": { imsak: "06:32", fajr: "06:37", sunrise: "08:04", dhuhr: "12:44", asr: "15:44", sunset: "17:24", maghrib: "17:40", isha: "18:46", midnight: "00:01" },
+          "02": { imsak: "06:32", fajr: "06:37", sunrise: "08:04", dhuhr: "12:44", asr: "15:45", sunset: "17:25", maghrib: "17:41", isha: "18:47", midnight: "00:01" },
+          "03": { imsak: "06:32", fajr: "06:37", sunrise: "08:04", dhuhr: "12:45", asr: "15:45", sunset: "17:26", maghrib: "17:42", isha: "18:47", midnight: "00:02" },
+          "04": { imsak: "06:32", fajr: "06:37", sunrise: "08:04", dhuhr: "12:45", asr: "15:46", sunset: "17:27", maghrib: "17:43", isha: "18:48", midnight: "00:02" },
+          "05": { imsak: "06:32", fajr: "06:37", sunrise: "08:04", dhuhr: "12:46", asr: "15:47", sunset: "17:28", maghrib: "17:44", isha: "18:49", midnight: "00:03" },
+          "06": { imsak: "06:32", fajr: "06:37", sunrise: "08:04", dhuhr: "12:46", asr: "15:48", sunset: "17:29", maghrib: "17:45", isha: "18:50", midnight: "00:03" },
+          "07": { imsak: "06:32", fajr: "06:37", sunrise: "08:04", dhuhr: "12:47", asr: "15:49", sunset: "17:30", maghrib: "17:46", isha: "18:51", midnight: "00:03" },
+          "08": { imsak: "06:32", fajr: "06:37", sunrise: "08:04", dhuhr: "12:47", asr: "15:50", sunset: "17:31", maghrib: "17:47", isha: "18:52", midnight: "00:04" },
+          "09": { imsak: "06:32", fajr: "06:37", sunrise: "08:03", dhuhr: "12:48", asr: "15:51", sunset: "17:32", maghrib: "17:47", isha: "18:52", midnight: "00:04" },
+          "10": { imsak: "06:32", fajr: "06:37", sunrise: "08:03", dhuhr: "12:48", asr: "15:52", sunset: "17:33", maghrib: "17:48", isha: "18:53", midnight: "00:05" },
+          "11": { imsak: "06:32", fajr: "06:37", sunrise: "08:03", dhuhr: "12:48", asr: "15:53", sunset: "17:34", maghrib: "17:49", isha: "18:54", midnight: "00:05" },
+          "12": { imsak: "06:32", fajr: "06:37", sunrise: "08:03", dhuhr: "12:49", asr: "15:54", sunset: "17:35", maghrib: "17:50", isha: "18:55", midnight: "00:06" },
+          "13": { imsak: "06:32", fajr: "06:37", sunrise: "08:03", dhuhr: "12:49", asr: "15:55", sunset: "17:36", maghrib: "17:52", isha: "18:56", midnight: "00:06" },
+          "14": { imsak: "06:32", fajr: "06:37", sunrise: "08:02", dhuhr: "12:50", asr: "15:56", sunset: "17:37", maghrib: "17:53", isha: "18:57", midnight: "00:07" },
+          "15": { imsak: "06:31", fajr: "06:36", sunrise: "08:02", dhuhr: "12:50", asr: "15:57", sunset: "17:38", maghrib: "17:54", isha: "18:58", midnight: "00:07" },
+          "16": { imsak: "06:31", fajr: "06:36", sunrise: "08:01", dhuhr: "12:50", asr: "15:59", sunset: "17:39", maghrib: "17:55", isha: "18:59", midnight: "00:07" },
+          "17": { imsak: "06:31", fajr: "06:36", sunrise: "08:01", dhuhr: "12:51", asr: "16:00", sunset: "17:40", maghrib: "17:56", isha: "19:00", midnight: "00:08" },
+          "18": { imsak: "06:30", fajr: "06:35", sunrise: "08:01", dhuhr: "12:51", asr: "16:01", sunset: "17:41", maghrib: "17:57", isha: "19:01", midnight: "00:08" },
+          "19": { imsak: "06:30", fajr: "06:35", sunrise: "08:00", dhuhr: "12:51", asr: "16:02", sunset: "17:43", maghrib: "17:58", isha: "19:02", midnight: "00:09" },
+          "20": { imsak: "06:30", fajr: "06:35", sunrise: "07:59", dhuhr: "12:52", asr: "16:03", sunset: "17:44", maghrib: "17:59", isha: "19:03", midnight: "00:09" },
+          "21": { imsak: "06:29", fajr: "06:34", sunrise: "07:59", dhuhr: "12:52", asr: "16:04", sunset: "17:45", maghrib: "18:00", isha: "19:04", midnight: "00:09" },
+          "22": { imsak: "06:29", fajr: "06:34", sunrise: "07:58", dhuhr: "12:52", asr: "16:05", sunset: "17:46", maghrib: "18:01", isha: "19:05", midnight: "00:10" },
+          "23": { imsak: "06:28", fajr: "06:33", sunrise: "07:58", dhuhr: "12:52", asr: "16:07", sunset: "17:47", maghrib: "18:03", isha: "19:06", midnight: "00:10" },
+          "24": { imsak: "06:28", fajr: "06:33", sunrise: "07:57", dhuhr: "12:53", asr: "16:08", sunset: "17:48", maghrib: "18:04", isha: "19:07", midnight: "00:10" },
+          "25": { imsak: "06:27", fajr: "06:32", sunrise: "07:56", dhuhr: "12:53", asr: "16:09", sunset: "17:50", maghrib: "18:05", isha: "19:08", midnight: "00:11" },
+          "26": { imsak: "06:27", fajr: "06:32", sunrise: "07:55", dhuhr: "12:53", asr: "16:10", sunset: "17:51", maghrib: "18:06", isha: "19:09", midnight: "00:11" },
+          "27": { imsak: "06:26", fajr "06:31", sunrise: "07:55", dhuhr: "12:53", asr: "16:11", sunset: "17:52", maghrib: "18:07", isha: "19:10", midnight: "00:11" },
+          "28": { imsak: "06:25", fajr: "06:30", sunrise: "07:54", dhuhr: "12:54", asr: "16:12", sunset: "17:53", maghrib: "18:08", isha: "19:11", midnight: "00:12" },
+          "29": { imsak: "06:25", fajr: "06:30", sunrise: "07:53", dhuhr: "12:54", asr: "16:14", sunset: "17:54", maghrib: "18:10", isha: "19:12", midnight: "00:12" },
+          "30": { imsak: "06:24", fajr: "06:29", sunrise: "07:52", dhuhr: "12:54", asr: "16:15", sunset: "17:56", maghrib: "18:11", isha: "19:14", midnight: "00:12" },
+          "31": { imsak: "06:23", fajr: "06:28", sunrise: "07:51", dhuhr: "12:54", asr: "16:16", sunset: "17:57", maghrib: "18:12", isha: "19:15", midnight: "00:12" }
+        },
+        sumqayit: {
+          "01": { imsak: "06:33", fajr: "06:38", sunrise: "08:05", dhuhr: "12:45", asr: "15:44", sunset: "17:25", maghrib: "17:41", isha: "18:46", midnight: "00:01" },
+          "02": { imsak: "06:33", fajr: "06:38", sunrise: "08:05", dhuhr: "12:45", asr: "15:45", sunset: "17:25", maghrib: "17:41", isha: "18:47", midnight: "00:02" },
+          "03": { imsak: "06:33", fajr: "06:38", sunrise: "08:05", dhuhr: "12:46", asr: "15:46", sunset: "17:26", maghrib: "17:42", isha: "18:48", midnight: "00:02" },
+          "04": { imsak: "06:33", fajr: "06:38", sunrise: "08:05", dhuhr: "12:46", asr: "15:47", sunset: "17:27", maghrib: "17:43", isha: "18:49", midnight: "00:03" },
+          "05": { imsak: "06:33", fajr: "06:38", sunrise: "08:05", dhuhr: "12:47", asr: "15:47", sunset: "17:28", maghrib: "17:44", isha: "18:49", midnight: "00:03" },
+          "06": { imsak: "06:33", fajr: "06:38", sunrise: "08:05", dhuhr: "12:47", asr: "15:48", sunset: "17:29", maghrib: "17:45", isha: "18:50", midnight: "00:04" },
+          "07": { imsak: "06:33", fajr: "06:38", sunrise: "08:05", dhuhr: "12:47", asr: "15:49", sunset: "17:30", maghrib: "17:46", isha: "18:51", midnight: "00:04" },
+          "08": { imsak: "06:33", fajr: "06:38", sunrise: "08:05", dhuhr: "12:48", asr: "15:50", sunset: "17:31", maghrib: "17:47", isha: "18:52", midnight: "00:05" },
+          "09": { imsak: "06:33", fajr: "06:38", sunrise: "08:05", dhuhr: "12:48", asr: "15:51", sunset: "17:32", maghrib: "17:48", isha: "18:53", midnight: "00:05" },
+          "10": { imsak: "06:33", fajr: "06:38", sunrise: "08:05", dhuhr: "12:49", asr: "15:52", sunset: "17:33", maghrib: "17:49", isha: "18:54", midnight: "00:06" },
+          "11": { imsak: "06:33", fajr: "06:38", sunrise: "08:04", dhuhr: "12:49", asr: "15:53", sunset: "17:34", maghrib: "17:50", isha: "18:55", midnight: "00:06" },
+          "12": { imsak: "06:33", fajr: "06:38", sunrise: "08:04", dhuhr: "12:50", asr: "15:54", sunset: "17:35", maghrib: "17:51", isha: "18:56", midnight: "00:06" },
+          "13": { imsak: "06:33", fajr: "06:38", sunrise: "08:04", dhuhr: "12:50", asr: "15:55", sunset: "17:36", maghrib: "17:52", isha: "18:57", midnight: "00:07" },
+          "14": { imsak: "06:33", fajr: "06:38", sunrise: "08:03", dhuhr: "12:50", asr: "15:57", sunset: "17:37", maghrib: "17:53", isha: "18:58", midnight: "00:07" },
+          "15": { imsak: "06:32", fajr: "06:37", sunrise: "08:03", dhuhr: "12:51", asr: "15:58", sunset: "17:38", maghrib: "17:54", isha: "18:59", midnight: "00:08" },
+          "16": { imsak: "06:32", fajr: "06:37", sunrise: "08:03", dhuhr: "12:51", asr: "15:59", sunset: "17:39", maghrib: "17:55", isha: "19:00", midnight: "00:08" },
+          "17": { imsak: "06:32", fajr: "06:37", sunrise: "08:02", dhuhr: "12:51", asr: "16:00", sunset: "17:41", maghrib: "17:56", isha: "19:01", midnight: "00:09" },
+          "18": { imsak: "06:31", fajr: "06:36", sunrise: "08:02", dhuhr: "12:52", asr: "16:01", sunset: "17:42", maghrib: "17:57", isha: "19:02", midnight: "00:09" },
+          "19": { imsak: "06:31", fajr: "06:36", sunrise: "08:01", dhuhr: "12:52", asr: "16:02", sunset: "17:43", maghrib: "17:58", isha: "19:03", midnight: "00:09" },
+          "20": { imsak: "06:31", fajr: "06:36", sunrise: "08:01", dhuhr: "12:52", asr: "16:03", sunset: "17:44", maghrib: "17:59", isha: "19:04", midnight: "00:10" },
+          "21": { imsak: "06:30", fajr: "06:35", sunrise: "08:00", dhuhr: "12:53", asr: "16:04", sunset: "17:45", maghrib: "18:01", isha: "19:05", midnight: "00:10" },
+          "22": { imsak: "06:30", fajr: "06:35", sunrise: "07:59", dhuhr: "12:53", asr: "16:06", sunset: "17:46", maghrib: "18:02", isha: "19:06", midnight: "00:10" },
+          "23": { imsak: "06:29", fajr: "06:34", sunrise: "07:59", dhuhr: "12:53", asr: "16:07", sunset: "17:48", maghrib: "18:03", isha: "19:07", midnight: "00:11" },
+          "24": { imsak: "06:29", fajr "06:34", sunrise: "07:58", dhuhr: "12:53", asr: "16:08", sunset: "17:49", maghrib: "18:04", isha: "19:08", midnight: "00:11" },
+          "25": { imsak: "06:28", fajr: "06:33", sunrise: "07:57", dhuhr: "12:54", asr: "16:09", sunset: "17:50", maghrib: "18:05", isha: "19:09", midnight: "00:11" },
+          "26": { imsak: "06:28", fajr: "06:33", sunrise: "07:57", dhuhr: "12:54", asr: "16:10", sunset: "17:51", maghrib: "18:06", isha: "19:10", midnight: "00:12" },
+          "27": { imsak: "06:27", fajr: "06:32", sunrise: "07:56", dhuhr: "12:54", asr: "16:12", sunset: "17:52", maghrib: "18:08", isha: "19:11", midnight: "00:12" },
+          "28": { imsak: "06:26", fajr: "06:31", sunrise: "07:55", dhuhr: "12:54", asr: "16:13", sunset: "17:54", maghrib: "18:09", isha: "19:12", midnight: "00:12" },
+          "29": { imsak: "06:26", fajr: "06:31", sunrise: "07:54", dhuhr: "12:55", asr: "16:14", sunset: "17:55", maghrib: "18:10", isha: "19:13", midnight: "00:13" },
+          "30": { imsak: "06:25", fajr: "06:30", sunrise: "07:53", dhuhr: "12:55", asr: "16:15", sunset: "17:56", maghrib: "18:11", isha: "19:14", midnight: "00:13" },
+          "31": { imsak: "06:24", fajr: "06:29", sunrise: "07:52", dhuhr: "12:55", asr: "16:16", sunset: "17:57", maghrib: "18:12", isha: "19:15", midnight: "00:13" }
+        }
+      }
+    };
     function cloneDefaultSchedule() {
       return {
         absheron: { ...(BUILTIN_SCHEDULE.absheron || {}) },
@@ -480,7 +562,6 @@
         sumqayit: { ...(BUILTIN_SCHEDULE.sumqayit || {}) }
       };
     }
-
     function mergeSchedules(baseSch, overrideSch) {
       const merged = {
         absheron: { ...(baseSch.absheron || {}) },
@@ -499,7 +580,6 @@
       });
       return merged;
     }
-
     const app = initializeApp({
       apiKey: FIREBASE_API_KEY,
       authDomain: "resulullah-klub.firebaseapp.com",
@@ -507,31 +587,25 @@
       projectId: "resulullah-klub"
     });
     const auth = getAuth(app);
-
     let currentUser = null;
     let scheduleData = cloneDefaultSchedule();
-    let scheduleSourceNote = "Yerləşdirilmiş cədvəl";
-
+    let scheduleSourceNote = "Yerləşdirilmiş cədvəl (2027-01 daxildir)";
     try {
       const savedLocal = localStorage.getItem(LOCAL_SCHEDULE_KEY);
       if (savedLocal) {
         scheduleData = mergeSchedules(BUILTIN_SCHEDULE, JSON.parse(savedLocal));
       }
     } catch {}
-
     let selectedRegion = localStorage.getItem(REGION_PREF_KEY) || "absheron";
     if (!REGION_LABELS[selectedRegion]) selectedRegion = "absheron";
     let hideAsrIsha = localStorage.getItem(HIDE_ASR_ISHA_KEY) === "1";
-
     const savedAzan = localStorage.getItem(AZAN_CHOICE_KEY);
     let azanSrc = Object.prototype.hasOwnProperty.call(AZAN_FILES, savedAzan)
       ? savedAzan
       : "./azan-shia.mp3";
-
     let azanPlaybackMode = localStorage.getItem(AZAN_MODE_KEY) === "mute" ? "mute" : "play";
     let autoAzanAlert = localStorage.getItem(AUTO_AZAN_KEY) !== "0";
     let lastTriggeredPrayerKey = "";
-
     function escapeHtml(str) {
       return String(str || "")
         .replaceAll("&", "&amp;")
@@ -549,11 +623,19 @@
     function getMonthDayKey(d) {
       return `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
+    function getYearMonthKey(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    }
     function parseTimeToMinutes(hm) {
       const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || "").trim());
       return m ? Number(m[1]) * 60 + Number(m[2]) : null;
     }
     function getTodayTimesForRegion(dateObj, regKey) {
+      const ym = getYearMonthKey(dateObj);
+      const dd = String(dateObj.getDate()).padStart(2, "0");
+      if (YEARLY_SCHEDULE[ym] && YEARLY_SCHEDULE[ym][regKey] && YEARLY_SCHEDULE[ym][regKey][dd]) {
+        return YEARLY_SCHEDULE[ym][regKey][dd];
+      }
       const mmdd = getMonthDayKey(dateObj);
       const regMap = scheduleData[regKey] || BUILTIN_SCHEDULE[regKey] || {};
       if (regMap[mmdd]) return regMap[mmdd];
@@ -562,12 +644,10 @@
       if (sameMonthKeys.length) return regMap[sameMonthKeys[sameMonthKeys.length - 1]];
       return null;
     }
-
     function syncAzanUi() {
       const select = document.getElementById("azanStyleSelect");
       if (select) select.value = azanSrc;
       document.getElementById("azanTitleLabel").textContent = AZAN_FILES[azanSrc] || "Şiə azanı";
-
       const modeBtn = document.getElementById("azanPlaybackModeBtn");
       if (azanPlaybackMode === "mute") {
         modeBtn.textContent = "🔇 Avto-azan: Oxutma";
@@ -576,12 +656,10 @@
         modeBtn.textContent = "🔊 Avto-azan: Oxut";
         modeBtn.classList.remove("off");
       }
-
       const alertBtn = document.getElementById("autoAzanAlertBtn");
       alertBtn.textContent = autoAzanAlert ? "🔔 Xəbərdarlıq: Açıq" : "🔕 Xəbərdarlıq: Bağlı";
       alertBtn.classList.toggle("off", !autoAzanAlert);
     }
-
     function stopAzanAudio() {
       const audio = document.getElementById("azanAudio");
       const playBtn = document.getElementById("playAzanBtn");
@@ -594,22 +672,18 @@
         playBtn.classList.remove("active");
       }
     }
-
     function playSelectedAzan({ isAuto = false, prayerName = "" } = {}) {
       const audio = document.getElementById("azanAudio");
       const playBtn = document.getElementById("playAzanBtn");
       if (!audio) return;
-
       const label = AZAN_FILES[azanSrc] || "Azan";
       if (isAuto && azanPlaybackMode === "mute") {
         document.getElementById("azanStatusLabel").textContent =
           `${prayerName} namazının vaxtı daxil oldu (avto-azan söndürülüb).`;
         return;
       }
-
       const desired = new URL(azanSrc, window.location.href).href;
       if (audio.src !== desired) audio.src = desired;
-
       audio.play().then(() => {
         if (playBtn) {
           playBtn.textContent = "⏹ Dayandır";
@@ -623,7 +697,6 @@
         stopAzanAudio();
       });
     }
-
     function toggleAzanAudio() {
       const audio = document.getElementById("azanAudio");
       if (!audio) return;
@@ -634,7 +707,6 @@
         playSelectedAzan({ isAuto: false });
       }
     }
-
     function changeAzanStyle() {
       const val = document.getElementById("azanStyleSelect").value;
       azanSrc = Object.prototype.hasOwnProperty.call(AZAN_FILES, val) ? val : "./azan-shia.mp3";
@@ -650,7 +722,6 @@
           `Seçildi: ${AZAN_FILES[azanSrc]} — oxutmaq üçün düyməni basın`;
       }
     }
-
     function toggleAzanPlaybackMode() {
       azanPlaybackMode = azanPlaybackMode === "play" ? "mute" : "play";
       localStorage.setItem(AZAN_MODE_KEY, azanPlaybackMode);
@@ -661,13 +732,11 @@
           ? "Avto-azan bağlıdır (yalnız əl ilə oxuda bilərsiniz)."
           : "Avto-azan aktivdir.";
     }
-
     function toggleAutoAzanAlert() {
       autoAzanAlert = !autoAzanAlert;
       localStorage.setItem(AUTO_AZAN_KEY, autoAzanAlert ? "1" : "0");
       syncAzanUi();
     }
-
     function renderClockAndPrayers() {
       const now = new Date();
       const pad = n => String(n).padStart(2, "0");
@@ -678,7 +747,6 @@
       document.querySelectorAll(".btn-pill[data-region]").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.region === selectedRegion);
       });
-
       const asrIshaBtn = document.getElementById("toggleAsrIshaBtn");
       if (hideAsrIsha) {
         asrIshaBtn.textContent = "Əsr və İşa: Söndürülüb (Yandır)";
@@ -687,10 +755,8 @@
         asrIshaBtn.textContent = "Əsr və İşa: Aktiv (Söndür)";
         asrIshaBtn.classList.remove("off");
       }
-
       document.getElementById("syncSourceNote").textContent =
-        `${scheduleSourceNote} • Tarix kodu: ${getMonthDayKey(now)}`;
-
+        `${scheduleSourceNote} • Tarix: ${getYearMonthKey(now)} (${getMonthDayKey(now)})`;
       const times = getTodayTimesForRegion(now, selectedRegion);
       const grid = document.getElementById("prayerGrid");
       if (!times) {
@@ -699,7 +765,6 @@
         grid.innerHTML = `<div class="prayer-item"><div><span class="prayer-name">Bu ay üçün vaxt daxil edilməyib</span></div></div>`;
         return;
       }
-
       const allPrayers = [
         { key: "imsak", name: "İmsak", time: times.imsak, countForNext: false, triggerAzan: false },
         { key: "fajr", name: "Sübh", time: times.fajr, countForNext: true, triggerAzan: true },
@@ -711,13 +776,11 @@
         { key: "isha", name: "İşa", time: times.isha, countForNext: !hideAsrIsha, hiddenByToggle: hideAsrIsha, triggerAzan: !hideAsrIsha },
         { key: "midnight", name: "Gecə yarısı", time: times.midnight, countForNext: false, triggerAzan: false }
       ];
-
       const nowMins = now.getHours() * 60 + now.getMinutes();
       const candidates = allPrayers
         .filter(p => p.countForNext)
         .map(p => ({ ...p, mins: parseTimeToMinutes(p.time) }))
         .filter(p => p.mins !== null);
-
       let nextPrayer = candidates.find(p => p.mins > nowMins);
       let diffMins = null;
       if (nextPrayer) {
@@ -726,12 +789,10 @@
         nextPrayer = candidates[0];
         diffMins = (24 * 60 - nowMins) + nextPrayer.mins;
       }
-
       if (nextPrayer && diffMins !== null) {
         document.getElementById("nextPrayerDisplay").textContent = `${nextPrayer.name} (${nextPrayer.time})`;
         document.getElementById("countdownDisplay").textContent = `${Math.floor(diffMins / 60)} saat ${diffMins % 60} dəq qalıb`;
       }
-
       grid.innerHTML = "";
       allPrayers.forEach(p => {
         if (p.hiddenByToggle || !p.time) return;
@@ -747,7 +808,6 @@
         `;
         grid.appendChild(div);
       });
-
       const currentHM = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
       const currentStamp = `${now.toDateString()}_${currentHM}`;
       const matchPrayer = allPrayers.find(p => !p.hiddenByToggle && p.triggerAzan && p.time === currentHM);
@@ -757,7 +817,6 @@
       }
       syncAzanUi();
     }
-
     function selectRegion(regKey) {
       if (!REGION_LABELS[regKey]) return;
       selectedRegion = regKey;
@@ -772,7 +831,6 @@
       localStorage.setItem(HIDE_ASR_ISHA_KEY, hideAsrIsha ? "1" : "0");
       renderClockAndPrayers();
     }
-
     async function reloadScheduleFromDb() {
       try {
         const res = await fetch(`${DB_URL}/namazTeqvimi/schedule.json`, { cache: "no-store" });
@@ -781,14 +839,13 @@
           if (remoteSch && typeof remoteSch === "object") {
             scheduleData = mergeSchedules(BUILTIN_SCHEDULE, remoteSch);
             localStorage.setItem(LOCAL_SCHEDULE_KEY, JSON.stringify(scheduleData));
-            scheduleSourceNote = "Firebase bazası + yerləşdirilmiş cədvəl";
+            scheduleSourceNote = "Firebase bazası + 2027-01 cədvəli";
           }
         }
       } catch {}
       loadDayIntoEditor();
       renderClockAndPrayers();
     }
-
     async function persistScheduleToDb() {
       if (!isAuthorizedAdmin(currentUser)) {
         alert("Bu əməliyyat yalnız idarəçi (rasulullah2014@gmail.com) üçün icazəlidir.");
@@ -814,21 +871,23 @@
         return false;
       }
     }
-
     function showAdminMsg(text) {
       const el = document.getElementById("adminMsg");
       el.textContent = text;
       el.classList.remove("hidden");
     }
-
     function loadDayIntoEditor() {
       const mmddInput = document.getElementById("editMonthDayInput");
       const regSelect = document.getElementById("editRegionSelect");
       if (!mmddInput || !regSelect) return;
-      const mmdd = (mmddInput.value || getMonthDayKey(new Date())).trim();
+      const now = new Date();
+      const mmdd = (mmddInput.value || getMonthDayKey(now)).trim();
       mmddInput.value = mmdd;
       const reg = regSelect.value || selectedRegion;
-      const entry = (scheduleData[reg] && scheduleData[reg][mmdd]) || {};
+      const ym = getYearMonthKey(now);
+      const dd = String(now.getDate()).padStart(2, "0");
+      const yearlyEntry = YEARLY_SCHEDULE[ym]?.[reg]?.[dd];
+      const entry = yearlyEntry || (scheduleData[reg] && scheduleData[reg][mmdd]) || {};
       document.getElementById("tImsak").value = entry.imsak || "";
       document.getElementById("tFajr").value = entry.fajr || "";
       document.getElementById("tSunrise").value = entry.sunrise || "";
@@ -839,7 +898,6 @@
       document.getElementById("tIsha").value = entry.isha || "";
       document.getElementById("tMidnight").value = entry.midnight || "";
     }
-
     async function saveSingleDayTime() {
       const mmdd = document.getElementById("editMonthDayInput").value.trim();
       const reg = document.getElementById("editRegionSelect").value;
@@ -863,13 +921,14 @@
         showAdminMsg(`✓ ${REGION_LABELS[reg]} (${mmdd}) vaxtları bazada yadda saxlanıldı.`);
       }
     }
-
     function exportScheduleJson() {
       const reg = document.getElementById("editRegionSelect").value || selectedRegion;
-      document.getElementById("bulkJsonTextarea").value = JSON.stringify({ [reg]: scheduleData[reg] || {} }, null, 2);
+      document.getElementById("bulkJsonTextarea").value = JSON.stringify({
+        yearly_2027_01: YEARLY_SCHEDULE["2027-01"]?.[reg] || {},
+        [reg]: scheduleData[reg] || {}
+      }, null, 2);
       showAdminMsg(`✓ ${REGION_LABELS[reg]} cədvəli JSON sahəsinə çıxarıldı.`);
     }
-
     async function importBulkScheduleJson() {
       const raw = document.getElementById("bulkJsonTextarea").value.trim();
       if (!raw) {
@@ -889,7 +948,6 @@
         alert("JSON formatı düzgün deyil. Mötərizə və dırnaqları yoxlayın.");
       }
     }
-
     function toggleAdminBox() {
       const box = document.getElementById("adminBox");
       const willOpen = box.classList.contains("hidden");
@@ -901,7 +959,6 @@
         box.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }
-
     async function loginAdmin() {
       const errEl = document.getElementById("loginErr");
       errEl.classList.add("hidden");
@@ -926,11 +983,9 @@
         errEl.classList.remove("hidden");
       }
     }
-
     async function logoutAdmin() {
       await signOut(auth);
     }
-
     onAuthStateChanged(auth, (user) => {
       currentUser = isAuthorizedAdmin(user) ? user : null;
       const loginStep = document.getElementById("loginStep");
@@ -951,12 +1006,10 @@
       }
       renderClockAndPrayers();
     });
-
     document.getElementById("azanAudio").addEventListener("ended", () => {
       stopAzanAudio();
       document.getElementById("azanStatusLabel").textContent = "Azan səsləndirilməsi tamamlandı.";
     });
-
     Object.assign(window, {
       selectRegion,
       reloadScheduleFromDb,
@@ -973,7 +1026,6 @@
       exportScheduleJson,
       importBulkScheduleJson
     });
-
     syncAzanUi();
     renderClockAndPrayers();
     reloadScheduleFromDb();
