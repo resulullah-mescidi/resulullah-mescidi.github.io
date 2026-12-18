@@ -973,6 +973,19 @@
         <span>📢 Yeni sual əlavə olunanda və ya yeni tur açılanda iştirakçılara bildiriş göstər</span>
       </label>
 
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center;">
+        <label for="adminNoticeTheme" style="margin:0; flex:1; min-width:190px;">
+          Bildiriş LED rəngi
+          <select id="adminNoticeTheme" onchange="previewNoticeThemeFromAdmin()" style="margin-top:6px;">
+            <option value="gold">✨ Qızılı yanıb-sönən (gold-mode)</option>
+            <option value="green">🟢 Yaşıl LED yanıb-sönən</option>
+          </select>
+        </label>
+        <button type="button" class="btn-secondary" style="width:auto; margin-top:24px; padding:11px 16px;" onclick="previewNewRoundBanner()">
+          👁️ Bildirişi önizlə
+        </button>
+      </div>
+
       <div class="mode-tabs">
         <button type="button" id="tabActiveQuestions" class="mode-tab active" onclick="switchEditorTarget('active')">
           ▶ Aktiv tur sualları
@@ -1298,6 +1311,7 @@
       autoCloseTime: "23:59",
       timeLimit: 35,
       notifyNewQuestions: true,
+      noticeTheme: "gold",
       newQuestionNotice: DEFAULT_NEW_QUESTION_NOTICE,
       questions: structuredClone(defaultQuestions),
       stagedQuestions: structuredClone(new14Questions)
@@ -1335,6 +1349,7 @@
         ? String(parsed.autoCloseTime)
         : "23:59";
       const noticeText = cleanSpaces(parsed.newQuestionNotice || "") || DEFAULT_NEW_QUESTION_NOTICE;
+      const noticeTheme = parsed.noticeTheme === "green" ? "green" : "gold";
 
       return {
         quizId: String(parsed.quizId || "tur_aktiv_001"),
@@ -1344,6 +1359,7 @@
         autoCloseTime: timeStr,
         timeLimit: Number(parsed.timeLimit) >= 5 ? Number(parsed.timeLimit) : 35,
         notifyNewQuestions: typeof parsed.notifyNewQuestions === "boolean" ? parsed.notifyNewQuestions : true,
+        noticeTheme,
         newQuestionNotice: noticeText,
         questions: qArr.length > 0 ? qArr : structuredClone(defaultQuestions),
         stagedQuestions: stagedArr.length > 0 ? stagedArr : structuredClone(new14Questions)
@@ -1811,9 +1827,11 @@
       const seenTag = localStorage.getItem(STORAGE_SEEN_ROUND_KEY);
       const noticeText = cleanSpaces(cfg.newQuestionNotice || "") || DEFAULT_NEW_QUESTION_NOTICE;
       const shouldNotify = cfg.notifyNewQuestions !== false;
+      const noticeTheme = cfg.noticeTheme === "green" ? "green" : "gold";
 
       if (newRoundBanner) {
         newRoundBanner.textContent = noticeText;
+        newRoundBanner.classList.toggle("gold-mode", noticeTheme === "gold");
         if (shouldNotify && seenTag && seenTag !== currentTag) {
           newRoundBanner.classList.remove("hidden");
         } else {
@@ -1839,6 +1857,23 @@
         startBtn.disabled = true;
         startBtn.textContent = "Yarışmaya başla";
       }
+    }
+
+    function previewNoticeThemeFromAdmin() {
+      const theme = document.getElementById("adminNoticeTheme")?.value === "green" ? "green" : "gold";
+      const banner = document.getElementById("newRoundBanner");
+      const noticeText = cleanSpaces(document.getElementById("adminNewQuestionNotice")?.value || "") || DEFAULT_NEW_QUESTION_NOTICE;
+      if (!banner) return;
+      banner.textContent = noticeText;
+      banner.classList.toggle("gold-mode", theme === "gold");
+    }
+
+    function previewNewRoundBanner() {
+      previewNoticeThemeFromAdmin();
+      const banner = document.getElementById("newRoundBanner");
+      if (!banner) return;
+      banner.classList.remove("hidden");
+      banner.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
     async function refreshHome() {
@@ -2511,6 +2546,7 @@
       document.getElementById("adminTime").value = config.timeLimit;
       document.getElementById("adminNewQuestionNotice").value = config.newQuestionNotice || DEFAULT_NEW_QUESTION_NOTICE;
       document.getElementById("adminNotifyNewQuestions").checked = config.notifyNewQuestions !== false;
+      document.getElementById("adminNoticeTheme").value = config.noticeTheme === "green" ? "green" : "gold";
       document.getElementById("adminSaveMsg").classList.add("hidden");
 
       updateAdminVisibilityUi(true);
@@ -2551,6 +2587,7 @@
       const closeVal = document.getElementById("adminAutoCloseTime").value;
       const closeTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(closeVal) ? closeVal : "23:59";
       const notifyNewQuestions = document.getElementById("adminNotifyNewQuestions").checked;
+      const noticeTheme = document.getElementById("adminNoticeTheme").value === "green" ? "green" : "gold";
       const newQuestionNotice = cleanSpaces(document.getElementById("adminNewQuestionNotice").value) || DEFAULT_NEW_QUESTION_NOTICE;
 
       const nextActiveQuestions = launchStaged ? structuredClone(draftStagedQuestions) : structuredClone(draftActiveQuestions);
@@ -2570,6 +2607,7 @@
         autoCloseTime: closeTime,
         timeLimit: Number.isFinite(tVal) && tVal >= 5 ? tVal : 35,
         notifyNewQuestions,
+        noticeTheme,
         newQuestionNotice,
         questions: nextActiveQuestions,
         stagedQuestions: nextStagedQuestions
