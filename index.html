@@ -4,18 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rəsulullah Məscidi</title>
+  <link rel="icon" type="image/x-icon" href="./favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#081510" />
+  <meta name="theme-color" content="#1b140f" />
   <style>
     :root {
-      --bg: #081510;
-      --card: #0f241c;
-      --card-2: #163328;
-      --border: #285241;
+      --bg: #110d0a;
+      --card: #1b140f;
+      --card-2: #241b14;
+      --border: #463425;
       --gold: #ebd0a2;
-      --gold-soft: #c9a76e;
-      --text: #f3f7f4;
-      --muted: #a6bdb2;
+      --gold-soft: #cfa76b;
+      --text: #f7efe2;
+      --muted: #c2b099;
     }
 
     * {
@@ -26,209 +30,343 @@
 
     body {
       font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-      background: radial-gradient(circle at top, #15382b 0%, var(--bg) 68%);
+      background: radial-gradient(circle at top, #291c13 0%, var(--bg) 68%);
       color: var(--text);
       min-height: 100vh;
-      padding: 20px 14px 52px;
+      padding: 24px 14px 48px;
       font-size: 17px;
       line-height: 1.55;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .container {
       width: 100%;
-      max-width: 900px;
+      max-width: 760px;
       margin: 0 auto;
     }
 
-    .header-card {
-      background: var(--card);
+    .top-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+      min-height: 32px;
+    }
+
+    .fullscreen-btn {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(235, 208, 162, 0.12);
+      color: var(--gold);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 24px 18px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-      text-align: center;
-      margin-bottom: 14px;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
     }
 
-    h1 {
-      font-size: 1.7rem;
-      color: var(--gold);
-      letter-spacing: 1px;
-      margin-bottom: 8px;
+    .fullscreen-btn:hover {
+      background: rgba(235, 208, 162, 0.22);
+      border-color: var(--gold-soft);
     }
 
-    .address {
-      color: var(--text);
-      font-size: 1.02rem;
-    }
-
-    .friday-card {
-      background: var(--card);
-      border: 1px solid rgba(235, 208, 162, 0.55);
-      border-radius: 18px;
-      padding: 20px 18px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
-      text-align: center;
-      margin-bottom: 16px;
-    }
-
-    .friday-badge {
-      font-size: 0.84rem;
-      letter-spacing: 2px;
-      color: var(--gold-soft);
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
-
-    .friday-title {
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--gold);
-      margin-bottom: 8px;
-    }
-
-    .friday-text {
-      color: var(--text);
-      font-size: 1rem;
-      max-width: 680px;
-      margin: 0 auto;
-    }
-
-    .section-label {
-      color: var(--muted);
-      font-size: 0.96rem;
-      text-align: center;
-      margin-bottom: 12px;
-    }
-
-    .menu-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
-    .menu-card {
-      display: block;
-      background: var(--card);
+    .jummah-banner {
+      background: linear-gradient(135deg, rgba(235, 208, 162, 0.14), rgba(36, 27, 20, 0.96));
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 18px 16px;
-      text-align: center;
-      text-decoration: none;
-      color: var(--text);
+      padding: 16px 18px;
+      margin-bottom: 20px;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
-      transition: 0.2s;
+      text-align: center;
     }
 
-    .menu-card:hover {
-      border-color: var(--gold);
-      background: var(--card-2);
+    .jummah-badge {
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      margin-bottom: 4px;
     }
 
-    .menu-icon {
-      font-size: 1.6rem;
-      line-height: 1.2;
-      margin-bottom: 6px;
-    }
-
-    .menu-title {
-      font-size: 1.15rem;
+    .jummah-title {
+      font-size: 1.22rem;
       font-weight: 700;
       color: var(--gold);
       margin-bottom: 4px;
     }
 
-    .menu-desc {
-      font-size: 0.92rem;
+    .jummah-text {
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
+    }
+
+    .hero-header {
+      text-align: center;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(235, 208, 162, 0.16);
+    }
+
+    .hero-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .address-line {
+      color: var(--gold-soft);
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
       color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 6px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .menu-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      text-decoration: none;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 18px 16px;
+      color: var(--gold);
+      transition: 0.2s ease;
+      min-height: 112px;
+    }
+
+    .menu-btn.prayer-top {
+      grid-column: 1 / -1;
+      order: -1;
+      background: linear-gradient(135deg, rgba(235, 208, 162, 0.13), var(--card-2));
+      border-color: rgba(235, 208, 162, 0.45);
+      min-height: 120px;
+    }
+
+    .menu-btn:hover {
+      background: rgba(235, 208, 162, 0.12);
+      border-color: var(--gold-soft);
+      transform: translateY(-2px);
+    }
+
+    .menu-icon {
+      font-size: 1.55rem;
+      line-height: 1.2;
+      margin-bottom: 7px;
+    }
+
+    .menu-label {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .menu-sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.42;
     }
 
     .hidden {
       display: none !important;
     }
 
-    @media (min-width: 960px) {
+    /* Noutbuk və geniş ekranlar üçün simmetrik, tam geniş görünüş */
+    @media (min-width: 900px) {
       body {
-        padding: 24px 32px 56px;
+        padding: 24px 36px 40px;
       }
 
       .container {
-        max-width: 1380px;
+        max-width: 1360px;
+      }
+
+      .fullscreen-btn {
+        display: inline-flex;
+      }
+
+      .card {
+        padding: 32px 34px;
+      }
+
+      .hero-title {
+        font-size: 2.1rem;
+        letter-spacing: 3px;
+      }
+
+      .address-line {
+        font-size: 1.06rem;
       }
 
       .menu-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 14px;
+        gap: 18px;
+      }
+
+      .menu-btn {
+        min-height: 138px;
+        padding: 24px 20px;
+      }
+
+      .menu-btn.prayer-top {
+        min-height: 128px;
+      }
+    }
+
+    /* Mobil görünüş */
+    @media (max-width: 560px) {
+      body {
+        padding: 16px 12px 40px;
+      }
+
+      .top-actions {
+        display: none;
+      }
+
+      .card {
+        padding: 22px 16px;
+      }
+
+      .hero-title {
+        font-size: 1.38rem;
+        letter-spacing: 1.2px;
+      }
+
+      .menu-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .menu-btn,
+      .menu-btn.prayer-top {
+        min-height: 98px;
+        padding: 15px 14px;
       }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <section class="header-card">
-      <h1>RƏSULULLAH MƏSCİDİ</h1>
-      <p class="address">Ünvan: Abşeron rayonu, Güzdək qəsəbəsi</p>
-    </section>
+    <div class="top-actions">
+      <button type="button" class="fullscreen-btn" id="fullscreenBtn" onclick="toggleFullscreen()">⛶ Tam ekran</button>
+    </div>
 
-    <section id="fridayGreetingCard" class="friday-card hidden" aria-label="Cümə təbriki">
-      <div class="friday-badge">✦ Mübarək Cümə Günü ✦</div>
-      <div class="friday-title">Cüməniz mübarək olsun!</div>
-      <p class="friday-text">
-        Uca Allah ibadətlərinizi, dualarınızı və xeyirli əməllərinizi qəbul etsin, ailənizə bərəkət, qəlblərinizə aramlıq versin.
-      </p>
-    </section>
+    <main class="card">
+      <header class="hero-header">
+        <h1 class="hero-title">RƏSULULLAH MƏSCİDİ</h1>
+        <p class="address-line">Ünvan: Abşeron rayonu, Güzdək qəsəbəsi</p>
+        <p class="subtitle">Bölmə seçin</p>
+      </header>
 
-    <p class="section-label">Bölmə seçin</p>
+      <div id="jummahGreetingBanner" class="jummah-banner hidden">
+        <div class="jummah-badge">✦ Mübarək Cümə Günü ✦</div>
+        <div class="jummah-title">Cüməniz mübarək olsun!</div>
+        <p class="jummah-text">Uca Allah ibadətlərinizi, dualarınızı və xeyirli əməllərinizi qəbul etsin, ailənizə bərəkət, qəlblərinizə aramlıq versin.</p>
+      </div>
 
-    <nav class="menu-grid" aria-label="Əsas bölmələr">
-      <a class="menu-card" href="./namaz-teqvim.html">
-        <div class="menu-icon">🕰️</div>
-        <div class="menu-title">Namaz Vaxtları</div>
-        <div class="menu-desc">Bölgələr, gündəlik vaxtlar və azan pleyeri</div>
-      </a>
+      <nav class="menu-grid" aria-label="Əsas menyu">
+        <a class="menu-btn prayer-top" href="./namaz-teqvim.html">
+          <span class="menu-icon">🕰️</span>
+          <span class="menu-label">Namaz Vaxtları</span>
+          <span class="menu-sub">Bölgələr, gündəlik vaxtlar və azan pleyeri</span>
+        </a>
 
-      <a class="menu-card" href="./teqvim.html">
-        <div class="menu-icon">🌙</div>
-        <div class="menu-title">Miladi və Hicri təqvim</div>
-        <div class="menu-desc">Tarixlər, mövlud, vəfat və xüsusi günlər</div>
-      </a>
+        <a class="menu-btn" href="./teqvim.html">
+          <span class="menu-icon">🌙</span>
+          <span class="menu-label">Miladi və Hicri təqvim</span>
+          <span class="menu-sub">Tarixlər, mövlud, vəfat və xüsusi günlər</span>
+        </a>
 
-      <a class="menu-card" href="./qurani-kerim.html">
-        <div class="menu-icon">📖</div>
-        <div class="menu-title">Qurani-Kərim</div>
-        <div class="menu-desc">Surələr, ayələr və oxu bölməsi</div>
-      </a>
+        <a class="menu-btn" href="./quran.html">
+          <span class="menu-icon">📖</span>
+          <span class="menu-label">Qurani-Kərim</span>
+          <span class="menu-sub">Surələr, cüzlər, tərcümə və audio tilavət</span>
+        </a>
 
-      <a class="menu-card" href="./dualar.html">
-        <div class="menu-icon">🤲</div>
-        <div class="menu-title">Dualar və Zikrlər</div>
-        <div class="menu-desc">Gündəlik dualar, ziyarətlər və zikrlər</div>
-      </a>
+        <a class="menu-btn" href="./xutbe.html">
+          <span class="menu-icon">🕌</span>
+          <span class="menu-label">Cümə xütbəsi</span>
+          <span class="menu-sub">Həftəlik xütbənin xülasəsi</span>
+        </a>
 
-      <a class="menu-card" href="./elanlar.html">
-        <div class="menu-icon">📢</div>
-        <div class="menu-title">Elanlar və Məlumatlar</div>
-        <div class="menu-desc">Məscid xəbərləri, dərslər və elanlar</div>
-      </a>
+        <a class="menu-btn" href="./meclisler.html">
+          <span class="menu-icon">📅</span>
+          <span class="menu-label">Məclislər</span>
+          <span class="menu-sub">Məclislər cədvəli</span>
+        </a>
 
-      <a class="menu-card" href="./suallar.html">
-        <div class="menu-icon">❓</div>
-        <div class="menu-title">Suallar və Cavablar</div>
-        <div class="menu-desc">Şəri və gündəlik mövzularda cavablar</div>
-      </a>
-    </nav>
+        <a class="menu-btn" href="./elanlar.html">
+          <span class="menu-icon">📢</span>
+          <span class="menu-label">Elanlar</span>
+          <span class="menu-sub">Elanlar lövhəsi</span>
+        </a>
+
+        <a class="menu-btn" href="./xetm.html">
+          <span class="menu-icon">📿</span>
+          <span class="menu-label">Xətm lövhəsi</span>
+          <span class="menu-sub">30 cüzlük Quran xətmi</span>
+        </a>
+
+        <a class="menu-btn" href="./maarif.html">
+          <span class="menu-icon">🎓</span>
+          <span class="menu-label">Maarif ocağı</span>
+          <span class="menu-sub">Bilik yarışması</span>
+        </a>
+      </nav>
+    </main>
   </div>
 
   <script>
-    function updateFridayGreeting() {
-      const card = document.getElementById("fridayGreetingCard");
-      if (!card) return;
+    (function initAutoJummahGreeting() {
+      const banner = document.getElementById("jummahGreetingBanner");
+      if (!banner) return;
       const isFriday = new Date().getDay() === 5;
-      card.classList.toggle("hidden", !isFriday);
+      banner.classList.toggle("hidden", !isFriday);
+    })();
+
+    function updateFullscreenBtn() {
+      const btn = document.getElementById("fullscreenBtn");
+      if (!btn) return;
+      btn.textContent = document.fullscreenElement ? "✕ Çıxış" : "⛶ Tam ekran";
     }
 
-    updateFridayGreeting();
-    setInterval(updateFridayGreeting, 60000);
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    document.addEventListener("fullscreenchange", updateFullscreenBtn);
   </script>
 </body>
 </html>
