@@ -127,7 +127,6 @@
       color: var(--muted);
       margin-top: 3px;
     }
-    /* İşıqlı banner + geri sayım + dua qutusu */
     .alert-banner {
       position: relative;
       overflow: hidden;
@@ -639,46 +638,74 @@
       "01-30": { day: 22, month: "Şaban", year: 1448 },
       "01-31": { day: 23, month: "Şaban", year: 1448 }
     };
+    const HIJRI_TO_GREGORIAN_1448_1449 = {
+      "1 rəcəb": "10 dekabr 2026",
+      "3 rəcəb": "12 dekabr 2026",
+      "10 rəcəb": "19 dekabr 2026",
+      "13 rəcəb": "22 dekabr 2026",
+      "25 rəcəb": "3 yanvar 2027",
+      "27 rəcəb": "5 yanvar 2027",
+      "3 şaban": "11 yanvar 2027",
+      "4 şaban": "12 yanvar 2027",
+      "14 şaban": "22 yanvar 2027",
+      "15 şaban": "23 yanvar 2027",
+      "15 ramazan": "21 fevral 2027",
+      "19 ramazan": "25 fevral 2027",
+      "21 ramazan": "27 fevral 2027",
+      "1 şəvval": "9 mart 2027",
+      "25 şəvval": "2 aprel 2027",
+      "11 zilqədə": "17 aprel 2027",
+      "9 zilhiccə": "15 may 2027",
+      "10 zilhiccə": "16 may 2027",
+      "18 zilhiccə": "24 may 2027",
+      "10 məhərrəm": "15 iyun 2027",
+      "25 məhərrəm": "30 iyun 2027",
+      "20 səfər": "25 iyul 2027",
+      "28 səfər": "2 avqust 2027",
+      "17 rəbiüləvvəl": "20 avqust 2027",
+      "20 cəmadiyüs-sani": "20 noyabr 2027",
+      "3 cəmadiyüs-sani": "3 noyabr 2027"
+    };
     const DEFAULT_EVENTS = [
-      { id: "m1", title: "20 Yanvar – Ümumxalq Hüzn Günü", hijri: "20 yanvar", gregorianHint: "20 yanvar", category: "milli", note: "Azərbaycanın müstəqilliyi və ərazi bütövlüyü uğrunda şəhid olanların xatirə günü", dua: "Allah şəhidlərimizə rəhmət eləsin, məqamlarını ali etsin.", isPublished: true },
-      { id: "m2", title: "8 Mart – Beynəlxalq Qadınlar Günü", hijri: "8 mart", gregorianHint: "8 mart", category: "milli", note: "Qeyri-iş günü", dua: "Analara və xanımlara sağlamlıq, bərəkət və səadət diləyirik.", isPublished: true },
-      { id: "m3", title: "20–24 Mart – Novruz Bayramı", hijri: "21 mart", gregorianHint: "21 mart", category: "milli", note: "Bahar bayramı və milli ənənə günü", dua: "Ya müqəllibəl-qulubi vəl-əbsar... Xeyirli və bərəkətli il nəsib et.", isPublished: true },
-      { id: "m4", title: "9 May – Faşizm üzərində Qələbə Günü", hijri: "9 may", gregorianHint: "9 may", category: "milli", note: "Qeyri-iş günü", dua: "Sülh və əmin-amanlıq daimi olsun.", isPublished: true },
-      { id: "m5", title: "28 May – Müstəqillik Günü", hijri: "28 may", gregorianHint: "28 may", category: "milli", note: "Azərbaycan Xalq Cümhuriyyətinin yaranması günü", dua: "Vətənimizin müstəqilliyi və tərəqqisi daimi olsun.", isPublished: true },
-      { id: "m6", title: "15 İyun – Milli Qurtuluş Günü", hijri: "15 iyun", gregorianHint: "15 iyun", category: "milli", note: "Azərbaycan xalqının milli qurtuluş günü", dua: "Xalqımıza birlik, sabitlik və firavanlıq arzulayırıq.", isPublished: true },
-      { id: "m7", title: "26 İyun – Silahlı Qüvvələr Günü", hijri: "26 iyun", gregorianHint: "26 iyun", category: "milli", note: "Azərbaycan Respublikası Silahlı Qüvvələrinin günü", isPublished: true },
-      { id: "m8", title: "27 Sentyabr – Anım Günü", hijri: "27 sentyabr", gregorianHint: "27 sentyabr", category: "milli", note: "Vətən müharibəsində şəhid olan əsgər və zabitlərin xatirə günü", dua: "Fatihə və dualarla Vətən şəhidlərini yad edirik.", isPublished: true },
-      { id: "m9", title: "8 Noyabr – Zəfər Günü", hijri: "8 noyabr", gregorianHint: "8 noyabr", category: "milli", note: "Vətən müharibəsində qazanılan tarixi Qələbə günü", dua: "Şükür olsun o günə; Allah ordumuzu və xalqımızı qorusun.", isPublished: true },
-      { id: "m10", title: "9 Noyabr – Dövlət Bayrağı Günü", hijri: "9 noyabr", gregorianHint: "9 noyabr", category: "milli", note: "Azərbaycan Respublikasının Dövlət Bayrağı günü", isPublished: true },
-      { id: "m11", title: "12 Noyabr – Konstitusiya Günü", hijri: "12 noyabr", gregorianHint: "12 noyabr", category: "milli", note: "Azərbaycan Respublikasının Konstitusiyası günü", isPublished: true },
-      { id: "m12", title: "17 Noyabr – Milli Dirçəliş Günü", hijri: "17 noyabr", gregorianHint: "17 noyabr", category: "milli", note: "Milli dirçəliş və oyanış günü", isPublished: true },
-      { id: "e5", title: "31 dekabr – Dünya Azərbaycanlılarının Həmrəyliyi Günü", hijri: "31 dekabr", gregorianHint: "31 dekabr", category: "milli", note: "Dünya azərbaycanlılarının həmrəylik və birlik günü", dua: "Dünyanın hər yerində yaşayan soydaşlarımıza birlik və xeyir-bərəkət diləyirik.", isPublished: true },
-      { id: "e1", title: "1 Rəcəb – 10 dekabr – Həzrət İmam Muhəmməd Baqirin (ə) mövludu / Rəğaib gecəsi", hijri: "1 Rəcəb", gregorianHint: "10 dekabr", category: "mövlud", note: "Rəcəb ayının ilk günü və bərəkətli mövlud", dua: "Allahummə barik ləna fi Rəcəb və Şəban və bəlliğna Ramazana... (Rəcəb ayının gündəlik duaları)", isPublished: true },
-      { id: "e2", title: "3 Rəcəb – 12 dekabr – Həzrət İmam Əliyyən-Nəqinin (ə) şəhadəti", hijri: "3 Rəcəb", gregorianHint: "12 dekabr", category: "vəfat", note: "Onuncu İmamın (ə) şəhadət günü", dua: "Əssalamu ələykə ya Əbəl-Həsən Əliyyəbnə Muhəmməd.", isPublished: true },
-      { id: "e3", title: "10 Rəcəb – 19 dekabr – Həzrət İmam Muhəmməd Təqinin (ə) mövludu", hijri: "10 Rəcəb", gregorianHint: "19 dekabr", category: "mövlud", note: "Doqquzuncu İmam (ə) Cavadül-Əimmənin mövlud günü", dua: "Əssalamu ələykə ya Əba Cəfər Muhəmmədəbnə Əliyyin ət-Təqiyyəl-Cəvad.", isPublished: true },
-      { id: "e4", title: "13 Rəcəb – 22 dekabr – Həzrət İmam Əlinin (ə) mövludu", hijri: "13 Rəcəb", gregorianHint: "22 dekabr", category: "mövlud", note: "Əmirəl-mömininin (ə) Kəbədə dünyaya gəldiyi gün", dua: "Əssalamu ələykə ya Əmirəl-möminin və rəhmətullahi və bərəkatuh.", isPublished: true },
-      { id: "e6", title: "İmam Musa Kazım (ə.) — Şəhadət", hijri: "25 Rəcəb", category: "vəfat", note: "Yeddinci İmamın (ə.) şəhadət günü", dua: "Əssalamu ələykə ya Babəl-Həvaic.", isPublished: true },
-      { id: "e7", title: "Məbəs Günü", hijri: "27 Rəcəb", category: "bayram", note: "Həzrət Məhəmmədin (s.ə.v.v.) peyğəmbərliyə seçildiyi gün", dua: "Əlhəmdulillahilləzi əkraməna bi-Muhəmmədin (s.ə.v.v.).", isPublished: true },
-      { id: "e8", title: "İmam Hüseyn (ə.) — Mövlud", hijri: "3 Şaban", category: "mövlud", note: "Üçüncü İmamın (ə.) doğum günü", dua: "Əssalamu ələykə ya Əba Əbdillah.", isPublished: true },
-      { id: "e26", title: "4 Şaban – 12 yanvar – Həzrət Əbülfəzl Abbasın (ə) mövludu", hijri: "4 Şaban", gregorianHint: "12 yanvar", category: "mövlud", note: "Kərbəla qəhrəmanı Həzrət Abbasın (ə) doğum günü", dua: "Əssalamu ələykə ya Əbəl-Fəzlil-Abbas.", isPublished: true },
-      { id: "e27", title: "14 Şaban – 22 yanvar – Bəraət gecəsi", hijri: "14 Şaban", gregorianHint: "22 yanvar", category: "bayram", note: "Nimə-Şaban ərəfəsi", dua: "Allahummə rəhmətəkə ərcu fəla təkilni ila nəfsi tərfətə əynin.", isPublished: true },
-      { id: "e9", title: "İmam Mehdi (ə.f.) — Mövlud (Nimə-Şaban)", hijri: "15 Şaban", category: "mövlud", note: "On ikinci İmamın (ə.f.) mövlud günü", dua: "Allahummə kən li-vəliyyikəl-Hüccətibnil-Həsən...", isPublished: true },
-      { id: "e10", title: "İmam Həsən Müctəba (ə.) — Mövlud", hijri: "15 Ramazan", category: "mövlud", note: "İkinci İmamın (ə.) doğum günü", dua: "Əssalamu ələykə ya Əba Muhəmməd əl-Həsən.", isPublished: true },
-      { id: "e11", title: "Qədr Gecələri", hijri: "19 Ramazan", category: "bayram", note: "Əhya gecələrinin başlanğıcı (19, 21, 23 Ramazan)", dua: "Allahummə innəkə əfuvvun kərimun tuhibbul-əfvə fə'fu ənni.", isPublished: true },
-      { id: "e12", title: "İmam Əli (ə.) — Şəhadət", hijri: "21 Ramazan", category: "vəfat", note: "İmam Əlinin (ə.) şəhadət günü", dua: "Əssalamu ələykə ya Seyyidəl-Vəsiyyin.", isPublished: true },
-      { id: "e13", title: "İydül-Fitr (Ramazan Bayramı)", hijri: "1 Şəvval", category: "bayram", note: "Ramazan bayramı", dua: "Təqəbbəlallahu minna və minkum.", isPublished: true },
-      { id: "e14", title: "İmam Cəfər Sadiq (ə.) — Şəhadət", hijri: "25 Şəvval", category: "vəfat", note: "Altıncı İmamın (ə.) şəhadət günü", dua: "Əssalamu ələykə ya Sadiqə Ali Muhəmməd.", isPublished: true },
-      { id: "e15", title: "İmam Əli Rza (ə.) — Mövlud", hijri: "11 Zilqədə", category: "mövlud", note: "Səkkizinci İmamın (ə.) doğum günü", dua: "Əssalamu ələykə ya Əliyyəbnə Musa ər-Rza.", isPublished: true },
-      { id: "e16", title: "Ərəfə Günü", hijri: "9 Zilhiccə", category: "bayram", note: "Zilhiccə ayının doqquzuncu günü", dua: "Ərəfə duasının nuru ilə qəlblərimiz saflaşsın.", isPublished: true },
-      { id: "e17", title: "İydül-Əzha (Qurban Bayramı)", hijri: "10 Zilhiccə", category: "bayram", note: "Qurban bayramı", dua: "Allahummə təqəbbəl minna.", isPublished: true },
-      { id: "e18", title: "Qədir-Xum Bayramı", hijri: "18 Zilhiccə", category: "bayram", note: "Vilayət və Qədir-Xum bayramı", dua: "Əlhəmdulillahilləzi cə'aləna minəl-mutəməssikinə bi-vilayəti Əmirəl-möminin.", isPublished: true },
-      { id: "e19", title: "Aşura Günü", hijri: "10 Məhərrəm", category: "vəfat", note: "İmam Hüseynin (ə.) Kərbəlada şəhadəti", dua: "Lə yəvmə kə-yövmikə ya Əba Əbdillah.", isPublished: true },
-      { id: "e20", title: "İmam Zeynəlabidin (ə.) — Şəhadət", hijri: "25 Məhərrəm", category: "vəfat", note: "Dördüncü İmamın (ə.) şəhadət günü", dua: "Əssalamu ələykə ya Zeynəl-Abidin.", isPublished: true },
-      { id: "e21", title: "Ərbəin Günü", hijri: "20 Səfər", category: "bayram", note: "İmam Hüseynin (ə.) şəhadətinin 40-cı günü", dua: "Ziyarəti-Ərbəin ilə salam olsun sənə.", isPublished: true },
-      { id: "e22", title: "İmam Həsən Müctəba (ə.) — Şəhadət", hijri: "28 Səfər", category: "vəfat", note: "İkinci İmamın (ə.) və Həzrət Peyğəmbərin (s.ə.v.v.) xatirə günü", dua: "Səlat və salam olsun Rəsulullaha (s.ə.v.v.) və Əhli-Beytinə (ə).", isPublished: true },
-      { id: "e23", title: "Xanım Fatimeyi-Zəhra (s.ə.) — Şəhadət", hijri: "3 Cəmadiyüs-sani", category: "vəfat", note: "Xanım Zəhranın (s.ə.) şəhadət günü", dua: "Əssalamu ələykə ya Bəntə Rəsulillah.", isPublished: true },
-      { id: "e24", title: "Xanım Fatimeyi-Zəhra (s.ə.) — Mövlud", hijri: "20 Cəmadiyüs-sani", category: "mövlud", note: "Xanım Fatimeyi-Zəhranın (s.ə.) doğum günü", dua: "Əssalamu ələykə ya Siddiqətəş-Şəhidə.", isPublished: true },
-      { id: "e25", title: "Həzrət Məhəmməd (s.ə.v.v.) və İmam Cəfər Sadiq (ə.) — Mövlud", hijri: "17 Rəbiüləvvəl", category: "mövlud", note: "Peyğəmbərin (s.ə.v.v.) və İmam Sadiqin (ə.) mövlud günü", dua: "Allahummə səlli əla Muhəmmədin və Ali Muhəmməd.", isPublished: true }
+      { id: "m1", title: "20 Yanvar – Ümumxalq Hüzn Günü", hijri: "20 yanvar", gregorianHint: "20 yanvar 2027", category: "milli", note: "Azərbaycanın müstəqilliyi və ərazi bütövlüyü uğrunda şəhid olanların xatirə günü", dua: "Allah şəhidlərimizə rəhmət eləsin, məqamlarını ali etsin.", isPublished: true },
+      { id: "m2", title: "8 Mart – Beynəlxalq Qadınlar Günü", hijri: "8 mart", gregorianHint: "8 mart 2027", category: "milli", note: "Qeyri-iş günü", dua: "Analara və xanımlara sağlamlıq, bərəkət və səadət diləyirik.", isPublished: true },
+      { id: "m3", title: "20–24 Mart – Novruz Bayramı", hijri: "21 mart", gregorianHint: "21 mart 2027", category: "milli", note: "Bahar bayramı və milli ənənə günü", dua: "Ya müqəllibəl-qulubi vəl-əbsar... Xeyirli və bərəkətli il nəsib et.", isPublished: true },
+      { id: "m4", title: "9 May – Faşizm üzərində Qələbə Günü", hijri: "9 may", gregorianHint: "9 may 2027", category: "milli", note: "Qeyri-iş günü", dua: "Sülh və əmin-amanlıq daimi olsun.", isPublished: true },
+      { id: "m5", title: "28 May – Müstəqillik Günü", hijri: "28 may", gregorianHint: "28 may 2027", category: "milli", note: "Azərbaycan Xalq Cümhuriyyətinin yaranması günü", dua: "Vətənimizin müstəqilliyi və tərəqqisi daimi olsun.", isPublished: true },
+      { id: "m6", title: "15 İyun – Milli Qurtuluş Günü", hijri: "15 iyun", gregorianHint: "15 iyun 2027", category: "milli", note: "Azərbaycan xalqının milli qurtuluş günü", dua: "Xalqımıza birlik, sabitlik və firavanlıq arzulayırıq.", isPublished: true },
+      { id: "m7", title: "26 İyun – Silahlı Qüvvələr Günü", hijri: "26 iyun", gregorianHint: "26 iyun 2027", category: "milli", note: "Azərbaycan Respublikası Silahlı Qüvvələrinin günü", isPublished: true },
+      { id: "m8", title: "27 Sentyabr – Anım Günü", hijri: "27 sentyabr", gregorianHint: "27 sentyabr 2027", category: "milli", note: "Vətən müharibəsində şəhid olan əsgər və zabitlərin xatirə günü", dua: "Fatihə və dualarla Vətən şəhidlərini yad edirik.", isPublished: true },
+      { id: "m9", title: "8 Noyabr – Zəfər Günü", hijri: "8 noyabr", gregorianHint: "8 noyabr 2027", category: "milli", note: "Vətən müharibəsində qazanılan tarixi Qələbə günü", dua: "Şükür olsun o günə; Allah ordumuzu və xalqımızı qorusun.", isPublished: true },
+      { id: "m10", title: "9 Noyabr – Dövlət Bayrağı Günü", hijri: "9 noyabr", gregorianHint: "9 noyabr 2027", category: "milli", note: "Azərbaycan Respublikasının Dövlət Bayrağı günü", isPublished: true },
+      { id: "m11", title: "12 Noyabr – Konstitusiya Günü", hijri: "12 noyabr", gregorianHint: "12 noyabr 2027", category: "milli", note: "Azərbaycan Respublikasının Konstitusiyası günü", isPublished: true },
+      { id: "m12", title: "17 Noyabr – Milli Dirçəliş Günü", hijri: "17 noyabr", gregorianHint: "17 noyabr 2027", category: "milli", note: "Milli dirçəliş və oyanış günü", isPublished: true },
+      { id: "e5", title: "31 dekabr – Dünya Azərbaycanlılarının Həmrəyliyi Günü", hijri: "31 dekabr", gregorianHint: "31 dekabr 2026", category: "milli", note: "Dünya azərbaycanlılarının həmrəylik və birlik günü", dua: "Dünyanın hər yerində yaşayan soydaşlarımıza birlik və xeyir-bərəkət diləyirik.", isPublished: true },
+      { id: "e1", title: "Həzrət İmam Muhəmməd Baqirin (ə) mövludu / Rəğaib gecəsi", hijri: "1 Rəcəb", gregorianHint: "10 dekabr 2026", category: "mövlud", note: "Rəcəb ayının ilk günü və bərəkətli mövlud", dua: "Allahummə barik ləna fi Rəcəb və Şəban və bəlliğna Ramazana... (Rəcəb ayının gündəlik duaları)", isPublished: true },
+      { id: "e2", title: "Həzrət İmam Əliyyən-Nəqinin (ə) şəhadəti", hijri: "3 Rəcəb", gregorianHint: "12 dekabr 2026", category: "vəfat", note: "Onuncu İmamın (ə) şəhadət günü", dua: "Əssalamu ələykə ya Əbəl-Həsən Əliyyəbnə Muhəmməd.", isPublished: true },
+      { id: "e3", title: "Həzrət İmam Muhəmməd Təqinin (ə) mövludu", hijri: "10 Rəcəb", gregorianHint: "19 dekabr 2026", category: "mövlud", note: "Doqquzuncu İmam (ə) Cavadül-Əimmənin mövlud günü", dua: "Əssalamu ələykə ya Əba Cəfər Muhəmmədəbnə Əliyyin ət-Təqiyyəl-Cəvad.", isPublished: true },
+      { id: "e4", title: "Həzrət İmam Əlinin (ə) mövludu", hijri: "13 Rəcəb", gregorianHint: "22 dekabr 2026", category: "mövlud", note: "Əmirəl-mömininin (ə) Kəbədə dünyaya gəldiyi gün", dua: "Əssalamu ələykə ya Əmirəl-möminin və rəhmətullahi və bərəkatuh.", isPublished: true },
+      { id: "e6", title: "İmam Musa Kazım (ə.) — Şəhadət", hijri: "25 Rəcəb", gregorianHint: "3 yanvar 2027", category: "vəfat", note: "Yeddinci İmamın (ə.) şəhadət günü", dua: "Əssalamu ələykə ya Babəl-Həvaic.", isPublished: true },
+      { id: "e7", title: "Məbəs Günü", hijri: "27 Rəcəb", gregorianHint: "5 yanvar 2027", category: "bayram", note: "Həzrət Məhəmmədin (s.ə.v.v.) peyğəmbərliyə seçildiyi gün", dua: "Əlhəmdulillahilləzi əkraməna bi-Muhəmmədin (s.ə.v.v.).", isPublished: true },
+      { id: "e8", title: "İmam Hüseyn (ə.) — Mövlud", hijri: "3 Şaban", gregorianHint: "11 yanvar 2027", category: "mövlud", note: "Üçüncü İmamın (ə.) doğum günü", dua: "Əssalamu ələykə ya Əba Əbdillah.", isPublished: true },
+      { id: "e26", title: "Həzrət Əbülfəzl Abbasın (ə) mövludu", hijri: "4 Şaban", gregorianHint: "12 yanvar 2027", category: "mövlud", note: "Kərbəla qəhrəmanı Həzrət Abbasın (ə) doğum günü", dua: "Əssalamu ələykə ya Əbəl-Fəzlil-Abbas.", isPublished: true },
+      { id: "e27", title: "Bəraət gecəsi", hijri: "14 Şaban", gregorianHint: "22 yanvar 2027", category: "bayram", note: "Nimə-Şaban ərəfəsi", dua: "Allahummə rəhmətəkə ərcu fəla təkilni ila nəfsi tərfətə əynin.", isPublished: true },
+      { id: "e9", title: "İmam Mehdi (ə.f.) — Mövlud (Nimə-Şaban)", hijri: "15 Şaban", gregorianHint: "23 yanvar 2027", category: "mövlud", note: "On ikinci İmamın (ə.f.) mövlud günü", dua: "Allahummə kən li-vəliyyikəl-Hüccətibnil-Həsən...", isPublished: true },
+      { id: "e10", title: "İmam Həsən Müctəba (ə.) — Mövlud", hijri: "15 Ramazan", gregorianHint: "21 fevral 2027", category: "mövlud", note: "İkinci İmamın (ə.) doğum günü", dua: "Əssalamu ələykə ya Əba Muhəmməd əl-Həsən.", isPublished: true },
+      { id: "e11", title: "Qədr Gecələri", hijri: "19 Ramazan", gregorianHint: "25 fevral 2027", category: "bayram", note: "Əhya gecələrinin başlanğıcı (19, 21, 23 Ramazan)", dua: "Allahummə innəkə əfuvvun kərimun tuhibbul-əfvə fə'fu ənni.", isPublished: true },
+      { id: "e12", title: "İmam Əli (ə.) — Şəhadət", hijri: "21 Ramazan", gregorianHint: "27 fevral 2027", category: "vəfat", note: "İmam Əlinin (ə.) şəhadət günü", dua: "Əssalamu ələykə ya Seyyidəl-Vəsiyyin.", isPublished: true },
+      { id: "e13", title: "İydül-Fitr (Ramazan Bayramı)", hijri: "1 Şəvval", gregorianHint: "9 mart 2027", category: "bayram", note: "Ramazan bayramı", dua: "Təqəbbəlallahu minna və minkum.", isPublished: true },
+      { id: "e14", title: "İmam Cəfər Sadiq (ə.) — Şəhadət", hijri: "25 Şəvval", gregorianHint: "2 aprel 2027", category: "vəfat", note: "Altıncı İmamın (ə.) şəhadət günü", dua: "Əssalamu ələykə ya Sadiqə Ali Muhəmməd.", isPublished: true },
+      { id: "e15", title: "İmam Əli Rza (ə.) — Mövlud", hijri: "11 Zilqədə", gregorianHint: "17 aprel 2027", category: "mövlud", note: "Səkkizinci İmamın (ə.) doğum günü", dua: "Əssalamu ələykə ya Əliyyəbnə Musa ər-Rza.", isPublished: true },
+      { id: "e16", title: "Ərəfə Günü", hijri: "9 Zilhiccə", gregorianHint: "15 may 2027", category: "bayram", note: "Zilhiccə ayının doqquzuncu günü", dua: "Ərəfə duasının nuru ilə qəlblərimiz saflaşsın.", isPublished: true },
+      { id: "e17", title: "İydül-Əzha (Qurban Bayramı)", hijri: "10 Zilhiccə", gregorianHint: "16 may 2027", category: "bayram", note: "Qurban bayramı", dua: "Allahummə təqəbbəl minna.", isPublished: true },
+      { id: "e18", title: "Qədir-Xum Bayramı", hijri: "18 Zilhiccə", gregorianHint: "24 may 2027", category: "bayram", note: "Vilayət və Qədir-Xum bayramı", dua: "Əlhəmdulillahilləzi cə'aləna minəl-mutəməssikinə bi-vilayəti Əmirəl-möminin.", isPublished: true },
+      { id: "e19", title: "Aşura Günü", hijri: "10 Məhərrəm", gregorianHint: "15 iyun 2027", category: "vəfat", note: "İmam Hüseynin (ə.) Kərbəlada şəhadəti", dua: "Lə yəvmə kə-yövmikə ya Əba Əbdillah.", isPublished: true },
+      { id: "e20", title: "İmam Zeynəlabidin (ə.) — Şəhadət", hijri: "25 Məhərrəm", gregorianHint: "30 iyun 2027", category: "vəfat", note: "Dördüncü İmamın (ə.) şəhadət günü", dua: "Əssalamu ələykə ya Zeynəl-Abidin.", isPublished: true },
+      { id: "e21", title: "Ərbəin Günü", hijri: "20 Səfər", gregorianHint: "25 iyul 2027", category: "bayram", note: "İmam Hüseynin (ə.) şəhadətinin 40-cı günü", dua: "Ziyarəti-Ərbəin ilə salam olsun sənə.", isPublished: true },
+      { id: "e22", title: "İmam Həsən Müctəba (ə.) — Şəhadət", hijri: "28 Səfər", gregorianHint: "2 avqust 2027", category: "vəfat", note: "İkinci İmamın (ə.) və Həzrət Peyğəmbərin (s.ə.v.v.) xatirə günü", dua: "Səlat və salam olsun Rəsulullaha (s.ə.v.v.) və Əhli-Beytinə (ə).", isPublished: true },
+      { id: "e23", title: "Xanım Fatimeyi-Zəhra (s.ə.) — Şəhadət", hijri: "3 Cəmadiyüs-sani", gregorianHint: "3 noyabr 2027", category: "vəfat", note: "Xanım Zəhranın (s.ə.) şəhadət günü", dua: "Əssalamu ələykə ya Bəntə Rəsulillah.", isPublished: true },
+      { id: "e24", title: "Xanım Fatimeyi-Zəhra (s.ə.) — Mövlud", hijri: "20 Cəmadiyüs-sani", gregorianHint: "20 noyabr 2027", category: "mövlud", note: "Xanım Fatimeyi-Zəhranın (s.ə.) doğum günü", dua: "Əssalamu ələykə ya Siddiqətəş-Şəhidə.", isPublished: true },
+      { id: "e25", title: "Həzrət Məhəmməd (s.ə.v.v.) və İmam Cəfər Sadiq (ə.) — Mövlud", hijri: "17 Rəbiüləvvəl", gregorianHint: "20 avqust 2027", category: "mövlud", note: "Peyğəmbərin (s.ə.v.v.) və İmam Sadiqin (ə.) mövlud günü", dua: "Allahummə səlli əla Muhəmmədin və Ali Muhəmməd.", isPublished: true }
     ];
     const app = initializeApp({
       apiKey: FIREBASE_API_KEY,
@@ -723,6 +750,20 @@
       const m = String(dateObj.getMonth() + 1).padStart(2, "0");
       const d = String(dateObj.getDate()).padStart(2, "0");
       return `${m}-${d}`;
+    }
+    function resolveEventGregorian(ev) {
+      const direct = String(ev.gregorianHint || "").trim();
+      if (direct) return direct;
+      const key = String(ev.hijri || "").trim().toLowerCase();
+      return HIJRI_TO_GREGORIAN_1448_1449[key] || "";
+    }
+    function resolveEventDateLine(ev) {
+      const hijriText = String(ev.hijri || "").trim();
+      const gregText = resolveEventGregorian(ev);
+      if (hijriText && gregText && hijriText.toLowerCase() !== gregText.toLowerCase()) {
+        return `${hijriText} – ${gregText}`;
+      }
+      return hijriText || gregText;
     }
     function getHijriForDate(dateObj, offsetDays = 0) {
       const targetDate = new Date(dateObj.getTime() + offsetDays * 86400000);
@@ -782,7 +823,8 @@
         const gregShort = `${candidateDate.getDate()} ${candidateDate.toLocaleDateString("az-AZ", { month: "long" })}`.toLowerCase();
         const matches = visibleEvents.filter(ev => {
           const hijriMatch = String(ev.hijri || "").trim().toLowerCase() === hInfo.shortDayMonth;
-          const gregMatch = ev.gregorianHint && String(ev.gregorianHint).trim().toLowerCase() === gregShort;
+          const gregHint = resolveEventGregorian(ev).toLowerCase();
+          const gregMatch = gregHint && gregHint.startsWith(gregShort);
           return hijriMatch || gregMatch;
         });
         if (matches.length) {
@@ -833,7 +875,8 @@
       const todayGregShort = `${now.getDate()} ${now.toLocaleDateString("az-AZ", { month: "long" })}`.toLowerCase();
       const todayMatches = visibleEvents.filter(ev => {
         const hijriMatch = String(ev.hijri || "").trim().toLowerCase() === hInfo.shortDayMonth;
-        const gregMatch = ev.gregorianHint && String(ev.gregorianHint).trim().toLowerCase() === todayGregShort;
+        const gregHint = resolveEventGregorian(ev).toLowerCase();
+        const gregMatch = gregHint && gregHint.startsWith(todayGregShort);
         return hijriMatch || gregMatch;
       });
       const banner = document.getElementById("todayEventBanner");
@@ -888,11 +931,7 @@
         const isDraft = ev.isPublished === false;
         const div = document.createElement("div");
         div.className = `event-card${isDraft ? " is-draft" : ""}`;
-        const hijriText = String(ev.hijri || "").trim();
-        const gregText = String(ev.gregorianHint || "").trim();
-        const dateLine = hijriText && gregText && hijriText.toLowerCase() !== gregText.toLowerCase()
-          ? `${hijriText} – ${gregText}`
-          : (hijriText || gregText);
+        const dateLine = resolveEventDateLine(ev);
         const catLabel = CATEGORY_LABELS[ev.category] || ev.category;
         div.innerHTML = `
           <div>
@@ -924,10 +963,12 @@
       DEFAULT_EVENTS.forEach(ev => byId.set(ev.id, { ...ev }));
       incoming.forEach(ev => {
         if (!ev || !ev.id) return;
+        const base = byId.get(ev.id) || {};
         const normalizedCat = ev.id === "e5" && ev.category === "bayram" ? "milli" : ev.category;
         byId.set(ev.id, {
-          ...byId.get(ev.id),
+          ...base,
           ...ev,
+          gregorianHint: ev.gregorianHint || base.gregorianHint || "",
           category: normalizedCat,
           isPublished: ev.isPublished !== false
         });
@@ -1003,11 +1044,14 @@
         alert("Zəhmət olmasa hadisənin adını və tarixi yazın.");
         return;
       }
+      const autoGreg = category === "milli"
+        ? hijri
+        : (HIJRI_TO_GREGORIAN_1448_1449[hijri.toLowerCase()] || "");
       calState.events.push({
         id: "ev_" + Date.now().toString(36),
         title,
         hijri,
-        gregorianHint: category === "milli" ? hijri : "",
+        gregorianHint: autoGreg,
         category,
         note,
         dua,
@@ -1052,7 +1096,7 @@
           <div>
             <strong style="color:var(--gold);">${escapeHtml(ev.title)}</strong>
             ${isDraft ? `<span class="draft-badge">Qaralama</span>` : `<span class="prayer-tag">Açıq</span>`}
-            <div style="font-size:0.86rem; color:var(--muted);">${escapeHtml(ev.hijri)} • ${escapeHtml(catLabel)}</div>
+            <div style="font-size:0.86rem; color:var(--muted);">${escapeHtml(resolveEventDateLine(ev))} • ${escapeHtml(catLabel)}</div>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="${isDraft ? "btn-small-pub" : "btn-small"}" onclick="toggleEventPublish('${escapeHtml(ev.id)}')">
