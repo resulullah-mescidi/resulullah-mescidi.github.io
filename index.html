@@ -114,8 +114,8 @@
 
     .hero-header {
       text-align: center;
-      padding-bottom: 18px;
-      margin-bottom: 20px;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
       border-bottom: 1px solid rgba(235, 208, 162, 0.16);
     }
 
@@ -138,6 +138,38 @@
       color: var(--muted);
       font-size: 0.95rem;
       margin-top: 6px;
+    }
+
+    /* Menyunun lap üstündə tək zolaq: Növbəti namaz + Miladi + Hicri */
+    .quick-status-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .status-chip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--gold);
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: 0.2s ease;
+    }
+
+    .status-chip:hover {
+      background: rgba(235, 208, 162, 0.12);
+      border-color: var(--gold-soft);
     }
 
     .menu-grid {
@@ -260,6 +292,20 @@
         letter-spacing: 1.2px;
       }
 
+      .quick-status-strip {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .status-chip.chip-hijri {
+        grid-column: 1 / -1;
+      }
+
+      .status-chip {
+        font-size: 0.84rem;
+        padding: 9px 10px;
+      }
+
       .menu-grid {
         grid-template-columns: 1fr;
         gap: 12px;
@@ -285,6 +331,12 @@
         <p class="address-line">Ünvan: Abşeron rayonu, Güzdək qəsəbəsi</p>
         <p class="subtitle">Bölmə seçin</p>
       </header>
+
+      <div class="quick-status-strip" aria-label="Canlı namaz və təqvim zolağı">
+        <a class="status-chip" id="stripNextPrayer" href="./namaz-teqvim.html">🕰️ Namaz: —</a>
+        <a class="status-chip" id="stripGregorian" href="./teqvim.html">📅 —</a>
+        <a class="status-chip chip-hijri" id="stripHijri" href="./teqvim.html">🌙 —</a>
+      </div>
 
       <div id="jummahGreetingBanner" class="jummah-banner hidden">
         <div class="jummah-badge">✦ Mübarək Cümə Günü ✦</div>
@@ -367,6 +419,139 @@
     }
 
     document.addEventListener("fullscreenchange", updateFullscreenBtn);
+
+    (function initQuickStatusStrip() {
+      const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
+      const REGION_KEY = "resulullah_region_v1";
+      const HIDE_ASR_ISHA_KEY = "resulullah_hide_asr_isha_v1";
+      const LOCAL_SCHEDULE_KEY = "resulullah_monthly_schedule_v1";
+      const LOCAL_CAL_KEY = "resulullah_namaz_teqvim_v3";
+
+      const FALLBACK_ABSH = {
+        "12-19": { fajr: "06:32", dhuhr: "12:38", asr: "15:36", maghrib: "17:33", isha: "18:38" },
+        "12-31": { fajr: "06:36", dhuhr: "12:43", asr: "15:43", maghrib: "17:39", isha: "18:45" }
+      };
+
+      const DEC_2026_HIJRI = {
+        "12-01": "22 Cəmadiyülaxır 1448", "12-02": "23 Cəmadiyülaxır 1448", "12-03": "24 Cəmadiyülaxır 1448",
+        "12-04": "25 Cəmadiyülaxır 1448", "12-05": "26 Cəmadiyülaxır 1448", "12-06": "27 Cəmadiyülaxır 1448",
+        "12-07": "28 Cəmadiyülaxır 1448", "12-08": "29 Cəmadiyülaxır 1448", "12-09": "30 Cəmadiyülaxır 1448",
+        "12-10": "1 Rəcəb 1448", "12-11": "2 Rəcəb 1448", "12-12": "3 Rəcəb 1448",
+        "12-13": "4 Rəcəb 1448", "12-14": "5 Rəcəb 1448", "12-15": "6 Rəcəb 1448",
+        "12-16": "7 Rəcəb 1448", "12-17": "8 Rəcəb 1448", "12-18": "9 Rəcəb 1448",
+        "12-19": "10 Rəcəb 1448", "12-20": "11 Rəcəb 1448", "12-21": "12 Rəcəb 1448",
+        "12-22": "13 Rəcəb 1448", "12-23": "14 Rəcəb 1448", "12-24": "15 Rəcəb 1448",
+        "12-25": "16 Rəcəb 1448", "12-26": "17 Rəcəb 1448", "12-27": "18 Rəcəb 1448",
+        "12-28": "19 Rəcəb 1448", "12-29": "20 Rəcəb 1448", "12-30": "21 Rəcəb 1448",
+        "12-31": "22 Rəcəb 1448"
+      };
+
+      let scheduleCache = null;
+      let hijriOffset = 0;
+
+      try {
+        const localSch = JSON.parse(localStorage.getItem(LOCAL_SCHEDULE_KEY) || "null");
+        if (localSch && typeof localSch === "object") scheduleCache = localSch;
+      } catch {}
+
+      try {
+        const localCal = JSON.parse(localStorage.getItem(LOCAL_CAL_KEY) || "null");
+        if (localCal && typeof localCal.hijriOffset === "number") hijriOffset = localCal.hijriOffset;
+      } catch {}
+
+      function parseHm(hm) {
+        const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || "").trim());
+        return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+      }
+
+      function getHijriText(now) {
+        const target = new Date(now.getTime() + hijriOffset * 86400000);
+        const mmdd = `${String(target.getMonth() + 1).padStart(2, "0")}-${String(target.getDate()).padStart(2, "0")}`;
+        if (target.getFullYear() === 2026 && DEC_2026_HIJRI[mmdd]) {
+          return DEC_2026_HIJRI[mmdd];
+        }
+        try {
+          const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
+            day: "numeric",
+            month: "numeric",
+            year: "numeric"
+          }).formatToParts(target);
+          const day = parts.find(p => p.type === "day")?.value;
+          const month = Number(parts.find(p => p.type === "month")?.value);
+          const year = parts.find(p => p.type === "year")?.value;
+          const months = [
+            "Məhərrəm", "Səfər", "Rəbiüləvvəl", "Rəbiülaxır",
+            "Cəmadiyüləvvəl", "Cəmadiyüs-sani", "Rəcəb", "Şaban",
+            "Ramazan", "Şəvval", "Zilqədə", "Zilhiccə"
+          ];
+          if (day && month && year && months[month - 1]) {
+            return `${day} ${months[month - 1]} ${year}`;
+          }
+        } catch {}
+        return "";
+      }
+
+      function renderStrip() {
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, "0");
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const mmdd = `${mm}-${dd}`;
+        const region = localStorage.getItem(REGION_KEY) || "absheron";
+        const hideAsrIsha = localStorage.getItem(HIDE_ASR_ISHA_KEY) === "1";
+
+        const regMap = scheduleCache?.[region] || FALLBACK_ABSH;
+        const times = regMap[mmdd] || FALLBACK_ABSH[mmdd] || FALLBACK_ABSH["12-19"];
+
+        const prayers = [
+          { name: "Sübh", time: times?.fajr, active: true },
+          { name: "Zöhr", time: times?.dhuhr, active: true },
+          { name: "Əsr", time: times?.asr, active: !hideAsrIsha },
+          { name: "Məğrib", time: times?.maghrib, active: true },
+          { name: "İşa", time: times?.isha, active: !hideAsrIsha }
+        ].filter(p => p.active && parseHm(p.time) !== null);
+
+        const nowMins = now.getHours() * 60 + now.getMinutes();
+        const next = prayers.find(p => parseHm(p.time) > nowMins) || prayers[0];
+
+        const nextEl = document.getElementById("stripNextPrayer");
+        const gregEl = document.getElementById("stripGregorian");
+        const hijriEl = document.getElementById("stripHijri");
+
+        if (nextEl && next) {
+          nextEl.textContent = `🕰️ ${next.name} · ${next.time}`;
+        }
+        if (gregEl) {
+          gregEl.textContent = `📅 ${dd}.${mm}.${now.getFullYear()}`;
+        }
+        if (hijriEl) {
+          const hText = getHijriText(now);
+          hijriEl.textContent = hText ? `🌙 ${hText}` : "🌙 Hicri təqvim";
+        }
+      }
+
+      renderStrip();
+      setInterval(renderStrip, 30000);
+
+      fetch(`${DB_URL}/namazTeqvimi/schedule.json`, { cache: "no-store" })
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (data && typeof data === "object") {
+            scheduleCache = data;
+            renderStrip();
+          }
+        })
+        .catch(() => {});
+
+      fetch(`${DB_URL}/namazTeqvimi/calendarMeta.json`, { cache: "no-store" })
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (data && typeof data.hijriOffset === "number") {
+            hijriOffset = data.hijriOffset;
+            renderStrip();
+          }
+        })
+        .catch(() => {});
+    })();
   </script>
 </body>
 </html>
