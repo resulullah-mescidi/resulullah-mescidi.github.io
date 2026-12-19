@@ -43,9 +43,15 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 14px;
       flex-wrap: wrap;
+    }
+    .top-nav-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
     }
     .back-link, .admin-btn {
       display: inline-flex;
@@ -61,6 +67,7 @@
       cursor: pointer;
       text-decoration: none;
       transition: 0.2s;
+      white-space: nowrap;
     }
     .back-link:hover, .admin-btn:hover {
       background: rgba(235, 208, 162, 0.25);
@@ -73,14 +80,6 @@
       padding: 22px 18px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
       margin-bottom: 18px;
-    }
-    .badge {
-      text-align: center;
-      font-size: 0.85rem;
-      letter-spacing: 2px;
-      color: var(--gold-soft);
-      text-transform: uppercase;
-      margin-bottom: 8px;
     }
     h1 {
       text-align: center;
@@ -436,6 +435,13 @@
       .events-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     }
     @media (max-width: 720px) {
+      body { padding: 14px 10px 44px; }
+      .top-bar { gap: 6px; }
+      .top-nav-group { gap: 6px; }
+      .back-link, .admin-btn { padding: 6px 11px; font-size: 0.82rem; gap: 4px; }
+      .card { padding: 18px 14px; border-radius: 16px; }
+      h1 { font-size: 1.42rem; }
+      .subtitle { font-size: 0.92rem; }
       .summary-grid, .form-row { grid-template-columns: 1fr; }
       .event-meta { text-align: left; }
     }
@@ -444,14 +450,13 @@
 <body>
   <div class="container">
     <div class="top-bar">
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <a class="back-link" href="./index.html">← Əsas menyu</a>
-        <a class="back-link" href="./namaz-teqvim.html">🕰️ Namaz Vaxtları</a>
+      <div class="top-nav-group">
+        <a class="back-link" href="./index.html">← Menyu</a>
+        <a class="back-link" href="./namaz-teqvim.html">🕰️ Namaz</a>
       </div>
       <button class="admin-btn" id="topAdminBtn" type="button" onclick="toggleAdminBox()">🔒 İdarəçi</button>
     </div>
     <section class="card">
-      <div class="badge">✦ Miladi və Hicri Təqvim ✦</div>
       <h1>Miladi və Hicri Təqvim</h1>
       <p class="subtitle">Gündəlik tarix, hicri-qəməri əlamətdar günlər və Azərbaycanın milli tarixləri</p>
       <div class="summary-grid">
@@ -648,15 +653,15 @@
       { id: "m11", title: "12 Noyabr – Konstitusiya Günü", hijri: "12 noyabr", gregorianHint: "12 noyabr", category: "milli", note: "Azərbaycan Respublikasının Konstitusiyası günü", isPublished: true },
       { id: "m12", title: "17 Noyabr – Milli Dirçəliş Günü", hijri: "17 noyabr", gregorianHint: "17 noyabr", category: "milli", note: "Milli dirçəliş və oyanış günü", isPublished: true },
       { id: "e5", title: "31 dekabr – Dünya Azərbaycanlılarının Həmrəyliyi Günü", hijri: "31 dekabr", gregorianHint: "31 dekabr", category: "milli", note: "Dünya azərbaycanlılarının həmrəylik və birlik günü", dua: "Dünyanın hər yerində yaşayan soydaşlarımıza birlik və xeyir-bərəkət diləyirik.", isPublished: true },
-      { id: "e1", title: "1 Rəcəb (10 dekabr) – Həzrət İmam Muhəmməd Baqirin (ə) mövludu / Rəğaib gecəsi", hijri: "1 Rəcəb", gregorianHint: "10 dekabr", category: "mövlud", note: "Rəcəb ayının ilk günü və bərəkətli mövlud", dua: "Allahummə barik ləna fi Rəcəb və Şəban və bəlliğna Ramazana... (Rəcəb ayının gündəlik duaları)", isPublished: true },
-      { id: "e2", title: "3 Rəcəb (12 dekabr) – Həzrət İmam Əliyyən-Nəqinin (ə) şəhadəti", hijri: "3 Rəcəb", gregorianHint: "12 dekabr", category: "vəfat", note: "Onuncu İmamın (ə) şəhadət günü", dua: "Əssalamu ələykə ya Əbəl-Həsən Əliyyəbnə Muhəmməd.", isPublished: true },
-      { id: "e3", title: "10 Rəcəb (19 dekabr) – Həzrət İmam Muhəmməd Təqinin (ə) mövludu", hijri: "10 Rəcəb", gregorianHint: "19 dekabr", category: "mövlud", note: "Doqquzuncu İmam (ə) Cavadül-Əimmənin mövlud günü", dua: "Əssalamu ələykə ya Əba Cəfər Muhəmmədəbnə Əliyyin ət-Təqiyyəl-Cəvad.", isPublished: true },
-      { id: "e4", title: "13 Rəcəb (22 dekabr) – Həzrət İmam Əlinin (ə) mövludu", hijri: "13 Rəcəb", gregorianHint: "22 dekabr", category: "mövlud", note: "Əmirəl-mömininin (ə) Kəbədə dünyaya gəldiyi gün", dua: "Əssalamu ələykə ya Əmirəl-möminin və rəhmətullahi və bərəkatuh.", isPublished: true },
+      { id: "e1", title: "1 Rəcəb – 10 dekabr – Həzrət İmam Muhəmməd Baqirin (ə) mövludu / Rəğaib gecəsi", hijri: "1 Rəcəb", gregorianHint: "10 dekabr", category: "mövlud", note: "Rəcəb ayının ilk günü və bərəkətli mövlud", dua: "Allahummə barik ləna fi Rəcəb və Şəban və bəlliğna Ramazana... (Rəcəb ayının gündəlik duaları)", isPublished: true },
+      { id: "e2", title: "3 Rəcəb – 12 dekabr – Həzrət İmam Əliyyən-Nəqinin (ə) şəhadəti", hijri: "3 Rəcəb", gregorianHint: "12 dekabr", category: "vəfat", note: "Onuncu İmamın (ə) şəhadət günü", dua: "Əssalamu ələykə ya Əbəl-Həsən Əliyyəbnə Muhəmməd.", isPublished: true },
+      { id: "e3", title: "10 Rəcəb – 19 dekabr – Həzrət İmam Muhəmməd Təqinin (ə) mövludu", hijri: "10 Rəcəb", gregorianHint: "19 dekabr", category: "mövlud", note: "Doqquzuncu İmam (ə) Cavadül-Əimmənin mövlud günü", dua: "Əssalamu ələykə ya Əba Cəfər Muhəmmədəbnə Əliyyin ət-Təqiyyəl-Cəvad.", isPublished: true },
+      { id: "e4", title: "13 Rəcəb – 22 dekabr – Həzrət İmam Əlinin (ə) mövludu", hijri: "13 Rəcəb", gregorianHint: "22 dekabr", category: "mövlud", note: "Əmirəl-mömininin (ə) Kəbədə dünyaya gəldiyi gün", dua: "Əssalamu ələykə ya Əmirəl-möminin və rəhmətullahi və bərəkatuh.", isPublished: true },
       { id: "e6", title: "İmam Musa Kazım (ə.) — Şəhadət", hijri: "25 Rəcəb", category: "vəfat", note: "Yeddinci İmamın (ə.) şəhadət günü", dua: "Əssalamu ələykə ya Babəl-Həvaic.", isPublished: true },
       { id: "e7", title: "Məbəs Günü", hijri: "27 Rəcəb", category: "bayram", note: "Həzrət Məhəmmədin (s.ə.v.v.) peyğəmbərliyə seçildiyi gün", dua: "Əlhəmdulillahilləzi əkraməna bi-Muhəmmədin (s.ə.v.v.).", isPublished: true },
       { id: "e8", title: "İmam Hüseyn (ə.) — Mövlud", hijri: "3 Şaban", category: "mövlud", note: "Üçüncü İmamın (ə.) doğum günü", dua: "Əssalamu ələykə ya Əba Əbdillah.", isPublished: true },
-      { id: "e26", title: "4 Şaban (12 yanvar) – Həzrət Əbülfəzl Abbasın (ə) mövludu", hijri: "4 Şaban", gregorianHint: "12 yanvar", category: "mövlud", note: "Kərbəla qəhrəmanı Həzrət Abbasın (ə) doğum günü", dua: "Əssalamu ələykə ya Əbəl-Fəzlil-Abbas.", isPublished: true },
-      { id: "e27", title: "14 Şaban (22 yanvar) – Bəraət gecəsi", hijri: "14 Şaban", gregorianHint: "22 yanvar", category: "bayram", note: "Nimə-Şaban ərəfəsi", dua: "Allahummə rəhmətəkə ərcu fəla təkilni ila nəfsi tərfətə əynin.", isPublished: true },
+      { id: "e26", title: "4 Şaban – 12 yanvar – Həzrət Əbülfəzl Abbasın (ə) mövludu", hijri: "4 Şaban", gregorianHint: "12 yanvar", category: "mövlud", note: "Kərbəla qəhrəmanı Həzrət Abbasın (ə) doğum günü", dua: "Əssalamu ələykə ya Əbəl-Fəzlil-Abbas.", isPublished: true },
+      { id: "e27", title: "14 Şaban – 22 yanvar – Bəraət gecəsi", hijri: "14 Şaban", gregorianHint: "22 yanvar", category: "bayram", note: "Nimə-Şaban ərəfəsi", dua: "Allahummə rəhmətəkə ərcu fəla təkilni ila nəfsi tərfətə əynin.", isPublished: true },
       { id: "e9", title: "İmam Mehdi (ə.f.) — Mövlud (Nimə-Şaban)", hijri: "15 Şaban", category: "mövlud", note: "On ikinci İmamın (ə.f.) mövlud günü", dua: "Allahummə kən li-vəliyyikəl-Hüccətibnil-Həsən...", isPublished: true },
       { id: "e10", title: "İmam Həsən Müctəba (ə.) — Mövlud", hijri: "15 Ramazan", category: "mövlud", note: "İkinci İmamın (ə.) doğum günü", dua: "Əssalamu ələykə ya Əba Muhəmməd əl-Həsən.", isPublished: true },
       { id: "e11", title: "Qədr Gecələri", hijri: "19 Ramazan", category: "bayram", note: "Əhya gecələrinin başlanğıcı (19, 21, 23 Ramazan)", dua: "Allahummə innəkə əfuvvun kərimun tuhibbul-əfvə fə'fu ənni.", isPublished: true },
@@ -883,9 +888,11 @@
         const isDraft = ev.isPublished === false;
         const div = document.createElement("div");
         div.className = `event-card${isDraft ? " is-draft" : ""}`;
-        const dateLine = ev.gregorianHint && !String(ev.title).toLowerCase().includes(String(ev.gregorianHint).toLowerCase())
-          ? `${ev.hijri} (${ev.gregorianHint})`
-          : ev.hijri;
+        const hijriText = String(ev.hijri || "").trim();
+        const gregText = String(ev.gregorianHint || "").trim();
+        const dateLine = hijriText && gregText && hijriText.toLowerCase() !== gregText.toLowerCase()
+          ? `${hijriText} – ${gregText}`
+          : (hijriText || gregText);
         const catLabel = CATEGORY_LABELS[ev.category] || ev.category;
         div.innerHTML = `
           <div>
