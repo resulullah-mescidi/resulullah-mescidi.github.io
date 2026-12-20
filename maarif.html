@@ -1559,7 +1559,7 @@
     let config = loadLocalConfig();
     let editorTarget = "active";
     let draftActiveQuestions = structuredClone(config.questions);
-    let draftStagedQuestions = structuredClone(config.stagedQuestions);
+    let draftStagedQuestions = structuredClone(new14Questions);
     let draftAddedActiveQuestion = false;
     let editingQIndex = -1;
     function getActiveDraftList() {
@@ -2237,9 +2237,7 @@
     async function loadAdminPanel() {
       config = await fetchRemoteConfig();
       draftActiveQuestions = structuredClone(config.questions);
-      draftStagedQuestions = Array.isArray(config.stagedQuestions) && config.stagedQuestions.length > 0
-        ? structuredClone(config.stagedQuestions)
-        : structuredClone(new14Questions);
+      draftStagedQuestions = structuredClone(new14Questions);
       draftAddedActiveQuestion = false;
       clearQuestionEditor();
       document.getElementById("adminStatus").value = config.isOpen ? "open" : "closed";
