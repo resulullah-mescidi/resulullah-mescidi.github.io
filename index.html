@@ -140,7 +140,6 @@
       margin-top: 6px;
     }
 
-    /* Menyunun lap üstündə tək zolaq: Növbəti namaz + Miladi + Hicri */
     .quick-status-strip {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -194,14 +193,6 @@
       min-height: 112px;
     }
 
-    .menu-btn.prayer-top {
-      grid-column: 1 / -1;
-      order: -1;
-      background: linear-gradient(135deg, rgba(235, 208, 162, 0.13), var(--card-2));
-      border-color: rgba(235, 208, 162, 0.45);
-      min-height: 120px;
-    }
-
     .menu-btn:hover {
       background: rgba(235, 208, 162, 0.12);
       border-color: var(--gold-soft);
@@ -231,7 +222,6 @@
       display: none !important;
     }
 
-    /* Noutbuk və geniş ekranlar üçün simmetrik, tam geniş görünüş */
     @media (min-width: 900px) {
       body {
         padding: 24px 36px 40px;
@@ -267,13 +257,8 @@
         min-height: 138px;
         padding: 24px 20px;
       }
-
-      .menu-btn.prayer-top {
-        min-height: 128px;
-      }
     }
 
-    /* Mobil görünüş */
     @media (max-width: 560px) {
       body {
         padding: 16px 12px 40px;
@@ -311,8 +296,7 @@
         gap: 12px;
       }
 
-      .menu-btn,
-      .menu-btn.prayer-top {
+      .menu-btn {
         min-height: 98px;
         padding: 15px 14px;
       }
@@ -345,18 +329,6 @@
       </div>
 
       <nav class="menu-grid" aria-label="Əsas menyu">
-        <a class="menu-btn prayer-top" href="./namaz-teqvim.html">
-          <span class="menu-icon">🕰️</span>
-          <span class="menu-label">Namaz Vaxtları</span>
-          <span class="menu-sub">Bölgələr, gündəlik vaxtlar və azan pleyeri</span>
-        </a>
-
-        <a class="menu-btn" href="./teqvim.html">
-          <span class="menu-icon">🌙</span>
-          <span class="menu-label">Miladi və Hicri təqvim</span>
-          <span class="menu-sub">Tarixlər, mövlud, vəfat və xüsusi günlər</span>
-        </a>
-
         <a class="menu-btn" href="./quran.html">
           <span class="menu-icon">📖</span>
           <span class="menu-label">Qurani-Kərim</span>
@@ -429,6 +401,7 @@
 
       const FALLBACK_ABSH = {
         "12-19": { fajr: "06:32", dhuhr: "12:38", asr: "15:36", maghrib: "17:33", isha: "18:38" },
+        "12-20": { fajr: "06:32", dhuhr: "12:38", asr: "15:36", maghrib: "17:33", isha: "18:38" },
         "12-31": { fajr: "06:36", dhuhr: "12:43", asr: "15:43", maghrib: "17:39", isha: "18:45" }
       };
 
@@ -500,7 +473,7 @@
         const hideAsrIsha = localStorage.getItem(HIDE_ASR_ISHA_KEY) === "1";
 
         const regMap = scheduleCache?.[region] || FALLBACK_ABSH;
-        const times = regMap[mmdd] || FALLBACK_ABSH[mmdd] || FALLBACK_ABSH["12-19"];
+        const times = regMap[mmdd] || FALLBACK_ABSH[mmdd] || FALLBACK_ABSH["12-20"];
 
         const prayers = [
           { name: "Sübh", time: times?.fajr, active: true },
