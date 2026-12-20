@@ -1,4 +1,4 @@
-const CACHE_NAME = "resulullah-maarif-v21";
+const CACHE_NAME = "resulullah-maarif-v22";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
