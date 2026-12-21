@@ -98,8 +98,6 @@
       border: 1px solid rgba(255, 130, 118, 0.35); border-radius: 12px; padding: 12px 16px; font-size: 1rem; cursor: pointer;
     }
     .btn-small { background: var(--card-2); color: var(--gold); border: 1px solid var(--border); border-radius: 8px; padding: 5px 9px; font-size: 0.82rem; cursor: pointer; white-space: nowrap; }
-    .btn-small-mute { background: rgba(230, 195, 140, 0.08); color: #d6c3a5; border: 1px solid var(--border); border-radius: 8px; padding: 6px 11px; font-size: 0.88rem; cursor: pointer; }
-    .btn-small-del { background: rgba(158, 59, 51, 0.2); color: #ffb4ac; border: 1px solid rgba(255, 130, 118, 0.35); border-radius: 8px; padding: 6px 11px; font-size: 0.88rem; cursor: pointer; }
     .mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; margin-bottom: 12px; }
     .mode-tab { background: var(--card-2); color: var(--muted); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; font-size: 0.96rem; font-weight: 600; cursor: pointer; text-align: center; }
     .mode-tab.active { background: rgba(230, 195, 140, 0.16); color: var(--gold); border-color: var(--gold); }
@@ -114,27 +112,18 @@
     .opt-btn.correct { background: rgba(46, 125, 91, 0.32); border-color: #48b887; }
     .opt-btn.wrong { background: rgba(158, 59, 51, 0.32); border-color: #e0655a; }
     .feedback { margin-top: 14px; padding: 13px 15px; border-radius: 10px; font-size: 0.98rem; background: var(--card-2); border: 1px solid var(--border); }
-    .feedback-explanation { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); color: #f3e5c8; font-size: 0.96rem; line-height: 1.6; }
     .review-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; text-align: left; }
     .review-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 15px; }
     .review-card.is-correct { border-left: 4px solid #48b887; }
     .review-card.is-wrong { border-left: 4px solid #e0655a; }
-    .review-q { font-weight: 600; color: var(--text); margin-bottom: 8px; font-size: 1.02rem; }
-    .review-ans { font-size: 0.95rem; margin-bottom: 4px; }
-    .review-exp { margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: rgba(230, 195, 140, 0.08); color: #f3e5c8; font-size: 0.94rem; line-height: 1.55; }
     .q-list-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-top: 12px; margin-bottom: 14px; }
     .q-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 7px; border-bottom: 1px solid var(--border); font-size: 0.96rem; }
-    .q-item-actions { display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
     .filter-row { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 8px; margin-top: 10px; margin-bottom: 6px; align-items: center; }
     .filter-count { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
     .table-wrap { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.88rem; }
     th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
     th { color: var(--gold); font-size: 0.76rem; text-transform: uppercase; white-space: nowrap; }
-    .score-cell, .date-cell { white-space: nowrap; }
-    .detail-box { margin-top: 7px; padding: 9px; border-radius: 8px; background: #140f0b; border: 1px solid var(--border); font-size: 0.84rem; line-height: 1.5; }
-    .detail-ok { color: #7ee0b3; }
-    .detail-err { color: #ff9c92; }
     .closed-banner { background: rgba(158, 59, 51, 0.2); border: 1px solid rgba(255, 130, 118, 0.4); color: #ffd1cc; padding: 13px 15px; border-radius: 12px; text-align: center; margin-bottom: 14px; font-size: 0.98rem; }
     .new-round-banner { display: flex; align-items: center; justify-content: center; gap: 10px; background: rgba(46, 125, 91, 0.22); border: 1px solid #48b887; color: #c8f7e1; padding: 13px 15px; border-radius: 12px; text-align: center; margin-bottom: 14px; font-size: 0.98rem; }
     .new-round-banner.gold-mode { background: rgba(230, 195, 140, 0.16); border-color: #ffd875; color: #fff0c2; }
@@ -151,6 +140,7 @@
       <a class="back-link" href="./index.html">← Əsas menyu</a>
       <button class="admin-btn" type="button" id="topAdminBtn" onclick="openAdminModal()">🔒 İdarəçi</button>
     </div>
+
     <section id="homeScreen" class="card">
       <h1>Bilik Yarışması</h1>
       <div class="motto">ن &nbsp; ق &nbsp; 📖 &nbsp; م &nbsp; ؟</div>
@@ -166,7 +156,7 @@
         <p>Yarışmada iştirak etmək üçün ad və soyadınızı tam daxil edin (təkcə ad yazmaq olmaz). Hər sual toplusunda bir adla yalnız bir dəfə iştirak etmək mümkündür.</p>
       </div>
       <div class="stats-row">
-        <div class="stat-box"><div class="stat-label">Sual sayı</div><div class="stat-val" id="homeQCount">14 Sual</div></div>
+        <div class="stat-box"><div class="stat-label">Sual sayı</div><div class="stat-val" id="homeQCount">1 Sual</div></div>
         <div class="stat-box"><div class="stat-label">Vaxt limiti</div><div class="stat-val" id="homeTimeLimit">35 san / sual</div></div>
       </div>
       <label for="playerName">Ad və Soyadınız (məcburi)</label>
@@ -176,7 +166,7 @@
     </section>
 
     <section id="quizScreen" class="card hidden">
-      <div class="quiz-header"><span id="qProgress">Sual 1 / 14</span><span class="timer-pill" id="timerDisplay">35 san</span></div>
+      <div class="quiz-header"><span id="qProgress">Sual 1 / 1</span><span class="timer-pill" id="timerDisplay">35 san</span></div>
       <div class="audio-bar" id="questionAudioBar">
         <button class="audio-btn" type="button" id="playQuestionAudioBtn" onclick="toggleQuestionAudio()">🔊 Sualı dinlə</button>
         <span class="audio-status" id="questionAudioStatus">Səs hazır gözləyir</span>
@@ -191,7 +181,7 @@
       <div class="badge">✦ Nəticə ✦</div>
       <h1>Yarışma başa çatdı</h1>
       <div class="info-box">
-        <h2 id="finalScoreTitle">0 / 14 xal</h2>
+        <h2 id="finalScoreTitle">0 / 1 xal</h2>
         <p id="finalScoreSub">Cavabınız qeydə alındı.</p>
         <div id="syncStatusNote" class="msg-ok hidden" style="margin-top:10px;"></div>
       </div>
@@ -251,8 +241,6 @@
           <span id="adminAudioTestStatus" style="font-size:0.88rem; color:#b9a892;">Səs hazırdır</span>
         </div>
         <div id="adminQuestionsList"></div>
-        <button id="loadNew14ToStagedBtn" class="btn-secondary hidden" type="button" onclick="loadNew14IntoStaged()">📥 Yeni 14 sualı yüklə</button>
-        <button id="testStagedBtn" class="btn-secondary hidden" type="button" onclick="testStagedQuestions()">🧪 Sınaqdan keçir</button>
       </div>
 
       <h3 id="editorHeading">Yeni sual əlavə et</h3>
@@ -264,13 +252,10 @@
       <label for="adminOpt3">Variant D</label><input type="text" id="adminOpt3" />
       <label for="adminCorrect">Düzgün variant</label>
       <select id="adminCorrect"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
-      <label for="adminAudioPath">Sual səsi (MP3)</label><input type="text" id="adminAudioPath" oninput="syncMuteFromAudioInput('question')" />
-      <label class="check-row"><input type="checkbox" id="adminMuteQuestionAudio" onchange="toggleAudioInputByMute('question')" /><span>Sual səsini bağla</span></label>
-      <label for="adminExpAudioPath">İzah səsi (MP3)</label><input type="text" id="adminExpAudioPath" oninput="syncMuteFromAudioInput('explanation')" />
-      <label class="check-row"><input type="checkbox" id="adminMuteExpAudio" onchange="toggleAudioInputByMute('explanation')" /><span>İzah səsini bağla</span></label>
+      <label for="adminAudioPath">Sual səsi (MP3)</label><input type="text" id="adminAudioPath" />
+      <label for="adminExpAudioPath">İzah səsi (MP3)</label><input type="text" id="adminExpAudioPath" />
       <label for="adminExplanation">Qısa izah</label><textarea id="adminExplanation" rows="2"></textarea>
       <button class="btn-secondary" type="button" id="addOrUpdateQBtn" onclick="addOrUpdateQuestion()">➕ Sualı əlavə et</button>
-      <button class="btn-secondary hidden" type="button" id="cancelEditQBtn" onclick="cancelEditQuestion()">Ləğv et</button>
       <button class="btn-primary" type="button" onclick="saveAdminSettings()">💾 Yadda saxla</button>
       <button class="btn-launch" type="button" onclick="launchStagedRound()">🚀 Yeni tur kimi işə sal</button>
       <div id="adminSaveMsg" class="msg-ok hidden"></div>
@@ -295,48 +280,58 @@
 
   <script>
     function cloneData(obj) { return typeof structuredClone === "function" ? structuredClone(obj) : JSON.parse(JSON.stringify(obj)); }
-    const FIREBASE_API_KEY = "AIzaSyA6doPLtcvgtdwHkiTDdaICBkqemamruq0";
-    const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
+
+    const FIREBASE_API_KEY = "AIzaSyALW0hM-ObvvcWdfTELDHusDWwbjX9t5bA";
+    const DB_URL = "https://resulullah-mescidi-default-rtdb.firebaseio.com";
     const QUICK_ADMIN_EMAIL = "rasulullah2014@gmail.com";
-    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v31";
-    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v19";
-    const STORAGE_AUTH_KEY = "resulullah_klub_auth_session_v1";
-    const STORAGE_IDENTITY_KEY = "resulullah_maarif_identity_v1";
-    const STORAGE_SEEN_ROUND_KEY = "resulullah_maarif_seen_round_v1";
+    const STORAGE_CONFIG_KEY = "resulullah_mescidi_config_v1";
+    const STORAGE_AUTH_KEY = "resulullah_mescidi_auth_session_v1";
     const LETTERS = ["A", "B", "C", "D"];
-    const MAINTENANCE_BANNER_TEXT = "Əziz iştirakçılar, yarışma sualları və səslər yenilənir. Bu, texniki səbəblərə görə bir qədər vaxt apara bilər.";
     const DEFAULT_NEW_QUESTION_NOTICE = "✨ Yeni suallar əlavə olundu! Uğurlar arzulayırıq.";
 
-    const new14Questions = [
-      { question: "Qurani Kərimdə otuz cüzün hər biri adətən neçə hizbə bölünür?", options: ["İki hizbə", "Dörd hizbə", "Üç hizbə", "Altı hizbə"], correct: 0, questionAudio: "./sual1.mp3", explanationAudio: "./izah1.mp3", explanation: "Hər cüz 2 hizbdir (cəmi 60 hizb)." }
+    const defaultQuestions = [
+      {
+        question: "Qurani Kərimdə otuz cüzün hər biri adətən neçə hizbə bölünür?",
+        options: ["İki hizbə", "Dörd hizbə", "Üç hizbə", "Altı hizbə"],
+        correct: 0,
+        questionAudio: "./sual1.mp3",
+        explanationAudio: "./izah1.mp3",
+        explanation: "Hər cüz 2 hizbdir (cəmi 60 hizb)."
+      }
     ];
-    const defaultQuestions = cloneData(new14Questions);
+
     const defaultConfig = {
-      quizId: "tur_aktiv_001", updateTag: "init_001", audioVersion: "v1",
-      isOpen: true, autoCloseTime: "23:59", timeLimit: 35, notifyNewQuestions: true,
-      noticeTheme: "gold", newQuestionNotice: DEFAULT_NEW_QUESTION_NOTICE,
-      questions: cloneData(defaultQuestions), stagedQuestions: cloneData(new14Questions)
+      quizId: "tur_aktiv_001",
+      updateTag: "init_001",
+      audioVersion: "v1",
+      isOpen: true,
+      autoCloseTime: "23:59",
+      timeLimit: 35,
+      notifyNewQuestions: true,
+      noticeTheme: "gold",
+      newQuestionNotice: DEFAULT_NEW_QUESTION_NOTICE,
+      questions: cloneData(defaultQuestions),
+      stagedQuestions: cloneData(defaultQuestions)
     };
 
     function cleanSpaces(str) { return String(str || "").trim().replace(/\s+/g, " "); }
     function escapeHtml(str) {
       return String(str).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
     }
-
     function sanitizeQuestionItem(q, idx = 0) {
       if (!q || typeof q !== "object") return null;
       const question = String(q.question || "").trim();
       const options = Array.isArray(q.options) && q.options.length === 4 ? q.options.map(o => String(o || "").trim()) : [];
       if (!question || options.length !== 4 || options.some(o => !o)) return null;
       return {
-        question, options,
+        question,
+        options,
         correct: [0, 1, 2, 3].includes(Number(q.correct)) ? Number(q.correct) : 0,
         questionAudio: q.questionAudio !== undefined ? String(q.questionAudio).trim() : `./sual${idx + 1}.mp3`,
         explanationAudio: q.explanationAudio !== undefined ? String(q.explanationAudio).trim() : `./izah${idx + 1}.mp3`,
         explanation: String(q.explanation || q.izah || "").trim()
       };
     }
-
     function normalizeConfig(parsed) {
       if (!parsed || typeof parsed !== "object") return cloneData(defaultConfig);
       const qArr = Array.isArray(parsed.questions) ? parsed.questions.map((q, i) => sanitizeQuestionItem(q, i)).filter(Boolean) : [];
@@ -352,18 +347,22 @@
         noticeTheme: parsed.noticeTheme === "green" ? "green" : "gold",
         newQuestionNotice: cleanSpaces(parsed.newQuestionNotice || "") || DEFAULT_NEW_QUESTION_NOTICE,
         questions: qArr.length > 0 ? qArr : cloneData(defaultQuestions),
-        stagedQuestions: stagedArr.length > 0 ? stagedArr : cloneData(new14Questions)
+        stagedQuestions: stagedArr.length > 0 ? stagedArr : cloneData(defaultQuestions)
       };
     }
 
     let adminSession = loadAdminSession();
-    let isAdminTestMode = false;
-    let activeQuizQuestions = [];
-    let activeQuizTimeLimit = 35;
     let latestAdminScores = [];
     let adminAutoRefreshTimer = null;
     let adminRefreshInFlight = false;
     let currentMainScreen = "homeScreen";
+    let editorTarget = "active";
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswers = [];
+    let quizTimer = null;
+    let quizRemaining = 35;
+    let activeAudio = null;
 
     function loadAdminSession() {
       try {
@@ -402,13 +401,15 @@
     async function authenticateWithCredentials(email, password) {
       const cleanEmail = String(email || "").trim().toLowerCase();
       const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: cleanEmail, password, returnSecureToken: true })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.idToken) throw new Error(data?.error?.message || "AUTH_FAILED");
       if (String(data.email || "").toLowerCase() !== QUICK_ADMIN_EMAIL.toLowerCase()) {
-        clearAdminSession(); throw new Error("NOT_ADMIN_EMAIL");
+        clearAdminSession();
+        throw new Error("NOT_ADMIN_EMAIL");
       }
       saveAdminSession(data);
       return data.idToken;
@@ -418,15 +419,18 @@
       if (adminSession && adminSession.refreshToken && FIREBASE_API_KEY) {
         try {
           const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
-            method: "POST", headers: { "Content-Type": "application/json" },
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ grant_type: "refresh_token", refresh_token: adminSession.refreshToken })
           });
           if (res.ok) {
             const data = await res.json();
             if (data.id_token) {
               saveAdminSession({
-                idToken: data.id_token, refreshToken: data.refresh_token || adminSession.refreshToken,
-                expiresIn: data.expires_in, email: adminSession.email || QUICK_ADMIN_EMAIL
+                idToken: data.id_token,
+                refreshToken: data.refresh_token || adminSession.refreshToken,
+                expiresIn: data.expires_in,
+                email: adminSession.email || QUICK_ADMIN_EMAIL
               });
               return data.id_token;
             }
@@ -457,8 +461,9 @@
     }
     function handleAuthError(err, { silent = false } = {}) {
       if (err && (err.message === "AUTH_REQUIRED" || err.status === 401)) {
-        stopAdminAutoRefresh(); clearAdminSession(); updateAdminVisibilityUi(false);
-        if (!silent) { alert("İdarəçi sessiyası bitib. Yenidən daxil olun."); openAdminModal(); }
+        stopAdminAutoRefresh();
+        updateAdminVisibilityUi(false);
+        if (!silent) { alert("İdarəçi sessiyası bitib və ya 401 xətası qaytarıldı."); openAdminModal(); }
         return true;
       }
       return false;
@@ -473,49 +478,51 @@
       return url;
     }
     async function dbGet(path, useAuthToken = false) {
-  const url = await buildDbUrl(path, useAuthToken);
-  const res = await fetch(url, { cache: "no-store" });
-  if (res.status === 401 && useAuthToken) {
-    const e = new Error("AUTH_REQUIRED");
-    e.status = 401;
-    throw e;
-  }
-  if (!res.ok) {
-    const errJson = await res.json().catch(() => ({}));
-    const e = new Error(errJson.error || `DB (${res.status})`);
-    e.status = res.status;
-    throw e;
-  }
-  return await res.json();
-}
+      const url = await buildDbUrl(path, useAuthToken);
+      const res = await fetch(url, { cache: "no-store" });
+      if (res.status === 401 && useAuthToken) {
+        const e = new Error("AUTH_REQUIRED");
+        e.status = 401;
+        throw e;
+      }
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        const e = new Error(errJson.error || `DB (${res.status})`);
+        e.status = res.status;
+        throw e;
+      }
+      return await res.json();
+    }
     async function dbPut(path, data, useAuthToken = false) {
       const url = await buildDbUrl(path, useAuthToken);
       const res = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
-      if (res.status === 401 && useAuthToken) { clearAdminSession(); const e = new Error("AUTH_REQUIRED"); e.status = 401; throw e; }
       if (!res.ok) throw new Error(`DB write ${res.status}`);
       return await res.json();
     }
     async function dbPost(path, data, useAuthToken = false) {
       const url = await buildDbUrl(path, useAuthToken);
       const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
-      if (res.status === 401 && useAuthToken) { clearAdminSession(); const e = new Error("AUTH_REQUIRED"); e.status = 401; throw e; }
       if (!res.ok) throw new Error(`DB post ${res.status}`);
       return await res.json();
     }
     async function dbDelete(path, useAuthToken = false) {
       const url = await buildDbUrl(path, useAuthToken);
       const res = await fetch(url, { method: "DELETE" });
-      if (res.status === 401 && useAuthToken) { clearAdminSession(); const e = new Error("AUTH_REQUIRED"); e.status = 401; throw e; }
       if (!res.ok) throw new Error(`DB delete ${res.status}`);
     }
 
-    let config = (() => { try { return normalizeConfig(JSON.parse(localStorage.getItem(STORAGE_CONFIG_KEY))); } catch { return cloneData(defaultConfig); } })();
+    let config = (() => {
+      try { return normalizeConfig(JSON.parse(localStorage.getItem(STORAGE_CONFIG_KEY))); }
+      catch { return cloneData(defaultConfig); }
+    })();
+
     const mainScreens = ["homeScreen", "quizScreen", "resultScreen", "authScreen"];
     function showScreen(id) {
       if (mainScreens.includes(id)) currentMainScreen = id;
       mainScreens.forEach(s => document.getElementById(s).classList.toggle("hidden", s !== id));
       updateAdminVisibilityUi(hasActiveAdminSession());
     }
+
     async function signInAdmin() {
       const email = document.getElementById("authEmail").value.trim() || QUICK_ADMIN_EMAIL;
       const password = document.getElementById("authPassword").value || "";
@@ -531,17 +538,20 @@
         showScreen("homeScreen");
         await loadAdminPanel();
       } catch (err) {
-        clearAdminSession(); updateAdminVisibilityUi(false);
+        clearAdminSession();
+        updateAdminVisibilityUi(false);
         errEl.textContent = `Giriş alınmadı: ${err?.message || "Şifrə yanlışdır."}`;
         errEl.classList.remove("hidden");
       } finally { loginBtn.disabled = false; }
     }
     function signOutAdmin() { stopAdminAutoRefresh(); clearAdminSession(); updateAdminVisibilityUi(false); applyConfigToHome(config); }
     function cancelAdminAuth() { showScreen(currentMainScreen === "authScreen" ? "homeScreen" : currentMainScreen); }
+
     async function openAdminModal() {
       const token = await refreshAdminTokenIfNeeded();
       if (token && hasActiveAdminSession()) {
-        updateAdminVisibilityUi(true); applyConfigToHome(config);
+        updateAdminVisibilityUi(true);
+        applyConfigToHome(config);
         try { await loadAdminPanel(); document.getElementById("adminScreen").scrollIntoView({ behavior: "smooth" }); return; }
         catch (err) { handleAuthError(err, { silent: true }); }
       }
@@ -557,17 +567,130 @@
       const closedBanner = document.getElementById("closedBanner");
       const previewBanner = document.getElementById("adminPreviewBanner");
       const startBtn = document.getElementById("startBtn");
+      const banner = document.getElementById("newRoundBanner");
+      banner.textContent = cfg.newQuestionNotice || DEFAULT_NEW_QUESTION_NOTICE;
+      banner.classList.toggle("gold-mode", cfg.noticeTheme !== "green");
+      banner.classList.toggle("hidden", !cfg.notifyNewQuestions);
+
       const adminCanTest = hasActiveAdminSession() && !cfg.isOpen;
       if (cfg.isOpen) { closedBanner.classList.add("hidden"); previewBanner.classList.add("hidden"); startBtn.disabled = false; }
       else if (adminCanTest) { closedBanner.classList.add("hidden"); previewBanner.classList.remove("hidden"); startBtn.disabled = false; }
       else { previewBanner.classList.add("hidden"); closedBanner.classList.remove("hidden"); startBtn.disabled = true; }
     }
     async function fetchRemoteConfig() {
-      try { const data = await dbGet("config", false); if (data) { const cfg = normalizeConfig(data); localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(cfg)); return cfg; } } catch {}
+      try {
+        const data = await dbGet("config", false);
+        if (data) {
+          const cfg = normalizeConfig(data);
+          localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(cfg));
+          return cfg;
+        }
+      } catch {}
       return config;
     }
     async function refreshHome() { applyConfigToHome(config); config = await fetchRemoteConfig(); applyConfigToHome(config); }
-    function goHome() { refreshHome(); showScreen("homeScreen"); }
+    function goHome() { stopAudio(); clearInterval(quizTimer); refreshHome(); showScreen("homeScreen"); }
+
+    function stopAudio() {
+      if (activeAudio) { activeAudio.pause(); activeAudio = null; }
+      document.getElementById("questionAudioStatus").textContent = "Səs hazır gözləyir";
+    }
+    function toggleQuestionAudio() {
+      const q = config.questions[quizIndex];
+      if (!q || !q.questionAudio) return;
+      if (activeAudio && !activeAudio.paused) { stopAudio(); return; }
+      stopAudio();
+      activeAudio = new Audio(q.questionAudio);
+      document.getElementById("questionAudioStatus").textContent = "Oxunur...";
+      activeAudio.play().catch(() => { document.getElementById("questionAudioStatus").textContent = "Səs tapılmadı"; });
+      activeAudio.onended = () => { document.getElementById("questionAudioStatus").textContent = "Bitdi"; };
+    }
+
+    function startQuiz() {
+      const name = cleanSpaces(document.getElementById("playerName").value);
+      const errEl = document.getElementById("homeErr");
+      errEl.classList.add("hidden");
+      if (name.split(" ").length < 2) {
+        errEl.textContent = "Zəhmət olmasa ad və soyadınızı tam daxil edin.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      quizIndex = 0; quizScore = 0; quizAnswers = [];
+      showScreen("quizScreen");
+      renderQuestion();
+    }
+    function renderQuestion() {
+      clearInterval(quizTimer);
+      stopAudio();
+      const q = config.questions[quizIndex];
+      if (!q) return finishQuiz();
+      document.getElementById("qProgress").textContent = `Sual ${quizIndex + 1} / ${config.questions.length}`;
+      document.getElementById("questionText").textContent = q.question;
+      document.getElementById("feedbackBox").classList.add("hidden");
+      document.getElementById("nextBtn").classList.add("hidden");
+      const box = document.getElementById("optionsBox");
+      box.innerHTML = "";
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn";
+        btn.textContent = `${LETTERS[idx]}. ${opt}`;
+        btn.onclick = () => selectAnswer(idx);
+        box.appendChild(btn);
+      });
+      quizRemaining = config.timeLimit;
+      document.getElementById("timerDisplay").textContent = `${quizRemaining} san`;
+      quizTimer = setInterval(() => {
+        quizRemaining -= 1;
+        document.getElementById("timerDisplay").textContent = `${quizRemaining} san`;
+        if (quizRemaining <= 0) { clearInterval(quizTimer); selectAnswer(-1); }
+      }, 1000);
+    }
+    function selectAnswer(choice) {
+      clearInterval(quizTimer);
+      const q = config.questions[quizIndex];
+      const isCorrect = choice === q.correct;
+      if (isCorrect) quizScore += 1;
+      quizAnswers.push({ question: q.question, chosen: choice, correct: q.correct, explanation: q.explanation, options: q.options });
+      const btns = document.querySelectorAll(".opt-btn");
+      btns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.correct) b.classList.add("correct");
+        else if (i === choice) b.classList.add("wrong");
+      });
+      const fb = document.getElementById("feedbackBox");
+      fb.innerHTML = `<strong>${isCorrect ? "✓ Düzgündür" : "✕ Yanlışdır"}</strong>${q.explanation ? `<div class="feedback-explanation">${escapeHtml(q.explanation)}</div>` : ""}`;
+      fb.classList.remove("hidden");
+      document.getElementById("nextBtn").classList.remove("hidden");
+    }
+    function nextQuestion() {
+      quizIndex += 1;
+      if (quizIndex < config.questions.length) renderQuestion();
+      else finishQuiz();
+    }
+    async function finishQuiz() {
+      stopAudio();
+      const name = cleanSpaces(document.getElementById("playerName").value);
+      const total = config.questions.length;
+      const dateStr = new Date().toISOString().slice(0, 10);
+      showScreen("resultScreen");
+      document.getElementById("finalScoreTitle").textContent = `${quizScore} / ${total} xal`;
+      document.getElementById("finalScoreSub").textContent = `${name} — nəticəniz emal olunur.`;
+      document.getElementById("reviewBox").innerHTML = quizAnswers.map((a, i) => `
+        <div class="review-card ${a.chosen === a.correct ? "is-correct" : "is-wrong"}">
+          <div class="review-q">${i + 1}. ${escapeHtml(a.question)}</div>
+          <div class="review-ans">Sizin cavab: ${a.chosen >= 0 ? escapeHtml(a.options[a.chosen]) : "Vaxt bitdi"}</div>
+          <div class="review-ans">Düzgün cavab: ${escapeHtml(a.options[a.correct])}</div>
+          ${a.explanation ? `<div class="review-exp">${escapeHtml(a.explanation)}</div>` : ""}
+        </div>
+      `).join("");
+      try {
+        await dbPost("scores", { name, score: quizScore, total, date: dateStr }, false);
+        const note = document.getElementById("syncStatusNote");
+        note.textContent = "✓ Nəticə bazada saxlanıldı.";
+        note.classList.remove("hidden");
+      } catch {}
+    }
 
     async function loadAdminPanel() {
       config = await fetchRemoteConfig();
@@ -577,19 +700,88 @@
       document.getElementById("adminNewQuestionNotice").value = config.newQuestionNotice;
       document.getElementById("adminNotifyNewQuestions").checked = config.notifyNewQuestions;
       document.getElementById("adminNoticeTheme").value = config.noticeTheme;
+      renderQuestionsEditorList();
       updateAdminVisibilityUi(true);
       await renderAdminLeaderboards();
     }
+
+    function switchEditorTarget(target) {
+      editorTarget = target === "staged" ? "staged" : "active";
+      document.getElementById("tabActiveQuestions").classList.toggle("active", editorTarget === "active");
+      document.getElementById("tabStagedQuestions").classList.toggle("active", editorTarget === "staged");
+      document.getElementById("stagedBanner").classList.toggle("hidden", editorTarget !== "staged");
+      document.getElementById("editorListLabel").textContent = editorTarget === "staged" ? "Gözləmədəki suallar" : "Aktiv tur sualları";
+      renderQuestionsEditorList();
+    }
+    function renderQuestionsEditorList() {
+      const list = editorTarget === "staged" ? config.stagedQuestions : config.questions;
+      document.getElementById("adminQTotal").textContent = String(list.length);
+      document.getElementById("adminQuestionsList").innerHTML = list.map((q, i) => `
+        <div class="q-item">
+          <span>${i + 1}. ${escapeHtml(q.question)}</span>
+          <button type="button" class="btn-small" onclick="removeQuestion(${i})">Sil</button>
+        </div>
+      `).join("") || `<div class="q-item">Sual yoxdur</div>`;
+    }
+    function addOrUpdateQuestion() {
+      const question = cleanSpaces(document.getElementById("adminQuestion").value);
+      const options = [0, 1, 2, 3].map(i => cleanSpaces(document.getElementById(`adminOpt${i}`).value));
+      if (!question || options.some(o => !o)) return;
+      const item = {
+        question,
+        options,
+        correct: Number(document.getElementById("adminCorrect").value) || 0,
+        questionAudio: cleanSpaces(document.getElementById("adminAudioPath").value),
+        explanationAudio: cleanSpaces(document.getElementById("adminExpAudioPath").value),
+        explanation: cleanSpaces(document.getElementById("adminExplanation").value)
+      };
+      if (editorTarget === "staged") config.stagedQuestions.push(item);
+      else config.questions.push(item);
+      renderQuestionsEditorList();
+      applyConfigToHome(config);
+    }
+    function removeQuestion(idx) {
+      if (editorTarget === "staged") config.stagedQuestions.splice(idx, 1);
+      else config.questions.splice(idx, 1);
+      renderQuestionsEditorList();
+      applyConfigToHome(config);
+    }
+
+    function populateDateFilter(scores) {
+      const sel = document.getElementById("filterParticipantDate");
+      const current = sel.value;
+      const dates = [...new Set(scores.map(s => s.date).filter(Boolean))].sort().reverse();
+      sel.innerHTML = `<option value="">Bütün tarixlər</option>` + dates.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+      if (dates.includes(current)) sel.value = current;
+    }
+    function applyDailyFilter() {
+      const q = cleanSpaces(document.getElementById("searchParticipantName").value).toLowerCase();
+      const d = document.getElementById("filterParticipantDate").value;
+      const filtered = latestAdminScores.filter(item => (!q || String(item.name || "").toLowerCase().includes(q)) && (!d || item.date === d));
+      document.getElementById("dailyFilterCount").textContent = `Göstərilir: ${filtered.length} / ${latestAdminScores.length}`;
+      const tbody = document.getElementById("adminLeaderboardBody");
+      tbody.innerHTML = filtered.length
+        ? filtered.map((item, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(item.name || "")}</td><td>${item.score}/${item.total}</td><td>${escapeHtml(item.date || "")}</td><td><button class="btn-small" onclick="allowReentry('${escapeHtml(item._key)}')">Sil</button></td></tr>`).join("")
+        : `<tr><td colspan="5">Nəticə yoxdur</td></tr>`;
+    }
+    function resetDailyFilter() {
+      document.getElementById("searchParticipantName").value = "";
+      document.getElementById("filterParticipantDate").value = "";
+      applyDailyFilter();
+    }
+
     async function renderAdminLeaderboards() {
       if (!hasActiveAdminSession()) return;
       const cumBody = document.getElementById("adminCumulativeBody");
-      const tbody = document.getElementById("adminLeaderboardBody");
       try {
         const data = await dbGet("scores", true);
         const scores = data && typeof data === "object" ? Object.entries(data).map(([k, v]) => ({ ...v, _key: k })) : [];
         latestAdminScores = scores;
-        tbody.innerHTML = scores.length ? scores.map((item, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(item.name)}</td><td>${item.score}/${item.total}</td><td>${escapeHtml(item.date || "")}</td><td><button class="btn-small" onclick="allowReentry('${escapeHtml(item._key)}')">Sil</button></td></tr>`).join("") : `<tr><td colspan="5">Nəticə yoxdur</td></tr>`;
-        cumBody.innerHTML = scores.length ? scores.map((item, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(item.name)}</td><td>${item.score}</td><td>1</td></tr>`).join("") : `<tr><td colspan="4">Nəticə yoxdur</td></tr>`;
+        populateDateFilter(scores);
+        applyDailyFilter();
+        cumBody.innerHTML = scores.length
+          ? scores.map((item, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(item.name || "")}</td><td>${item.score}</td><td>1</td></tr>`).join("")
+          : `<tr><td colspan="4">Nəticə yoxdur</td></tr>`;
       } catch (err) {
         if (handleAuthError(err, { silent: true })) return;
       }
@@ -622,20 +814,22 @@
         msg.classList.remove("hidden");
       } catch (err) { handleAuthError(err); }
     }
-    function applyDailyFilter() {}
-    function resetDailyFilter() {}
-    function previewNoticeThemeFromAdmin() {}
-    function previewNewRoundBanner() {}
-    function switchEditorTarget() {}
-    function loadNew14IntoStaged() {}
-    function testStagedQuestions() {}
-    function addOrUpdateQuestion() {}
-    function cancelEditQuestion() {}
-    function launchStagedRound() { saveAdminSettings(); }
-    function toggleQuestionAudio() {}
-    function nextQuestion() {}
-    function syncMuteFromAudioInput() {}
-    function toggleAudioInputByMute() {}
+    function previewNoticeThemeFromAdmin() {
+      const theme = document.getElementById("adminNoticeTheme").value;
+      document.getElementById("newRoundBanner").classList.toggle("gold-mode", theme !== "green");
+    }
+    function previewNewRoundBanner() {
+      const banner = document.getElementById("newRoundBanner");
+      banner.textContent = cleanSpaces(document.getElementById("adminNewQuestionNotice").value) || DEFAULT_NEW_QUESTION_NOTICE;
+      previewNoticeThemeFromAdmin();
+      banner.classList.remove("hidden");
+      banner.scrollIntoView({ behavior: "smooth" });
+    }
+    function launchStagedRound() {
+      config.questions = cloneData(config.stagedQuestions);
+      config.quizId = `tur_${Date.now()}`;
+      saveAdminSettings();
+    }
 
     async function initApp() {
       await refreshHome();
