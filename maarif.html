@@ -338,25 +338,28 @@
     }
 
     function getScoreTimestamp(item) {
-      if (!item || typeof item !== "object") return 0;
-      const created = Number(item.createdAt);
-      if (Number.isFinite(created) && created > 0) return created;
-      const rawDate = String(item.date || "").trim();
-      const isoMatch = rawDate.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/);
-      if (isoMatch) {
-        const [, y, m, d, hh = "00", mm = "00", ss = "00"] = isoMatch;
-        return new Date(Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm), Number(ss)).getTime();
-      }
-      const dmyMatch = rawDate.match(/^(\d{2})[./-](\d{2})[./-](\d{4})/);
-      if (dmyMatch) {
-        const [, d, m, y] = dmyMatch;
-        return new Date(Number(y), Number(m) - 1, Number(d)).getTime();
-      }
-      const parsed = Date.parse(rawDate);
-      return Number.isNaN(parsed) ? 0 : parsed;
-    }
+  if (!item || typeof item !== "object") return 0;
+  const created = Number(item.createdAt);
+  if (Number.isFinite(created) && created > 0) return created;
 
-    function sortScoresNewestFirst(scores) {
+  const rawDate = String(item.date || "").trim();
+  const dmyTimeMatch = rawDate.match(/^(\d{2})[./-](\d{2})[./-](\d{4})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/);
+  if (dmyTimeMatch) {
+    const [, d, m, y, hh = "00", mm = "00", ss = "00"] = dmyTimeMatch;
+    return new Date(Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm), Number(ss)).getTime();
+  }
+
+  const isoMatch = rawDate.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/);
+  if (isoMatch) {
+    const [, y, m, d, hh = "00", mm = "00", ss = "00"] = isoMatch;
+    return new Date(Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm), Number(ss)).getTime();
+  }
+
+  const parsed = Date.parse(rawDate);
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+  function sortScoresNewestFirst(scores) {
       return [...scores].sort((a, b) => {
         const diff = getScoreTimestamp(b) - getScoreTimestamp(a);
         if (diff !== 0) return diff;
@@ -364,7 +367,7 @@
       });
     }
 
-   function getAudioSrc(path, audioVersion = "") {
+  function getAudioSrc(path, audioVersion = "") {
   const clean = String(path || "").trim();
   if (!clean) return "";
   if (/^(https?:|data:|blob:)/i.test(clean)) return clean;
