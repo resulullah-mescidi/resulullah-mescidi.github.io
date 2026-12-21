@@ -1482,7 +1482,6 @@
   }
   return false;
 }
-    }
     async function dbGet(path, useAuthToken = false) {
       const url = await buildDbUrl(path, useAuthToken);
       const res = await fetch(url, { cache: "no-store" });
