@@ -112,18 +112,24 @@
     .opt-btn.correct { background: rgba(46, 125, 91, 0.32); border-color: #48b887; }
     .opt-btn.wrong { background: rgba(158, 59, 51, 0.32); border-color: #e0655a; }
     .feedback { margin-top: 14px; padding: 13px 15px; border-radius: 10px; font-size: 0.98rem; background: var(--card-2); border: 1px solid var(--border); }
+    .feedback-explanation { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); color: #f3e5c8; font-size: 0.96rem; line-height: 1.6; }
     .review-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; text-align: left; }
     .review-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 15px; }
     .review-card.is-correct { border-left: 4px solid #48b887; }
     .review-card.is-wrong { border-left: 4px solid #e0655a; }
+    .review-q { font-weight: 600; color: var(--text); margin-bottom: 8px; font-size: 1.02rem; }
+    .review-ans { font-size: 0.95rem; margin-bottom: 4px; }
+    .review-exp { margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: rgba(230, 195, 140, 0.08); color: #f3e5c8; font-size: 0.94rem; line-height: 1.55; }
     .q-list-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-top: 12px; margin-bottom: 14px; }
     .q-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 7px; border-bottom: 1px solid var(--border); font-size: 0.96rem; }
+    .q-item-actions { display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
     .filter-row { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 8px; margin-top: 10px; margin-bottom: 6px; align-items: center; }
     .filter-count { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
     .table-wrap { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.88rem; }
     th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
     th { color: var(--gold); font-size: 0.76rem; text-transform: uppercase; white-space: nowrap; }
+    .date-cell { white-space: nowrap; }
     .closed-banner { background: rgba(158, 59, 51, 0.2); border: 1px solid rgba(255, 130, 118, 0.4); color: #ffd1cc; padding: 13px 15px; border-radius: 12px; text-align: center; margin-bottom: 14px; font-size: 0.98rem; }
     .new-round-banner { display: flex; align-items: center; justify-content: center; gap: 10px; background: rgba(46, 125, 91, 0.22); border: 1px solid #48b887; color: #c8f7e1; padding: 13px 15px; border-radius: 12px; text-align: center; margin-bottom: 14px; font-size: 0.98rem; }
     .new-round-banner.gold-mode { background: rgba(230, 195, 140, 0.16); border-color: #ffd875; color: #fff0c2; }
@@ -241,6 +247,7 @@
           <span id="adminAudioTestStatus" style="font-size:0.88rem; color:#b9a892;">Səs hazırdır</span>
         </div>
         <div id="adminQuestionsList"></div>
+        <button id="testStagedBtn" class="btn-secondary hidden" type="button" onclick="testStagedQuestions()">🧪 Gözləmədəkiləri sınaqdan keçir</button>
       </div>
 
       <h3 id="editorHeading">Yeni sual əlavə et</h3>
@@ -252,10 +259,13 @@
       <label for="adminOpt3">Variant D</label><input type="text" id="adminOpt3" />
       <label for="adminCorrect">Düzgün variant</label>
       <select id="adminCorrect"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
-      <label for="adminAudioPath">Sual səsi (MP3)</label><input type="text" id="adminAudioPath" />
-      <label for="adminExpAudioPath">İzah səsi (MP3)</label><input type="text" id="adminExpAudioPath" />
+      <label for="adminAudioPath">Sual səsi (MP3)</label><input type="text" id="adminAudioPath" oninput="syncMuteFromAudioInput('question')" />
+      <label class="check-row"><input type="checkbox" id="adminMuteQuestionAudio" onchange="toggleAudioInputByMute('question')" /><span>Sual səsini bağla</span></label>
+      <label for="adminExpAudioPath">İzah səsi (MP3)</label><input type="text" id="adminExpAudioPath" oninput="syncMuteFromAudioInput('explanation')" />
+      <label class="check-row"><input type="checkbox" id="adminMuteExpAudio" onchange="toggleAudioInputByMute('explanation')" /><span>İzah səsini bağla</span></label>
       <label for="adminExplanation">Qısa izah</label><textarea id="adminExplanation" rows="2"></textarea>
       <button class="btn-secondary" type="button" id="addOrUpdateQBtn" onclick="addOrUpdateQuestion()">➕ Sualı əlavə et</button>
+      <button class="btn-secondary hidden" type="button" id="cancelEditQBtn" onclick="cancelEditQuestion()">Ləğv et</button>
       <button class="btn-primary" type="button" onclick="saveAdminSettings()">💾 Yadda saxla</button>
       <button class="btn-launch" type="button" onclick="launchStagedRound()">🚀 Yeni tur kimi işə sal</button>
       <div id="adminSaveMsg" class="msg-ok hidden"></div>
@@ -315,9 +325,53 @@
     };
 
     function cleanSpaces(str) { return String(str || "").trim().replace(/\s+/g, " "); }
+    function normalizePlayerKey(name) { return cleanSpaces(name).toLowerCase(); }
     function escapeHtml(str) {
       return String(str).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
     }
+
+    function getLocalDateKey(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getScoreTimestamp(item) {
+      if (!item || typeof item !== "object") return 0;
+      const created = Number(item.createdAt);
+      if (Number.isFinite(created) && created > 0) return created;
+      const rawDate = String(item.date || "").trim();
+      const isoMatch = rawDate.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/);
+      if (isoMatch) {
+        const [, y, m, d, hh = "00", mm = "00", ss = "00"] = isoMatch;
+        return new Date(Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm), Number(ss)).getTime();
+      }
+      const dmyMatch = rawDate.match(/^(\d{2})[./-](\d{2})[./-](\d{4})/);
+      if (dmyMatch) {
+        const [, d, m, y] = dmyMatch;
+        return new Date(Number(y), Number(m) - 1, Number(d)).getTime();
+      }
+      const parsed = Date.parse(rawDate);
+      return Number.isNaN(parsed) ? 0 : parsed;
+    }
+
+    function sortScoresNewestFirst(scores) {
+      return [...scores].sort((a, b) => {
+        const diff = getScoreTimestamp(b) - getScoreTimestamp(a);
+        if (diff !== 0) return diff;
+        return String(b._key || "").localeCompare(String(a._key || ""));
+      });
+    }
+
+    function getAudioSrc(path, audioVersion = "v1") {
+      const clean = String(path || "").trim();
+      if (!clean) return "";
+      if (/^(https?:|data:|blob:)/i.test(clean)) return clean;
+      const sep = clean.includes("?") ? "&" : "?";
+      return `${clean}${sep}v=${encodeURIComponent(audioVersion || "v1")}`;
+    }
+
     function sanitizeQuestionItem(q, idx = 0) {
       if (!q || typeof q !== "object") return null;
       const question = String(q.question || "").trim();
@@ -332,6 +386,7 @@
         explanation: String(q.explanation || q.izah || "").trim()
       };
     }
+
     function normalizeConfig(parsed) {
       if (!parsed || typeof parsed !== "object") return cloneData(defaultConfig);
       const qArr = Array.isArray(parsed.questions) ? parsed.questions.map((q, i) => sanitizeQuestionItem(q, i)).filter(Boolean) : [];
@@ -357,6 +412,9 @@
     let adminRefreshInFlight = false;
     let currentMainScreen = "homeScreen";
     let editorTarget = "active";
+    let editingIndex = -1;
+    let isTestMode = false;
+    let sessionQuestions = [];
     let quizIndex = 0;
     let quizScore = 0;
     let quizAnswers = [];
@@ -589,24 +647,51 @@
       return config;
     }
     async function refreshHome() { applyConfigToHome(config); config = await fetchRemoteConfig(); applyConfigToHome(config); }
-    function goHome() { stopAudio(); clearInterval(quizTimer); refreshHome(); showScreen("homeScreen"); }
+    function goHome() { stopAudio(); clearInterval(quizTimer); isTestMode = false; refreshHome(); showScreen("homeScreen"); }
 
     function stopAudio() {
       if (activeAudio) { activeAudio.pause(); activeAudio = null; }
       document.getElementById("questionAudioStatus").textContent = "Səs hazır gözləyir";
     }
-    function toggleQuestionAudio() {
-      const q = config.questions[quizIndex];
-      if (!q || !q.questionAudio) return;
+    function playAudioUrl(path, statusPrefix = "Səs") {
+      const src = getAudioSrc(path, config.audioVersion);
+      if (!src) {
+        document.getElementById("questionAudioStatus").textContent = `${statusPrefix} faylı bağlıdır`;
+        return;
+      }
       if (activeAudio && !activeAudio.paused) { stopAudio(); return; }
       stopAudio();
-      activeAudio = new Audio(q.questionAudio);
-      document.getElementById("questionAudioStatus").textContent = "Oxunur...";
-      activeAudio.play().catch(() => { document.getElementById("questionAudioStatus").textContent = "Səs tapılmadı"; });
-      activeAudio.onended = () => { document.getElementById("questionAudioStatus").textContent = "Bitdi"; };
+      activeAudio = new Audio(src);
+      document.getElementById("questionAudioStatus").textContent = `${statusPrefix} oxunur...`;
+      activeAudio.play().catch(() => {
+        document.getElementById("questionAudioStatus").textContent = `${statusPrefix} tapılmadı (404 / yol)`;
+      });
+      activeAudio.onended = () => {
+        document.getElementById("questionAudioStatus").textContent = `${statusPrefix} bitdi`;
+      };
+    }
+    function toggleQuestionAudio() {
+      const q = sessionQuestions[quizIndex];
+      playAudioUrl(q?.questionAudio, "Sual səsi");
     }
 
-    function startQuiz() {
+    async function hasAlreadyPlayedCurrentRound(playerName, quizId) {
+      const targetKey = normalizePlayerKey(playerName);
+      if (!targetKey || !quizId) return false;
+      try {
+        const data = await dbGet("scores", false);
+        if (!data || typeof data !== "object") return false;
+        return Object.values(data).some(item =>
+          item &&
+          normalizePlayerKey(item.name) === targetKey &&
+          String(item.quizId || "tur_aktiv_001") === String(quizId)
+        );
+      } catch {
+        return false;
+      }
+    }
+
+    async function startQuiz() {
       const name = cleanSpaces(document.getElementById("playerName").value);
       const errEl = document.getElementById("homeErr");
       errEl.classList.add("hidden");
@@ -615,16 +700,35 @@
         errEl.classList.remove("hidden");
         return;
       }
+      const alreadyPlayed = await hasAlreadyPlayedCurrentRound(name, config.quizId);
+      if (alreadyPlayed) {
+        errEl.textContent = "Bu ad və soyadla cari sual toplusunda artıq iştirak edilib.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      isTestMode = false;
+      sessionQuestions = cloneData(config.questions);
       quizIndex = 0; quizScore = 0; quizAnswers = [];
       showScreen("quizScreen");
       renderQuestion();
     }
+
+    function testStagedQuestions() {
+      const staged = (config.stagedQuestions || []).map((q, i) => sanitizeQuestionItem(q, i)).filter(Boolean);
+      if (!staged.length) { alert("Gözləmədə sınaq üçün sual yoxdur."); return; }
+      isTestMode = true;
+      sessionQuestions = cloneData(staged);
+      quizIndex = 0; quizScore = 0; quizAnswers = [];
+      showScreen("quizScreen");
+      renderQuestion();
+    }
+
     function renderQuestion() {
       clearInterval(quizTimer);
       stopAudio();
-      const q = config.questions[quizIndex];
+      const q = sessionQuestions[quizIndex];
       if (!q) return finishQuiz();
-      document.getElementById("qProgress").textContent = `Sual ${quizIndex + 1} / ${config.questions.length}`;
+      document.getElementById("qProgress").textContent = `${isTestMode ? "[Sınaq] " : ""}Sual ${quizIndex + 1} / ${sessionQuestions.length}`;
       document.getElementById("questionText").textContent = q.question;
       document.getElementById("feedbackBox").classList.add("hidden");
       document.getElementById("nextBtn").classList.add("hidden");
@@ -646,9 +750,10 @@
         if (quizRemaining <= 0) { clearInterval(quizTimer); selectAnswer(-1); }
       }, 1000);
     }
+
     function selectAnswer(choice) {
       clearInterval(quizTimer);
-      const q = config.questions[quizIndex];
+      const q = sessionQuestions[quizIndex];
       const isCorrect = choice === q.correct;
       if (isCorrect) quizScore += 1;
       quizAnswers.push({ question: q.question, chosen: choice, correct: q.correct, explanation: q.explanation, options: q.options });
@@ -659,23 +764,31 @@
         else if (i === choice) b.classList.add("wrong");
       });
       const fb = document.getElementById("feedbackBox");
-      fb.innerHTML = `<strong>${isCorrect ? "✓ Düzgündür" : "✕ Yanlışdır"}</strong>${q.explanation ? `<div class="feedback-explanation">${escapeHtml(q.explanation)}</div>` : ""}`;
+      const expAudioBtn = q.explanationAudio
+        ? `<div style="margin-top:8px;"><button type="button" class="btn-small" onclick="playAudioUrl('${escapeHtml(q.explanationAudio)}', 'İzah səsi')">🔊 İzahı dinlə</button></div>`
+        : "";
+      fb.innerHTML = `<strong>${isCorrect ? "✓ Düzgündür" : "✕ Yanlışdır"}</strong>${q.explanation ? `<div class="feedback-explanation">${escapeHtml(q.explanation)}</div>` : ""}${expAudioBtn}`;
       fb.classList.remove("hidden");
       document.getElementById("nextBtn").classList.remove("hidden");
     }
+
     function nextQuestion() {
       quizIndex += 1;
-      if (quizIndex < config.questions.length) renderQuestion();
+      if (quizIndex < sessionQuestions.length) renderQuestion();
       else finishQuiz();
     }
+
     async function finishQuiz() {
       stopAudio();
-      const name = cleanSpaces(document.getElementById("playerName").value);
-      const total = config.questions.length;
-      const dateStr = new Date().toISOString().slice(0, 10);
+      const name = cleanSpaces(document.getElementById("playerName").value) || "İdarəçi sınağı";
+      const total = sessionQuestions.length;
+      const now = new Date();
+      const dateStr = getLocalDateKey(now);
+      const createdAt = now.getTime();
+
       showScreen("resultScreen");
       document.getElementById("finalScoreTitle").textContent = `${quizScore} / ${total} xal`;
-      document.getElementById("finalScoreSub").textContent = `${name} — nəticəniz emal olunur.`;
+      document.getElementById("finalScoreSub").textContent = isTestMode ? `${name} — sınaq nəticəsi (bazaya yazılmadı).` : `${name} — nəticəniz emal olunur.`;
       document.getElementById("reviewBox").innerHTML = quizAnswers.map((a, i) => `
         <div class="review-card ${a.chosen === a.correct ? "is-correct" : "is-wrong"}">
           <div class="review-q">${i + 1}. ${escapeHtml(a.question)}</div>
@@ -684,12 +797,32 @@
           ${a.explanation ? `<div class="review-exp">${escapeHtml(a.explanation)}</div>` : ""}
         </div>
       `).join("");
+
+      const note = document.getElementById("syncStatusNote");
+      if (isTestMode) {
+        note.textContent = "ℹ Sınaq rejimi olduğu üçün nəticə ümumi siyahıya salınmadı.";
+        note.classList.remove("hidden");
+        return;
+      }
+
       try {
-        await dbPost("scores", { name, score: quizScore, total, date: dateStr }, false);
-        const note = document.getElementById("syncStatusNote");
+        await dbPost("scores", {
+          name,
+          normalizedName: normalizePlayerKey(name),
+          quizId: config.quizId,
+          score: quizScore,
+          total,
+          date: dateStr,
+          createdAt
+        }, false);
+        note.className = "msg-ok";
         note.textContent = "✓ Nəticə bazada saxlanıldı.";
         note.classList.remove("hidden");
-      } catch {}
+      } catch (err) {
+        note.className = "msg-err";
+        note.textContent = `Nəticə bazaya yazılmadı: ${err?.message || "xəta"}`;
+        note.classList.remove("hidden");
+      }
     }
 
     async function loadAdminPanel() {
@@ -707,22 +840,90 @@
 
     function switchEditorTarget(target) {
       editorTarget = target === "staged" ? "staged" : "active";
+      editingIndex = -1;
       document.getElementById("tabActiveQuestions").classList.toggle("active", editorTarget === "active");
       document.getElementById("tabStagedQuestions").classList.toggle("active", editorTarget === "staged");
       document.getElementById("stagedBanner").classList.toggle("hidden", editorTarget !== "staged");
+      document.getElementById("testStagedBtn").classList.toggle("hidden", editorTarget !== "staged");
       document.getElementById("editorListLabel").textContent = editorTarget === "staged" ? "Gözləmədəki suallar" : "Aktiv tur sualları";
+      cancelEditQuestion();
       renderQuestionsEditorList();
     }
+
     function renderQuestionsEditorList() {
       const list = editorTarget === "staged" ? config.stagedQuestions : config.questions;
       document.getElementById("adminQTotal").textContent = String(list.length);
       document.getElementById("adminQuestionsList").innerHTML = list.map((q, i) => `
         <div class="q-item">
-          <span>${i + 1}. ${escapeHtml(q.question)}</span>
-          <button type="button" class="btn-small" onclick="removeQuestion(${i})">Sil</button>
+          <div>
+            <div>${i + 1}. ${escapeHtml(q.question)}</div>
+            <div style="font-size:0.8rem; color:#b9a892;">Səs: ${escapeHtml(q.questionAudio || "yoxdur")} | İzah səsi: ${escapeHtml(q.explanationAudio || "yoxdur")}</div>
+          </div>
+          <div class="q-item-actions">
+            <button type="button" class="btn-small" onclick="editQuestion(${i})">Düzəlt</button>
+            <button type="button" class="btn-small" onclick="removeQuestion(${i})">Sil</button>
+          </div>
         </div>
       `).join("") || `<div class="q-item">Sual yoxdur</div>`;
     }
+
+    function syncMuteFromAudioInput(kind) {
+      if (kind === "question") {
+        const val = document.getElementById("adminAudioPath").value.trim();
+        document.getElementById("adminMuteQuestionAudio").checked = !val;
+      } else {
+        const val = document.getElementById("adminExpAudioPath").value.trim();
+        document.getElementById("adminMuteExpAudio").checked = !val;
+      }
+    }
+
+    function toggleAudioInputByMute(kind) {
+      if (kind === "question") {
+        const muted = document.getElementById("adminMuteQuestionAudio").checked;
+        const inp = document.getElementById("adminAudioPath");
+        if (muted) inp.value = "";
+        else if (!inp.value.trim()) inp.value = `./sual${editingIndex >= 0 ? editingIndex + 1 : 1}.mp3`;
+      } else {
+        const muted = document.getElementById("adminMuteExpAudio").checked;
+        const inp = document.getElementById("adminExpAudioPath");
+        if (muted) inp.value = "";
+        else if (!inp.value.trim()) inp.value = `./izah${editingIndex >= 0 ? editingIndex + 1 : 1}.mp3`;
+      }
+    }
+
+    function editQuestion(idx) {
+      const list = editorTarget === "staged" ? config.stagedQuestions : config.questions;
+      const q = list[idx];
+      if (!q) return;
+      editingIndex = idx;
+      document.getElementById("editorHeading").textContent = `Sualı düzəlt (#${idx + 1})`;
+      document.getElementById("adminQuestion").value = q.question;
+      [0, 1, 2, 3].forEach(i => { document.getElementById(`adminOpt${i}`).value = q.options[i] || ""; });
+      document.getElementById("adminCorrect").value = String(q.correct);
+      document.getElementById("adminAudioPath").value = q.questionAudio || "";
+      document.getElementById("adminExpAudioPath").value = q.explanationAudio || "";
+      document.getElementById("adminExplanation").value = q.explanation || "";
+      syncMuteFromAudioInput("question");
+      syncMuteFromAudioInput("explanation");
+      document.getElementById("addOrUpdateQBtn").textContent = "✓ Sualı yenilə";
+      document.getElementById("cancelEditQBtn").classList.remove("hidden");
+    }
+
+    function cancelEditQuestion() {
+      editingIndex = -1;
+      document.getElementById("editorHeading").textContent = "Yeni sual əlavə et";
+      document.getElementById("adminQuestion").value = "";
+      [0, 1, 2, 3].forEach(i => { document.getElementById(`adminOpt${i}`).value = ""; });
+      document.getElementById("adminCorrect").value = "0";
+      document.getElementById("adminAudioPath").value = "";
+      document.getElementById("adminExpAudioPath").value = "";
+      document.getElementById("adminExplanation").value = "";
+      document.getElementById("adminMuteQuestionAudio").checked = false;
+      document.getElementById("adminMuteExpAudio").checked = false;
+      document.getElementById("addOrUpdateQBtn").textContent = "➕ Sualı əlavə et";
+      document.getElementById("cancelEditQBtn").classList.add("hidden");
+    }
+
     function addOrUpdateQuestion() {
       const question = cleanSpaces(document.getElementById("adminQuestion").value);
       const options = [0, 1, 2, 3].map(i => cleanSpaces(document.getElementById(`adminOpt${i}`).value));
@@ -731,18 +932,22 @@
         question,
         options,
         correct: Number(document.getElementById("adminCorrect").value) || 0,
-        questionAudio: cleanSpaces(document.getElementById("adminAudioPath").value),
-        explanationAudio: cleanSpaces(document.getElementById("adminExpAudioPath").value),
+        questionAudio: document.getElementById("adminMuteQuestionAudio").checked ? "" : cleanSpaces(document.getElementById("adminAudioPath").value),
+        explanationAudio: document.getElementById("adminMuteExpAudio").checked ? "" : cleanSpaces(document.getElementById("adminExpAudioPath").value),
         explanation: cleanSpaces(document.getElementById("adminExplanation").value)
       };
-      if (editorTarget === "staged") config.stagedQuestions.push(item);
-      else config.questions.push(item);
+      const list = editorTarget === "staged" ? config.stagedQuestions : config.questions;
+      if (editingIndex >= 0 && editingIndex < list.length) list[editingIndex] = item;
+      else list.push(item);
+      cancelEditQuestion();
       renderQuestionsEditorList();
       applyConfigToHome(config);
     }
+
     function removeQuestion(idx) {
-      if (editorTarget === "staged") config.stagedQuestions.splice(idx, 1);
-      else config.questions.splice(idx, 1);
+      const list = editorTarget === "staged" ? config.stagedQuestions : config.questions;
+      list.splice(idx, 1);
+      if (editingIndex === idx) cancelEditQuestion();
       renderQuestionsEditorList();
       applyConfigToHome(config);
     }
@@ -750,20 +955,41 @@
     function populateDateFilter(scores) {
       const sel = document.getElementById("filterParticipantDate");
       const current = sel.value;
-      const dates = [...new Set(scores.map(s => s.date).filter(Boolean))].sort().reverse();
+      const dateMap = new Map();
+      scores.forEach(s => {
+        const ts = getScoreTimestamp(s);
+        const key = getLocalDateKey(new Date(ts || Date.now()));
+        const label = String(s.date || "").slice(0, 10) || key;
+        if (!dateMap.has(label) || dateMap.get(label) < ts) dateMap.set(label, ts);
+      });
+      const dates = [...dateMap.entries()].sort((a, b) => b[1] - a[1]).map(([label]) => label);
       sel.innerHTML = `<option value="">Bütün tarixlər</option>` + dates.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
       if (dates.includes(current)) sel.value = current;
     }
+
     function applyDailyFilter() {
       const q = cleanSpaces(document.getElementById("searchParticipantName").value).toLowerCase();
       const d = document.getElementById("filterParticipantDate").value;
-      const filtered = latestAdminScores.filter(item => (!q || String(item.name || "").toLowerCase().includes(q)) && (!d || item.date === d));
+      const filtered = sortScoresNewestFirst(
+        latestAdminScores.filter(item => {
+          const nameMatch = !q || String(item.name || "").toLowerCase().includes(q);
+          const itemDate = String(item.date || "").slice(0, 10);
+          const dateMatch = !d || itemDate === d;
+          return nameMatch && dateMatch;
+        })
+      );
       document.getElementById("dailyFilterCount").textContent = `Göstərilir: ${filtered.length} / ${latestAdminScores.length}`;
       const tbody = document.getElementById("adminLeaderboardBody");
       tbody.innerHTML = filtered.length
-        ? filtered.map((item, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(item.name || "")}</td><td>${item.score}/${item.total}</td><td>${escapeHtml(item.date || "")}</td><td><button class="btn-small" onclick="allowReentry('${escapeHtml(item._key)}')">Sil</button></td></tr>`).join("")
+        ? filtered.map((item, i) => {
+            const ts = getScoreTimestamp(item);
+            const timePart = ts ? new Date(ts).toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" }) : "";
+            const dateLabel = `${escapeHtml(item.date || "")}${timePart ? ` <span style="color:#b9a892;">${timePart}</span>` : ""}`;
+            return `<tr><td>${i + 1}</td><td>${escapeHtml(item.name || "")}</td><td>${item.score}/${item.total}</td><td class="date-cell">${dateLabel}</td><td><button class="btn-small" onclick="allowReentry('${escapeHtml(item._key)}')">Sil</button></td></tr>`;
+          }).join("")
         : `<tr><td colspan="5">Nəticə yoxdur</td></tr>`;
     }
+
     function resetDailyFilter() {
       document.getElementById("searchParticipantName").value = "";
       document.getElementById("filterParticipantDate").value = "";
@@ -775,17 +1001,32 @@
       const cumBody = document.getElementById("adminCumulativeBody");
       try {
         const data = await dbGet("scores", true);
-        const scores = data && typeof data === "object" ? Object.entries(data).map(([k, v]) => ({ ...v, _key: k })) : [];
+        const scores = data && typeof data === "object"
+          ? sortScoresNewestFirst(Object.entries(data).map(([k, v]) => ({ ...v, _key: k })))
+          : [];
         latestAdminScores = scores;
         populateDateFilter(scores);
         applyDailyFilter();
-        cumBody.innerHTML = scores.length
-          ? scores.map((item, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(item.name || "")}</td><td>${item.score}</td><td>1</td></tr>`).join("")
+
+        const cumulativeMap = new Map();
+        scores.forEach(item => {
+          const cleanName = cleanSpaces(item.name || "Adsız");
+          const key = normalizePlayerKey(cleanName);
+          const prev = cumulativeMap.get(key) || { name: cleanName, score: 0, count: 0, lastTs: 0 };
+          prev.score += Number(item.score) || 0;
+          prev.count += 1;
+          prev.lastTs = Math.max(prev.lastTs, getScoreTimestamp(item));
+          cumulativeMap.set(key, prev);
+        });
+        const cumulativeList = [...cumulativeMap.values()].sort((a, b) => (b.score - a.score) || (b.lastTs - a.lastTs));
+        cumBody.innerHTML = cumulativeList.length
+          ? cumulativeList.map((item, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(item.name)}</td><td>${item.score}</td><td>${item.count}</td></tr>`).join("")
           : `<tr><td colspan="4">Nəticə yoxdur</td></tr>`;
       } catch (err) {
         if (handleAuthError(err, { silent: true })) return;
       }
     }
+
     async function allowReentry(key) {
       if (!key || !confirm("Silinsin?")) return;
       try { await dbDelete(`scores/${key}`, true); await renderAdminLeaderboards(); } catch (err) { handleAuthError(err); }
@@ -794,8 +1035,9 @@
       if (!confirm("Hamısı silinsin?")) return;
       try { await dbDelete("scores", true); await renderAdminLeaderboards(); } catch (err) { handleAuthError(err); }
     }
+
     async function saveAdminSettings() {
-      const updated = {
+      const updated = normalizeConfig({
         ...config,
         isOpen: document.getElementById("adminStatus").value === "open",
         autoCloseTime: document.getElementById("adminAutoCloseTime").value || "23:59",
@@ -803,7 +1045,7 @@
         newQuestionNotice: cleanSpaces(document.getElementById("adminNewQuestionNotice").value) || DEFAULT_NEW_QUESTION_NOTICE,
         notifyNewQuestions: document.getElementById("adminNotifyNewQuestions").checked,
         noticeTheme: document.getElementById("adminNoticeTheme").value
-      };
+      });
       try {
         await dbPut("config", updated, true);
         config = updated;
@@ -814,6 +1056,37 @@
         msg.classList.remove("hidden");
       } catch (err) { handleAuthError(err); }
     }
+
+    async function launchStagedRound() {
+      const staged = (config.stagedQuestions || []).map((q, i) => sanitizeQuestionItem(q, i)).filter(Boolean);
+      if (!staged.length) { alert("Gözləmədə aktiv tura keçiriləcək sual yoxdur."); return; }
+      const now = Date.now();
+      const updated = normalizeConfig({
+        ...config,
+        quizId: `tur_${now}`,
+        updateTag: `round_${now}`,
+        audioVersion: `v_${now}`,
+        isOpen: document.getElementById("adminStatus").value === "open",
+        autoCloseTime: document.getElementById("adminAutoCloseTime").value || "23:59",
+        timeLimit: Number(document.getElementById("adminTime").value) || 35,
+        newQuestionNotice: cleanSpaces(document.getElementById("adminNewQuestionNotice").value) || DEFAULT_NEW_QUESTION_NOTICE,
+        notifyNewQuestions: document.getElementById("adminNotifyNewQuestions").checked,
+        noticeTheme: document.getElementById("adminNoticeTheme").value,
+        questions: cloneData(staged),
+        stagedQuestions: cloneData(staged)
+      });
+      try {
+        await dbPut("config", updated, true);
+        config = updated;
+        localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(updated));
+        applyConfigToHome(updated);
+        switchEditorTarget("active");
+        const msg = document.getElementById("adminSaveMsg");
+        msg.textContent = `✓ Yeni tur işə salındı (${updated.questions.length} sual, ID: ${updated.quizId}).`;
+        msg.classList.remove("hidden");
+      } catch (err) { handleAuthError(err); }
+    }
+
     function previewNoticeThemeFromAdmin() {
       const theme = document.getElementById("adminNoticeTheme").value;
       document.getElementById("newRoundBanner").classList.toggle("gold-mode", theme !== "green");
@@ -824,11 +1097,6 @@
       previewNoticeThemeFromAdmin();
       banner.classList.remove("hidden");
       banner.scrollIntoView({ behavior: "smooth" });
-    }
-    function launchStagedRound() {
-      config.questions = cloneData(config.stagedQuestions);
-      config.quizId = `tur_${Date.now()}`;
-      saveAdminSettings();
     }
 
     async function initApp() {
