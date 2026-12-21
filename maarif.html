@@ -1469,19 +1469,19 @@
       }
       return url;
     }
-   function handleAuthError(səhv, { silent = false } = {}) {
-  if (səhv && (səhv.message === "AUTH_REQUIRED" || səhv.mesaj === "AVTORİZASİYA_TƏLƏB OLUNUR")) {
-    stopAdminAutoRefresh();
-    clearAdminSession();
-    updateAdminVisibilityUi(false);
-    if (!silent) {
-     alert("İdarəçi sessiyası bitib. Zəhmət olmasa yenidən daxil olun.");
-      openAdminModal();
+    function handleAuthError(err, { silent = false } = {}) {
+      if (err && (err.message === "AUTH_REQUIRED" || err.mesaj === "AVTORİZASİYA_TƏLƏB OLUNUR")) {
+        stopAdminAutoRefresh();
+        clearAdminSession();
+        updateAdminVisibilityUi(false);
+        if (!silent) {
+          alert("İdarəçi sessiyası bitib. Zəhmət olmasa yenidən daxil olun.");
+          openAdminModal();
+        }
+        return true;
+      }
+      return false;
     }
-    return true;
-  }
-  return false;
-}
     async function dbGet(path, useAuthToken = false) {
       const url = await buildDbUrl(path, useAuthToken);
       const res = await fetch(url, { cache: "no-store" });
@@ -2469,7 +2469,7 @@
       try {
         scores = await fetchAdminScoresWithKeys();
       } catch (err) {
-        if (handleAuthError(err)) return;
+        if (handleAuthError(err, { silent: true })) return;
         cumBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#ff9c92;">Nəticələri oxumaq mümkün olmadı</td></tr>`;
         tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#ff9c92;">Nəticələri oxumaq mümkün olmadı</td></tr>`;
         return;
@@ -2541,7 +2541,11 @@
       if (token) {
         updateAdminVisibilityUi(true);
         applyConfigToHome(config);
-        await loadAdminPanel();
+        try {
+          await loadAdminPanel();
+        } catch (err) {
+          handleAuthError(err, { silent: true });
+        }
       } else {
         updateAdminVisibilityUi(false);
       }
