@@ -1469,16 +1469,19 @@
       }
       return url;
     }
-    function handleAuthError(err) {
-      if (err && err.message === "AUTH_REQUIRED") {
-        stopAdminAutoRefresh();
-        clearAdminSession();
-        updateAdminVisibilityUi(false);
-        alert("İdarəçi sessiyası bitib. Zəhmət olmasa yenidən daxil olun.");
-        openAdminModal();
-        return true;
-      }
-      return false;
+   function handleAuthError(səhv, { silent = false } = {}) {
+  if (səhv && (səhv.message === "AUTH_REQUIRED" || səhv.mesaj === "AVTORİZASİYA_TƏLƏB OLUNUR")) {
+    stopAdminAutoRefresh();
+    clearAdminSession();
+    updateAdminVisibilityUi(false);
+    if (!silent) {
+     alert("İdarəçi sessiyası bitib. Zəhmət olmasa yenidən daxil olun.");
+      openAdminModal();
+    }
+    return true;
+  }
+  return false;
+}
     }
     async function dbGet(path, useAuthToken = false) {
       const url = await buildDbUrl(path, useAuthToken);
