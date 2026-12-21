@@ -98,11 +98,21 @@
       font-size: 0.98rem;
       margin-bottom: 16px;
     }
+    .mode-switch {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
       margin-bottom: 14px;
+    }
+    .summary-grid.single-col {
+      grid-template-columns: 1fr;
     }
     .summary-box {
       background: var(--card-2);
@@ -456,15 +466,20 @@
       <button class="admin-btn" id="topAdminBtn" type="button" onclick="toggleAdminBox()">🔒 İdarəçi</button>
     </div>
     <section class="card">
-      <h1>Miladi və Hicri Təqvim</h1>
-      <p class="subtitle">Gündəlik tarix, hicri-qəməri əlamətdar günlər və Azərbaycanın milli tarixləri</p>
-      <div class="summary-grid">
-        <div class="summary-box">
+      <h1 id="pageTitle">Miladi və Hicri Təqvim</h1>
+      <p class="subtitle" id="pageSubtitle">Gündəlik tarix, hicri-qəməri əlamətdar günlər və Azərbaycanın milli tarixləri</p>
+      <div class="mode-switch" role="tablist" aria-label="Təqvim rejimi">
+        <button type="button" class="btn-pill active" data-mode="all" onclick="setCalendarMode('all')">Hamısı</button>
+        <button type="button" class="btn-pill" data-mode="gregorian" onclick="setCalendarMode('gregorian')">📅 Miladi təqvimi</button>
+        <button type="button" class="btn-pill" data-mode="hijri" onclick="setCalendarMode('hijri')">🌙 Hicri təqvimi</button>
+      </div>
+      <div class="summary-grid" id="summaryGrid">
+        <div class="summary-box" id="gregorianSummaryBox">
           <div class="summary-label">Miladi Tarix</div>
           <div class="summary-val" id="gregorianDateDisplay">—</div>
           <div class="summary-sub" id="clockDisplay">—</div>
         </div>
-        <div class="summary-box">
+        <div class="summary-box" id="hijriSummaryBox">
           <div class="summary-label">Hicri Tarix</div>
           <div class="summary-val" id="hijriDateDisplay">—</div>
           <div class="summary-sub" id="hijriNoteDisplay">Qəməri təqvim</div>
@@ -484,8 +499,8 @@
       </div>
     </section>
     <section class="card">
-      <h2>Əlamətdar Günlər (Mövlud, Vəfat, Bayram və Milli Tarixlər)</h2>
-      <div class="filter-row">
+      <h2 id="eventsSectionTitle">Əlamətdar Günlər (Mövlud, Vəfat, Bayram və Milli Tarixlər)</h2>
+      <div class="filter-row" id="filterRow">
         <button type="button" class="btn-pill active" data-filter="all" onclick="setEventFilter('all')">Hamısı</button>
         <button type="button" class="btn-pill" data-filter="milli" onclick="setEventFilter('milli')">Milli tarixlər</button>
         <button type="button" class="btn-pill" data-filter="mövlud" onclick="setEventFilter('mövlud')">Mövlud</button>
@@ -719,9 +734,83 @@
       hijriOffset: 0,
       events: DEFAULT_EVENTS.map(e => ({ ...e }))
     };
+    let calendarMode = "all";
     let eventFilter = "all";
     let bannerDuaOpen = false;
     let activeBannerEvents = [];
+
+    function detectInitialMode() {
+      const params = new URLSearchParams(window.location.search);
+      const only = (params.get("only") || "").toLowerCase();
+      const tab = (params.get("tab") || "").toLowerCase();
+      const hash = (window.location.hash || "").replace("#", "").toLowerCase();
+      const raw = only || tab || hash;
+      if (raw === "gregorian" || raw === "miladi") return "gregorian";
+      if (raw === "hijri" || raw === "hicri") return "hijri";
+      return "all";
+    }
+
+    function applyModeChrome() {
+      const grid = document.getElementById("summaryGrid");
+      const gregBox = document.getElementById("gregorianSummaryBox");
+      const hijriBox = document.getElementById("hijriSummaryBox");
+      const titleEl = document.getElementById("pageTitle");
+      const subEl = document.getElementById("pageSubtitle");
+      const secTitle = document.getElementById("eventsSectionTitle");
+
+      document.querySelectorAll(".btn-pill[data-mode]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === calendarMode);
+      });
+
+      const isGregOnly = calendarMode === "gregorian";
+      const isHijriOnly = calendarMode === "hijri";
+
+      gregBox.classList.toggle("hidden", isHijriOnly);
+      hijriBox.classList.toggle("hidden", isGregOnly);
+      grid.classList.toggle("single-col", isGregOnly || isHijriOnly);
+
+      if (isGregOnly) {
+        titleEl.textContent = "Miladi Təqvim";
+        subEl.textContent = "Yalnız Miladi tarix və Azərbaycanın milli əlamətdar günləri";
+        secTitle.textContent = "Milli Tarixlər (Miladi)";
+      } else if (isHijriOnly) {
+        titleEl.textContent = "Hicri Təqvim";
+        subEl.textContent = "Yalnız Hicri-qəməri tarix, mövlud, şəhadət və bayram günləri";
+        secTitle.textContent = "Hicri Əlamətdar Günlər (Mövlud, Vəfat / Şəhadət, Bayram)";
+      } else {
+        titleEl.textContent = "Miladi və Hicri Təqvim";
+        subEl.textContent = "Gündəlik tarix, hicri-qəməri əlamətdar günlər və Azərbaycanın milli tarixləri";
+        secTitle.textContent = "Əlamətdar Günlər (Mövlud, Vəfat, Bayram və Milli Tarixlər)";
+      }
+
+      document.querySelectorAll("#filterRow .btn-pill[data-filter]").forEach(btn => {
+        const f = btn.dataset.filter;
+        if (f === "all") {
+          btn.classList.remove("hidden");
+        } else if (isGregOnly) {
+          btn.classList.toggle("hidden", f !== "milli");
+        } else if (isHijriOnly) {
+          btn.classList.toggle("hidden", f === "milli");
+        } else {
+          btn.classList.remove("hidden");
+        }
+      });
+
+      if (isGregOnly && eventFilter !== "all" && eventFilter !== "milli") {
+        eventFilter = "all";
+      }
+      if (isHijriOnly && eventFilter === "milli") {
+        eventFilter = "all";
+      }
+    }
+
+    function setCalendarMode(mode) {
+      calendarMode = mode;
+      applyModeChrome();
+      renderDates();
+      renderEvents();
+    }
+
     function escapeHtml(str) {
       return String(str || "")
         .replaceAll("&", "&amp;")
@@ -737,7 +826,10 @@
       const adminActive = isAuthorizedAdmin(currentUser);
       return calState.events.filter(ev => {
         const published = ev.isPublished !== false;
-        return adminActive ? true : published;
+        if (!adminActive && !published) return false;
+        if (calendarMode === "gregorian") return ev.category === "milli";
+        if (calendarMode === "hijri") return ev.category !== "milli";
+        return true;
       });
     }
     function formatDotDate(dateObj) {
@@ -760,6 +852,12 @@
     function resolveEventDateLine(ev) {
       const hijriText = String(ev.hijri || "").trim();
       const gregText = resolveEventGregorian(ev);
+      if (calendarMode === "gregorian") {
+        return gregText || hijriText;
+      }
+      if (calendarMode === "hijri") {
+        return hijriText || gregText;
+      }
       if (hijriText && gregText && hijriText.toLowerCase() !== gregText.toLowerCase()) {
         return `${hijriText} – ${gregText}`;
       }
@@ -815,18 +913,21 @@
         sourceLabel: "Qəməri təqvim"
       };
     }
+    function matchesEventForDate(ev, dateObj, hInfo) {
+      const gregShort = `${dateObj.getDate()} ${dateObj.toLocaleDateString("az-AZ", { month: "long" })}`.toLowerCase();
+      const hijriMatch = String(ev.hijri || "").trim().toLowerCase() === hInfo.shortDayMonth;
+      const gregHint = resolveEventGregorian(ev).toLowerCase();
+      const gregMatch = gregHint && gregHint.startsWith(gregShort);
+      if (calendarMode === "gregorian") return Boolean(gregMatch);
+      if (calendarMode === "hijri") return Boolean(hijriMatch);
+      return Boolean(hijriMatch || gregMatch);
+    }
     function findNextUpcomingEvent(now, visibleEvents) {
       const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      for (let offset = 1; offset <= 45; offset++) {
+      for (let offset = 1; offset <= 120; offset++) {
         const candidateDate = new Date(startOfToday.getTime() + offset * 86400000);
         const hInfo = getHijriForDate(candidateDate, calState.hijriOffset);
-        const gregShort = `${candidateDate.getDate()} ${candidateDate.toLocaleDateString("az-AZ", { month: "long" })}`.toLowerCase();
-        const matches = visibleEvents.filter(ev => {
-          const hijriMatch = String(ev.hijri || "").trim().toLowerCase() === hInfo.shortDayMonth;
-          const gregHint = resolveEventGregorian(ev).toLowerCase();
-          const gregMatch = gregHint && gregHint.startsWith(gregShort);
-          return hijriMatch || gregMatch;
-        });
+        const matches = visibleEvents.filter(ev => matchesEventForDate(ev, candidateDate, hInfo));
         if (matches.length) {
           return { daysLeft: offset, events: matches, date: candidateDate };
         }
@@ -872,13 +973,7 @@
           ? hInfo.sourceLabel
           : `${hInfo.sourceLabel} (${calState.hijriOffset > 0 ? "+" : ""}${calState.hijriOffset} gün düzəliş)`;
       const visibleEvents = getVisibleEvents();
-      const todayGregShort = `${now.getDate()} ${now.toLocaleDateString("az-AZ", { month: "long" })}`.toLowerCase();
-      const todayMatches = visibleEvents.filter(ev => {
-        const hijriMatch = String(ev.hijri || "").trim().toLowerCase() === hInfo.shortDayMonth;
-        const gregHint = resolveEventGregorian(ev).toLowerCase();
-        const gregMatch = gregHint && gregHint.startsWith(todayGregShort);
-        return hijriMatch || gregMatch;
-      });
+      const todayMatches = visibleEvents.filter(ev => matchesEventForDate(ev, now, hInfo));
       const banner = document.getElementById("todayEventBanner");
       const headline = document.getElementById("bannerHeadline");
       const countdownEl = document.getElementById("bannerCountdown");
@@ -889,7 +984,10 @@
         headline.innerHTML = `✦ <strong>Bugünkü əlamətdar gün:</strong> ${todayMatches.map(e => escapeHtml(e.title)).join(" • ")} ✦`;
         const nextInfo = findNextUpcomingEvent(now, visibleEvents);
         if (nextInfo) {
-          countdownEl.textContent = `⏳ Növbəti əlamətdar günə ${nextInfo.daysLeft} gün qalıb (${nextInfo.events[0].hijri})`;
+          const nextDateLabel = calendarMode === "gregorian"
+            ? resolveEventGregorian(nextInfo.events[0]) || nextInfo.events[0].hijri
+            : nextInfo.events[0].hijri;
+          countdownEl.textContent = `⏳ Növbəti əlamətdar günə ${nextInfo.daysLeft} gün qalıb (${nextDateLabel})`;
           countdownEl.classList.remove("hidden");
         } else {
           countdownEl.classList.add("hidden");
@@ -914,7 +1012,7 @@
       }
     }
     function renderEvents() {
-      document.querySelectorAll(".btn-pill[data-filter]").forEach(btn => {
+      document.querySelectorAll("#filterRow .btn-pill[data-filter]").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.filter === eventFilter);
       });
       const visibleEvents = getVisibleEvents();
@@ -1156,6 +1254,7 @@
       renderEvents();
     });
     Object.assign(window, {
+      setCalendarMode,
       setEventFilter,
       toggleBannerDua,
       toggleAdminBox,
@@ -1166,6 +1265,8 @@
       toggleEventPublish,
       deleteCalendarEvent
     });
+    calendarMode = detectInitialMode();
+    applyModeChrome();
     loadCalendarState();
     setInterval(renderDates, 1000);
   </script>
