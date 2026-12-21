@@ -473,12 +473,21 @@
       return url;
     }
     async function dbGet(path, useAuthToken = false) {
-      const url = await buildDbUrl(path, useAuthToken);
-      const res = await fetch(url, { cache: "no-store" });
-      if (res.status === 401 && useAuthToken) { clearAdminSession(); const e = new Error("AUTH_REQUIRED"); e.status = 401; throw e; }
-      if (!res.ok) { const errJson = await res.json().catch(() => ({})); const e = new Error(errJson.error || `DB (${res.status})`); e.status = res.status; throw e; }
-      return await res.json();
-    }
+  const url = await buildDbUrl(path, useAuthToken);
+  const res = await fetch(url, { cache: "no-store" });
+  if (res.status === 401 && useAuthToken) {
+    const e = new Error("AUTH_REQUIRED");
+    e.status = 401;
+    throw e;
+  }
+  if (!res.ok) {
+    const errJson = await res.json().catch(() => ({}));
+    const e = new Error(errJson.error || `DB (${res.status})`);
+    e.status = res.status;
+    throw e;
+  }
+  return await res.json();
+}
     async function dbPut(path, data, useAuthToken = false) {
       const url = await buildDbUrl(path, useAuthToken);
       const res = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
