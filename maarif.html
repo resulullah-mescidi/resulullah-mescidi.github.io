@@ -975,7 +975,7 @@
       return JSON.parse(JSON.stringify(obj));
     }
     const FIREBASE_API_KEY = "AIzaSyALW0hM-ObvvcWdfTELDHusDWwbjX9t5bA";
-    const DB_URL = "https://resulullah-mescidi-default-rtdb.firebaseio.com";
+    const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
     const QUICK_ADMIN_EMAIL = "rasulullah2014@gmail.com";
     const QUICK_ADMIN_PASSWORD = "";
     const STORAGE_CONFIG_KEY = "resulullah_klub_config_v31";
@@ -986,7 +986,7 @@
     const LETTERS = ["A", "B", "C", "D"];
     const MAINTENANCE_BANNER_TEXT = "Əziz iştirakçılar, yarışma sualları və səslər yenilənir. Bu, texniki səbəblərə görə bir qədər vaxt apara bilər. Məclislər, elanlar və cüzlər bölmələri aktivdir.";
     const DEFAULT_NEW_QUESTION_NOTICE = "✨ Yeni suallar əlavə olundu! Uğurlar arzulayırıq.";
-        const new14Questions = [
+    const new14Questions = [
       {
         question: "Qurani Kərimdə otuz cüzün hər biri adətən neçə hizbə bölünür və bir hizb təxminən nə qədər həcmə uyğun gəlir?",
         options: [
@@ -1488,7 +1488,8 @@
         throw new Error("AUTH_REQUIRED");
       }
       if (!res.ok) {
-        const e = new Error(`DB oxuma xətası (${res.status})`);
+        const errJson = await res.json().catch(() => ({}));
+        const e = new Error(errJson.error || `DB oxuma xətası (${res.status})`);
         e.status = res.status;
         throw e;
       }
@@ -1506,7 +1507,8 @@
         throw new Error("AUTH_REQUIRED");
       }
       if (!res.ok) {
-        const e = new Error(`DB yazma xətası (${res.status})`);
+        const errJson = await res.json().catch(() => ({}));
+        const e = new Error(errJson.error || `DB yazma xətası (${res.status})`);
         e.status = res.status;
         throw e;
       }
@@ -1524,7 +1526,8 @@
         throw new Error("AUTH_REQUIRED");
       }
       if (!res.ok) {
-        const e = new Error(`DB əlavə etmə xətası (${res.status})`);
+        const errJson = await res.json().catch(() => ({}));
+        const e = new Error(errJson.error || `DB əlavə etmə xətası (${res.status})`);
         e.status = res.status;
         throw e;
       }
@@ -1538,7 +1541,8 @@
         throw new Error("AUTH_REQUIRED");
       }
       if (!res.ok) {
-        const e = new Error(`DB silmə xətası (${res.status})`);
+        const errJson = await res.json().catch(() => ({}));
+        const e = new Error(errJson.error || `DB silmə xətası (${res.status})`);
         e.status = res.status;
         throw e;
       }
@@ -1588,7 +1592,7 @@
     let config = loadLocalConfig();
     let editorTarget = "active";
     let draftActiveQuestions = cloneData(config.questions);
-    let draftStagedQuestions = cloneData(new14Questions);
+    let draftStagedQuestions = cloneData(config.stagedQuestions || new14Questions);
     let draftAddedActiveQuestion = false;
     let editingQIndex = -1;
     function getActiveDraftList() {
@@ -2085,18 +2089,18 @@
           if (existingLock && typeof existingLock === "object") {
             dbSavedOk = true;
           } else {
+            await dbPost("scores", entry, false);
             await dbPut(`participants/${lockKey}`, {
               name: currentPlayer,
               normName,
               quizId: currentQuizId,
               ts: Date.now()
             }, false);
-            await dbPost("scores", entry, false);
             dbSavedOk = true;
           }
         } catch (err) {
           dbSavedOk = false;
-          dbErrDetail = err && err.status ? ` (HTTP ${err.status})` : "";
+          dbErrDetail = err && err.message ? `: ${err.message}` : (err && err.status ? ` (HTTP ${err.status})` : "");
         }
       }
       document.getElementById("finalScoreTitle").textContent = `${score} / ${total} xal`;
@@ -2111,7 +2115,7 @@
       } else {
         document.getElementById("finalScoreSub").textContent = "Cavabınız telefon yaddaşında saxlandı, lakin bazaya göndərilmədi.";
         if (syncNoteEl) {
-          syncNoteEl.textContent = `✕ Bazaya yazılmadı${dbErrDetail}: Firebase Rules-da 'scores' və 'participants' üçün yazma icazəsini yoxlayın.`;
+          syncNoteEl.textContent = `✕ Bazaya yazılmadı${dbErrDetail}`;
           syncNoteEl.className = "msg-err";
         }
       }
@@ -2266,7 +2270,7 @@
     async function loadAdminPanel() {
       config = await fetchRemoteConfig();
       draftActiveQuestions = cloneData(config.questions);
-      draftStagedQuestions = cloneData(new14Questions);
+      draftStagedQuestions = cloneData(config.stagedQuestions || new14Questions);
       draftAddedActiveQuestion = false;
       clearQuestionEditor();
       document.getElementById("adminStatus").value = config.isOpen ? "open" : "closed";
@@ -2350,7 +2354,7 @@
         msg.classList.remove("hidden");
       } catch (err) {
         if (handleAuthError(err)) return;
-        msg.textContent = "✕ Bazaya yazmaq mümkün olmadı.";
+        msg.textContent = `✕ Bazaya yazmaq mümkün olmadı${err && err.message ? `: ${err.message}` : ""}.`;
         msg.classList.remove("hidden");
       }
     }
