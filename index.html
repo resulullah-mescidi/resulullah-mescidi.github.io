@@ -144,7 +144,7 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 18px;
     }
 
     .status-chip {
@@ -185,84 +185,6 @@
     .status-chip:hover {
       background: rgba(235, 208, 162, 0.12);
       border-color: var(--gold-soft);
-    }
-
-    .daily-events-card {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 13px 15px;
-      margin-bottom: 18px;
-    }
-
-    .daily-events-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
-
-    .daily-events-title {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: var(--gold);
-      letter-spacing: 0.4px;
-    }
-
-    .daily-events-links {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .mini-pill-link {
-      text-decoration: none;
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--gold);
-      background: rgba(235, 208, 162, 0.1);
-      border: 1px solid rgba(235, 208, 162, 0.3);
-      border-radius: 999px;
-      padding: 3px 9px;
-      transition: 0.2s ease;
-    }
-
-    .mini-pill-link:hover {
-      background: rgba(235, 208, 162, 0.2);
-      border-color: var(--gold-soft);
-    }
-
-    .daily-events-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 0.9rem;
-      color: var(--text);
-    }
-
-    .daily-event-row {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      line-height: 1.45;
-    }
-
-    .daily-event-tag {
-      flex-shrink: 0;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--gold-soft);
-      background: rgba(17, 13, 10, 0.55);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 1px 7px;
-    }
-
-    .daily-event-empty {
-      color: var(--muted);
-      font-size: 0.88rem;
     }
 
     .menu-grid {
@@ -425,19 +347,6 @@
         </a>
       </div>
 
-      <section class="daily-events-card" aria-label="Günlük hadisələr">
-        <div class="daily-events-top">
-          <div class="daily-events-title">📌 Günlük hadisələr</div>
-          <div class="daily-events-links">
-            <a class="mini-pill-link" href="./teqvim.html?tab=hijri#hijri">Hicri pəncərə ›</a>
-            <a class="mini-pill-link" href="./teqvim.html?tab=gregorian#gregorian">Miladi pəncərə ›</a>
-          </div>
-        </div>
-        <div class="daily-events-list" id="dailyEventsList">
-          <div class="daily-event-empty">Hadisələr yüklənir...</div>
-        </div>
-      </section>
-
       <div id="jummahGreetingBanner" class="jummah-banner hidden">
         <div class="jummah-badge">✦ Mübarək Cümə Günü ✦</div>
         <div class="jummah-title">Cüməniz mübarək olsun!</div>
@@ -536,17 +445,8 @@
         "12-31": "22 Rəcəb 1448"
       };
 
-      const DEFAULT_HIJRI_EVENTS = {
-        "7-12": "Rəcəb ayının 12-si — Mübarək Rəcəb ayı münasibətilə zikr və dua günü"
-      };
-
-      const DEFAULT_GREGORIAN_EVENTS = {
-        "12-21": "Qış gündönümü (ən uzun gecə) — təfəkkür və ailəvi xeyir-dua günü"
-      };
-
       let scheduleCache = null;
       let hijriOffset = 0;
-      let remoteEvents = null;
 
       try {
         const localSch = JSON.parse(localStorage.getItem(LOCAL_SCHEDULE_KEY) || "null");
@@ -563,15 +463,11 @@
         return m ? Number(m[1]) * 60 + Number(m[2]) : null;
       }
 
-      function getHijriParts(now) {
+      function getHijriText(now) {
         const target = new Date(now.getTime() + hijriOffset * 86400000);
         const mmdd = `${String(target.getMonth() + 1).padStart(2, "0")}-${String(target.getDate()).padStart(2, "0")}`;
         if (target.getFullYear() === 2026 && DEC_2026_HIJRI[mmdd]) {
-          const parts = DEC_2026_HIJRI[mmdd].split(" ");
-          return {
-            text: DEC_2026_HIJRI[mmdd],
-            key: `7-${parts[0]}`
-          };
+          return DEC_2026_HIJRI[mmdd];
         }
         try {
           const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
@@ -588,59 +484,10 @@
             "Ramazan", "Şəvval", "Zilqədə", "Zilhiccə"
           ];
           if (day && month && year && months[month - 1]) {
-            return {
-              text: `${day} ${months[month - 1]} ${year}`,
-              key: `${month}-${day}`
-            };
+            return `${day} ${months[month - 1]} ${year}`;
           }
         } catch {}
-        return { text: "", key: "" };
-      }
-
-      function renderDailyEvents(mmdd, hijriKey) {
-        const listEl = document.getElementById("dailyEventsList");
-        if (!listEl) return;
-
-        const hijriMap = (remoteEvents && typeof remoteEvents.hijri === "object")
-          ? { ...DEFAULT_HIJRI_EVENTS, ...remoteEvents.hijri }
-          : DEFAULT_HIJRI_EVENTS;
-        const gregMap = (remoteEvents && typeof remoteEvents.gregorian === "object")
-          ? { ...DEFAULT_GREGORIAN_EVENTS, ...remoteEvents.gregorian }
-          : DEFAULT_GREGORIAN_EVENTS;
-
-        const hText = hijriKey ? hijriMap[hijriKey] : "";
-        const gText = gregMap[mmdd] || "";
-
-        listEl.innerHTML = "";
-        const rows = [];
-
-        if (hText) {
-          rows.push({ tag: "Hicri", text: hText });
-        }
-        if (gText) {
-          rows.push({ tag: "Miladi", text: gText });
-        }
-
-        if (rows.length === 0) {
-          listEl.innerHTML = `<div class="daily-event-empty">Bu gün üçün əlavə hadisə qeyd olunmayıb.</div>`;
-          return;
-        }
-
-        rows.forEach(r => {
-          const rowEl = document.createElement("div");
-          rowEl.className = "daily-event-row";
-
-          const tagEl = document.createElement("span");
-          tagEl.className = "daily-event-tag";
-          tagEl.textContent = r.tag;
-
-          const textEl = document.createElement("span");
-          textEl.textContent = r.text;
-
-          rowEl.appendChild(tagEl);
-          rowEl.appendChild(textEl);
-          listEl.appendChild(rowEl);
-        });
+        return "";
       }
 
       function renderStrip() {
@@ -675,12 +522,10 @@
         if (gregEl) {
           gregEl.textContent = `📅 ${dd}.${mm}.${now.getFullYear()}`;
         }
-        const hInfo = getHijriParts(now);
+        const hText = getHijriText(now);
         if (hijriEl) {
-          hijriEl.textContent = hInfo.text ? `🌙 ${hInfo.text}` : "🌙 Hicri təqvim";
+          hijriEl.textContent = hText ? `🌙 ${hText}` : "🌙 Hicri təqvim";
         }
-
-        renderDailyEvents(mmdd, hInfo.key);
       }
 
       renderStrip();
@@ -701,16 +546,6 @@
         .then(data => {
           if (data && typeof data.hijriOffset === "number") {
             hijriOffset = data.hijriOffset;
-            renderStrip();
-          }
-        })
-        .catch(() => {});
-
-      fetch(`${DB_URL}/namazTeqvimi/events.json`, { cache: "no-store" })
-        .then(r => r.ok ? r.json() : null)
-        .then(data => {
-          if (data && typeof data === "object") {
-            remoteEvents = data;
             renderStrip();
           }
         })
