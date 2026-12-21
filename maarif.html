@@ -133,11 +133,25 @@
     .closed-banner { background: rgba(158, 59, 51, 0.2); border: 1px solid rgba(255, 130, 118, 0.4); color: #ffd1cc; padding: 13px 15px; border-radius: 12px; text-align: center; margin-bottom: 14px; font-size: 0.98rem; }
     .new-round-banner { display: flex; align-items: center; justify-content: center; gap: 10px; background: rgba(46, 125, 91, 0.22); border: 1px solid #48b887; color: #c8f7e1; padding: 13px 15px; border-radius: 12px; text-align: center; margin-bottom: 14px; font-size: 0.98rem; }
     .new-round-banner.gold-mode { background: rgba(230, 195, 140, 0.16); border-color: #ffd875; color: #fff0c2; }
+    @keyframes ledPulseGold {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255, 216, 117, 0.55); }
+      50% { opacity: 0.55; box-shadow: 0 0 14px 3px rgba(255, 216, 117, 0.25); }
+    }
+    @keyframes ledPulseGreen {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(72, 184, 135, 0.55); }
+      50% { opacity: 0.55; box-shadow: 0 0 14px 3px rgba(72, 184, 135, 0.28); }
+    }
+    .new-round-banner:not(.hidden).gold-mode { animation: ledPulseGold 1.4s ease-in-out infinite; }
+    .new-round-banner:not(.hidden):not(.gold-mode) { animation: ledPulseGreen 1.4s ease-in-out infinite; }
     .preview-banner { background: rgba(230, 195, 140, 0.14); border: 1px solid var(--gold-soft); color: var(--gold); padding: 11px 15px; border-radius: 12px; text-align: center; margin-bottom: 14px; font-size: 0.94rem; }
     .stage-note { background: rgba(230, 195, 140, 0.08); border: 1px dashed var(--gold-soft); border-radius: 10px; padding: 11px 13px; font-size: 0.92rem; color: #f3e5c8; margin-bottom: 10px; }
     .hidden { display: none !important; }
     .msg-ok { color: #7ee0b3; font-size: 0.96rem; margin-top: 8px; }
     .msg-err { color: #ff9c92; font-size: 0.96rem; margin-top: 8px; }
+    @media (max-width: 540px) {
+      .filter-row { grid-template-columns: 1fr; }
+      th, td { padding: 7px 5px; font-size: 0.82rem; }
+    }
   </style>
 </head>
 <body>
@@ -146,7 +160,6 @@
       <a class="back-link" href="./index.html">← Əsas menyu</a>
       <button class="admin-btn" type="button" id="topAdminBtn" onclick="openAdminModal()">🔒 İdarəçi</button>
     </div>
-
     <section id="homeScreen" class="card">
       <h1>Bilik Yarışması</h1>
       <div class="motto">ن &nbsp; ق &nbsp; 📖 &nbsp; م &nbsp; ؟</div>
@@ -170,7 +183,6 @@
       <div id="homeErr" class="msg-err hidden"></div>
       <button class="btn-primary" type="button" id="startBtn" onclick="startQuiz()">Yarışmaya başla</button>
     </section>
-
     <section id="quizScreen" class="card hidden">
       <div class="quiz-header"><span id="qProgress">Sual 1 / 1</span><span class="timer-pill" id="timerDisplay">35 san</span></div>
       <div class="audio-bar" id="questionAudioBar">
@@ -182,7 +194,6 @@
       <div id="feedbackBox" class="feedback hidden"></div>
       <button class="btn-primary hidden" type="button" id="nextBtn" onclick="nextQuestion()">Növbəti sual</button>
     </section>
-
     <section id="resultScreen" class="card hidden">
       <div class="badge">✦ Nəticə ✦</div>
       <h1>Yarışma başa çatdı</h1>
@@ -194,7 +205,6 @@
       <div id="reviewBox" class="review-list"></div>
       <button class="btn-primary" type="button" onclick="goHome()">Əsas səhifəyə qayıt</button>
     </section>
-
     <section id="authScreen" class="card hidden">
       <h2>İdarəçi girişi</h2>
       <label for="authEmail">İdarəçi e-poçtu</label>
@@ -205,7 +215,6 @@
       <button class="btn-primary" type="button" id="loginBtn" onclick="signInAdmin()">Daxil ol</button>
       <button class="btn-secondary" type="button" onclick="cancelAdminAuth()">Bağla</button>
     </section>
-
     <section id="adminScreen" class="card hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
         <div>
@@ -235,7 +244,6 @@
         <option value="green">Yaşıl</option>
       </select>
       <button type="button" class="btn-secondary" onclick="previewNewRoundBanner()">👁️ Bildirişi önizlə</button>
-
       <div class="mode-tabs">
         <button type="button" id="tabActiveQuestions" class="mode-tab active" onclick="switchEditorTarget('active')">▶ Aktiv tur</button>
         <button type="button" id="tabStagedQuestions" class="mode-tab" onclick="switchEditorTarget('staged')">📝 Gözləmədə</button>
@@ -249,7 +257,6 @@
         <div id="adminQuestionsList"></div>
         <button id="testStagedBtn" class="btn-secondary hidden" type="button" onclick="testStagedQuestions()">🧪 Gözləmədəkiləri sınaqdan keçir</button>
       </div>
-
       <h3 id="editorHeading">Yeni sual əlavə et</h3>
       <label for="adminQuestion">Sual mətni</label>
       <textarea id="adminQuestion" rows="2"></textarea>
@@ -269,7 +276,6 @@
       <button class="btn-primary" type="button" onclick="saveAdminSettings()">💾 Yadda saxla</button>
       <button class="btn-launch" type="button" onclick="launchStagedRound()">🚀 Yeni tur kimi işə sal</button>
       <div id="adminSaveMsg" class="msg-ok hidden"></div>
-
       <div class="info-box" style="margin-top: 22px; text-align: left;">
         <h2 style="text-align: center;">Ümumi xallar</h2>
         <div class="table-wrap"><table><thead><tr><th>#</th><th>Ad və Soyad</th><th>Xal</th><th>İştirak</th></tr></thead><tbody id="adminCumulativeBody"></tbody></table></div>
@@ -325,41 +331,61 @@
     };
 
     function cleanSpaces(str) { return String(str || "").trim().replace(/\s+/g, " "); }
-    function normalizePlayerKey(name) { return cleanSpaces(name).toLowerCase(); }
+    function normalizePlayerKey(name) {
+      return cleanSpaces(name)
+        .toLowerCase()
+        .split(" ")
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b, "az"))
+        .join(" ");
+    }
     function escapeHtml(str) {
       return String(str).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
     }
 
     function getLocalDateKey(dateObj = new Date()) {
-      const y = dateObj.getFullYear();
-      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
       const d = String(dateObj.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const y = dateObj.getFullYear();
+      return `${d}.${m}.${y}`;
+    }
+
+    function formatDisplayDate(rawDate) {
+      const clean = String(rawDate || "").trim();
+      if (!clean) return "";
+      const isoMatch = clean.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2})?))?/);
+      if (isoMatch) {
+        const [, y, m, d, time] = isoMatch;
+        return `${d}.${m}.${y}${time ? ` ${time.slice(0, 5)}` : ""}`;
+      }
+      const dmyMatch = clean.match(/^(\d{2})[./-](\d{2})[./-](\d{4})(?:[T ](\d{2}:\d{2}(?::\d{2})?))?/);
+      if (dmyMatch) {
+        const [, d, m, y, time] = dmyMatch;
+        return `${d}.${m}.${y}${time ? ` ${time.slice(0, 5)}` : ""}`;
+      }
+      return clean;
     }
 
     function getScoreTimestamp(item) {
-  if (!item || typeof item !== "object") return 0;
-  const created = Number(item.createdAt);
-  if (Number.isFinite(created) && created > 0) return created;
+      if (!item || typeof item !== "object") return 0;
+      const created = Number(item.createdAt);
+      if (Number.isFinite(created) && created > 0) return created;
+      const rawDate = String(item.date || "").trim();
+      const dmyTimeMatch = rawDate.match(/^(\d{2})[./-](\d{2})[./-](\d{4})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/);
+      if (dmyTimeMatch) {
+        const [, d, m, y, hh = "00", mm = "00", ss = "00"] = dmyTimeMatch;
+        return new Date(Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm), Number(ss)).getTime();
+      }
+      const isoMatch = rawDate.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/);
+      if (isoMatch) {
+        const [, y, m, d, hh = "00", mm = "00", ss = "00"] = isoMatch;
+        return new Date(Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm), Number(ss)).getTime();
+      }
+      const parsed = Date.parse(rawDate);
+      return Number.isNaN(parsed) ? 0 : parsed;
+    }
 
-  const rawDate = String(item.date || "").trim();
-  const dmyTimeMatch = rawDate.match(/^(\d{2})[./-](\d{2})[./-](\d{4})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/);
-  if (dmyTimeMatch) {
-    const [, d, m, y, hh = "00", mm = "00", ss = "00"] = dmyTimeMatch;
-    return new Date(Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm), Number(ss)).getTime();
-  }
-
-  const isoMatch = rawDate.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/);
-  if (isoMatch) {
-    const [, y, m, d, hh = "00", mm = "00", ss = "00"] = isoMatch;
-    return new Date(Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm), Number(ss)).getTime();
-  }
-
-  const parsed = Date.parse(rawDate);
-  return Number.isNaN(parsed) ? 0 : parsed;
-}
-
-  function sortScoresNewestFirst(scores) {
+    function sortScoresNewestFirst(scores) {
       return [...scores].sort((a, b) => {
         const diff = getScoreTimestamp(b) - getScoreTimestamp(a);
         if (diff !== 0) return diff;
@@ -367,14 +393,14 @@
       });
     }
 
-  function getAudioSrc(path, audioVersion = "") {
-  const clean = String(path || "").trim();
-  if (!clean) return "";
-  if (/^(https?:|data:|blob:)/i.test(clean)) return clean;
-  if (!audioVersion || audioVersion === "v1") return clean;
-  const sep = clean.includes("?") ? "&" : "?";
-  return `${clean}${sep}v=${encodeURIComponent(audioVersion)}`;
-}
+    function getAudioSrc(path, audioVersion = "") {
+      const clean = String(path || "").trim();
+      if (!clean) return "";
+      if (/^(https?:|data:|blob:)/i.test(clean)) return clean;
+      if (!audioVersion || audioVersion === "v1") return clean;
+      const sep = clean.includes("?") ? "&" : "?";
+      return `${clean}${sep}v=${encodeURIComponent(audioVersion)}`;
+    }
 
     function sanitizeQuestionItem(q, idx = 0) {
       if (!q || typeof q !== "object") return null;
@@ -425,6 +451,7 @@
     let quizTimer = null;
     let quizRemaining = 35;
     let activeAudio = null;
+    let adminPreviewAudio = null;
 
     function loadAdminSession() {
       try {
@@ -606,7 +633,7 @@
         errEl.classList.remove("hidden");
       } finally { loginBtn.disabled = false; }
     }
-    function signOutAdmin() { stopAdminAutoRefresh(); clearAdminSession(); updateAdminVisibilityUi(false); applyConfigToHome(config); }
+    function signOutAdmin() { stopAdminAutoRefresh(); stopAdminPreviewAudio(); clearAdminSession(); updateAdminVisibilityUi(false); applyConfigToHome(config); }
     function cancelAdminAuth() { showScreen(currentMainScreen === "authScreen" ? "homeScreen" : currentMainScreen); }
 
     async function openAdminModal() {
@@ -633,12 +660,12 @@
       banner.textContent = cfg.newQuestionNotice || DEFAULT_NEW_QUESTION_NOTICE;
       banner.classList.toggle("gold-mode", cfg.noticeTheme !== "green");
       banner.classList.toggle("hidden", !cfg.notifyNewQuestions);
-
       const adminCanTest = hasActiveAdminSession() && !cfg.isOpen;
       if (cfg.isOpen) { closedBanner.classList.add("hidden"); previewBanner.classList.add("hidden"); startBtn.disabled = false; }
       else if (adminCanTest) { closedBanner.classList.add("hidden"); previewBanner.classList.remove("hidden"); startBtn.disabled = false; }
       else { previewBanner.classList.add("hidden"); closedBanner.classList.remove("hidden"); startBtn.disabled = true; }
     }
+
     async function fetchRemoteConfig() {
       try {
         const data = await dbGet("config", false);
@@ -650,12 +677,16 @@
       } catch {}
       return config;
     }
+
     async function refreshHome() { applyConfigToHome(config); config = await fetchRemoteConfig(); applyConfigToHome(config); }
     function goHome() { stopAudio(); clearInterval(quizTimer); isTestMode = false; refreshHome(); showScreen("homeScreen"); }
 
     function stopAudio() {
       if (activeAudio) { activeAudio.pause(); activeAudio = null; }
       document.getElementById("questionAudioStatus").textContent = "Səs hazır gözləyir";
+    }
+    function stopAdminPreviewAudio() {
+      if (adminPreviewAudio) { adminPreviewAudio.pause(); adminPreviewAudio = null; }
     }
     function playAudioUrl(path, statusPrefix = "Səs") {
       const src = getAudioSrc(path, config.audioVersion);
@@ -677,6 +708,30 @@
     function toggleQuestionAudio() {
       const q = sessionQuestions[quizIndex];
       playAudioUrl(q?.questionAudio, "Sual səsi");
+    }
+
+    function testEditorAudio(idx, kind) {
+      const list = editorTarget === "staged" ? config.stagedQuestions : config.questions;
+      const q = list[idx];
+      const statusEl = document.getElementById("adminAudioTestStatus");
+      if (!q) return;
+      const rawPath = kind === "explanation" ? q.explanationAudio : q.questionAudio;
+      const label = kind === "explanation" ? `Sual ${idx + 1} izah səsi` : `Sual ${idx + 1} səsi`;
+      const src = getAudioSrc(rawPath, config.audioVersion);
+      if (!src) {
+        stopAdminPreviewAudio();
+        if (statusEl) statusEl.textContent = `${label} bağlıdır (boş yol)`;
+        return;
+      }
+      stopAdminPreviewAudio();
+      adminPreviewAudio = new Audio(src);
+      if (statusEl) statusEl.textContent = `▶ ${label} oxunur...`;
+      adminPreviewAudio.play().catch(() => {
+        if (statusEl) statusEl.textContent = `✕ ${label} tapılmadı (404 / yol)`;
+      });
+      adminPreviewAudio.onended = () => {
+        if (statusEl) statusEl.textContent = `✓ ${label} bitdi`;
+      };
     }
 
     async function hasAlreadyPlayedCurrentRound(playerName, quizId) {
@@ -720,6 +775,7 @@
     function testStagedQuestions() {
       const staged = (config.stagedQuestions || []).map((q, i) => sanitizeQuestionItem(q, i)).filter(Boolean);
       if (!staged.length) { alert("Gözləmədə sınaq üçün sual yoxdur."); return; }
+      stopAdminPreviewAudio();
       isTestMode = true;
       sessionQuestions = cloneData(staged);
       quizIndex = 0; quizScore = 0; quizAnswers = [];
@@ -789,7 +845,6 @@
       const now = new Date();
       const dateStr = getLocalDateKey(now);
       const createdAt = now.getTime();
-
       showScreen("resultScreen");
       document.getElementById("finalScoreTitle").textContent = `${quizScore} / ${total} xal`;
       document.getElementById("finalScoreSub").textContent = isTestMode ? `${name} — sınaq nəticəsi (bazaya yazılmadı).` : `${name} — nəticəniz emal olunur.`;
@@ -801,14 +856,12 @@
           ${a.explanation ? `<div class="review-exp">${escapeHtml(a.explanation)}</div>` : ""}
         </div>
       `).join("");
-
       const note = document.getElementById("syncStatusNote");
       if (isTestMode) {
         note.textContent = "ℹ Sınaq rejimi olduğu üçün nəticə ümumi siyahıya salınmadı.";
         note.classList.remove("hidden");
         return;
       }
-
       try {
         await dbPost("scores", {
           name,
@@ -843,6 +896,7 @@
     }
 
     function switchEditorTarget(target) {
+      stopAdminPreviewAudio();
       editorTarget = target === "staged" ? "staged" : "active";
       editingIndex = -1;
       document.getElementById("tabActiveQuestions").classList.toggle("active", editorTarget === "active");
@@ -859,11 +913,13 @@
       document.getElementById("adminQTotal").textContent = String(list.length);
       document.getElementById("adminQuestionsList").innerHTML = list.map((q, i) => `
         <div class="q-item">
-          <div>
+          <div style="flex:1; min-width:200px;">
             <div>${i + 1}. ${escapeHtml(q.question)}</div>
             <div style="font-size:0.8rem; color:#b9a892;">Səs: ${escapeHtml(q.questionAudio || "yoxdur")} | İzah səsi: ${escapeHtml(q.explanationAudio || "yoxdur")}</div>
           </div>
           <div class="q-item-actions">
+            <button type="button" class="btn-small" onclick="testEditorAudio(${i}, 'question')">🔊 Sual</button>
+            <button type="button" class="btn-small" onclick="testEditorAudio(${i}, 'explanation')">🔊 İzah</button>
             <button type="button" class="btn-small" onclick="editQuestion(${i})">Düzəlt</button>
             <button type="button" class="btn-small" onclick="removeQuestion(${i})">Sil</button>
           </div>
@@ -962,11 +1018,11 @@
       const dateMap = new Map();
       scores.forEach(s => {
         const ts = getScoreTimestamp(s);
-        const key = getLocalDateKey(new Date(ts || Date.now()));
-        const label = String(s.date || "").slice(0, 10) || key;
-        if (!dateMap.has(label) || dateMap.get(label) < ts) dateMap.set(label, ts);
+        const formatted = formatDisplayDate(s.date) || getLocalDateKey(new Date(ts || Date.now()));
+        const dayKey = formatted.slice(0, 10);
+        if (!dateMap.has(dayKey) || dateMap.get(dayKey) < ts) dateMap.set(dayKey, ts);
       });
-      const dates = [...dateMap.entries()].sort((a, b) => b[1] - a[1]).map(([label]) => label);
+      const dates = [...dateMap.entries()].sort((a, b) => b[1] - a[1]).map(([dayKey]) => dayKey);
       sel.innerHTML = `<option value="">Bütün tarixlər</option>` + dates.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
       if (dates.includes(current)) sel.value = current;
     }
@@ -977,8 +1033,9 @@
       const filtered = sortScoresNewestFirst(
         latestAdminScores.filter(item => {
           const nameMatch = !q || String(item.name || "").toLowerCase().includes(q);
-          const itemDate = String(item.date || "").slice(0, 10);
-          const dateMatch = !d || itemDate === d;
+          const formatted = formatDisplayDate(item.date);
+          const itemDay = formatted.slice(0, 10);
+          const dateMatch = !d || itemDay === d;
           return nameMatch && dateMatch;
         })
       );
@@ -986,9 +1043,13 @@
       const tbody = document.getElementById("adminLeaderboardBody");
       tbody.innerHTML = filtered.length
         ? filtered.map((item, i) => {
+            const formatted = formatDisplayDate(item.date);
+            const hasTimeInDate = /\d{1,2}:\d{2}/.test(formatted);
             const ts = getScoreTimestamp(item);
-            const timePart = ts ? new Date(ts).toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" }) : "";
-            const dateLabel = `${escapeHtml(item.date || "")}${timePart ? ` <span style="color:#b9a892;">${timePart}</span>` : ""}`;
+            const timePart = !hasTimeInDate && ts
+              ? new Date(ts).toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" })
+              : "";
+            const dateLabel = `${escapeHtml(formatted)}${timePart ? ` <span style="color:#b9a892;">${timePart}</span>` : ""}`;
             return `<tr><td>${i + 1}</td><td>${escapeHtml(item.name || "")}</td><td>${item.score}/${item.total}</td><td class="date-cell">${dateLabel}</td><td><button class="btn-small" onclick="allowReentry('${escapeHtml(item._key)}')">Sil</button></td></tr>`;
           }).join("")
         : `<tr><td colspan="5">Nəticə yoxdur</td></tr>`;
