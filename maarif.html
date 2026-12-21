@@ -364,13 +364,14 @@
       });
     }
 
-    function getAudioSrc(path, audioVersion = "v1") {
-      const clean = String(path || "").trim();
-      if (!clean) return "";
-      if (/^(https?:|data:|blob:)/i.test(clean)) return clean;
-      const sep = clean.includes("?") ? "&" : "?";
-      return `${clean}${sep}v=${encodeURIComponent(audioVersion || "v1")}`;
-    }
+   function getAudioSrc(path, audioVersion = "") {
+  const clean = String(path || "").trim();
+  if (!clean) return "";
+  if (/^(https?:|data:|blob:)/i.test(clean)) return clean;
+  if (!audioVersion || audioVersion === "v1") return clean;
+  const sep = clean.includes("?") ? "&" : "?";
+  return `${clean}${sep}v=${encodeURIComponent(audioVersion)}`;
+}
 
     function sanitizeQuestionItem(q, idx = 0) {
       if (!q || typeof q !== "object") return null;
