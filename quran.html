@@ -44,7 +44,7 @@
     }
     .container {
       width: 100%;
-      max-width: 960px;
+      max-width: 920px;
       margin: 0 auto;
     }
     .top-bar {
@@ -260,7 +260,7 @@
     }
     .controls-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(2, 1fr);
       gap: 16px;
       margin-bottom: 18px;
     }
@@ -339,6 +339,36 @@
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
+    }
+    .tajweed-guide {
+      margin-top: 16px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .tajweed-guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .tajweed-rule-card {
+      background: #0b1c15;
+      border: 1px solid rgba(235, 208, 162, 0.22);
+      border-radius: 12px;
+      padding: 12px 13px;
+    }
+    .tajweed-rule-title {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+    .tajweed-rule-desc {
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.5;
     }
     .surah-banner {
       background: var(--card-2);
@@ -460,6 +490,74 @@
       color: var(--muted);
       font-size: 1rem;
     }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 10, 7, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--gold-soft);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .modal-title {
+      color: var(--gold);
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+    .modal-ar-preview {
+      direction: rtl;
+      text-align: right;
+      font-family: var(--quran-font);
+      font-size: 1.65rem;
+      line-height: 1.95;
+      color: #fffaf0;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .modal-notes {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal-note-item {
+      background: #0b1c15;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+    .modal-note-head {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 0.94rem;
+      margin-bottom: 3px;
+    }
+    .modal-note-body {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
     .hidden {
       display: none !important;
     }
@@ -479,7 +577,8 @@
     }
     @media (max-width: 720px) {
       .divisions-grid,
-      .controls-grid {
+      .controls-grid,
+      .tajweed-guide-grid {
         grid-template-columns: 1fr;
         gap: 12px;
       }
@@ -534,7 +633,7 @@
           type="text"
           id="surahSearchInput"
           class="search-input"
-          placeholder="Surə, nömrə və ya ayə (məs: Yasin, 5:6, Maidə 6)..."
+          placeholder="Surə adı, nömrə və ya ayə (məs: Yasin, 5:6, Maidə 6)..."
           oninput="renderSurahTiles()"
           onkeydown="handleSurahSearchKeydown(event)"
         />
@@ -622,8 +721,49 @@
         <div class="mode-group">
           <button type="button" class="mini-btn" id="playSurahBtn" onclick="toggleSurahAutoPlay()">▶ Surəni ardıcıl oxut</button>
           <button type="button" class="mini-btn" id="stopAudioBtn" onclick="stopAudio()">⏹ Dayandır</button>
+          <button type="button" class="mini-btn" id="tajweedGuideBtn" onclick="toggleTajweedGuide()">📘 Təcvid bələdçisi</button>
         </div>
       </div>
+      <section id="tajweedGuidePanel" class="tajweed-guide hidden" aria-label="Təcvid bələdçisi">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="section-heading" style="margin-bottom:0;">Təcvid bələdçisi (Qısa xülasə)</span>
+          <button type="button" class="chip-btn" onclick="toggleTajweedGuide(false)">✕ Bağla</button>
+        </div>
+        <div class="tajweed-guide-grid">
+          <div class="tajweed-rule-card">
+            <div class="tajweed-rule-title">Nun sakinə və tənvin</div>
+            <div class="tajweed-rule-desc">İzhar (aydın oxuma), idğam (birləşdirmə), iqlab (mima çevirmə) və ixfa (gizli/burun səsi ilə oxuma).</div>
+          </div>
+          <div class="tajweed-rule-card">
+            <div class="tajweed-rule-title">Ğunnə (burun səsi)</div>
+            <div class="tajweed-rule-desc">Şəddəli nun (نّ) və mim (مّ) hərflərində təqribən 2 hərəkə müddətində burundan səslənmə.</div>
+          </div>
+          <div class="tajweed-rule-card">
+            <div class="tajweed-rule-title">Mim sakinə</div>
+            <div class="tajweed-rule-desc">Sonrakı hərfə görə ixfa şəfəvi (ب), idğam misleyn (م) və ya izhar şəfəvi (digər hərflər).</div>
+          </div>
+          <div class="tajweed-rule-card">
+            <div class="tajweed-rule-title">Mədd (uzatma)</div>
+            <div class="tajweed-rule-desc">Təbii mədd (2 hərəkə), həmza və ya sükun səbəbi ilə uzanan mədd növləri (məs: ٓ işarəsi).</div>
+          </div>
+          <div class="tajweed-rule-card">
+            <div class="tajweed-rule-title">Qəlqələ</div>
+            <div class="tajweed-rule-desc">Sükunlu <strong>ق، ط، ب، ج، د</strong> hərflərində yüngül əks-səda / sıçrayışla tələffüz.</div>
+          </div>
+          <div class="tajweed-rule-card">
+            <div class="tajweed-rule-title">Ra hərfinin hökmü</div>
+            <div class="tajweed-rule-desc">Hərəkə və qonşu hərflərə görə qalın (təfxim) və ya incə (tərqiq) oxunur.</div>
+          </div>
+          <div class="tajweed-rule-card">
+            <div class="tajweed-rule-title">Vəqf əlamətləri</div>
+            <div class="tajweed-rule-desc">Dayanmaq və ya davam etmək nişanələri (məs: ۘ، ۖ، ۗ، ۚ، ۙ).</div>
+          </div>
+          <div class="tajweed-rule-card">
+            <div class="tajweed-rule-title">Səcdə və xüsusi işarələr</div>
+            <div class="tajweed-rule-desc">Tilavət səcdəsi (۩) və ayə sonu duruş qaydaları.</div>
+          </div>
+        </div>
+      </section>
     </main>
     <section id="readerSection" class="card">
       <div id="surahBanner" class="surah-banner">
@@ -640,6 +780,16 @@
         <button type="button" class="mini-btn" id="nextSurahBtn" onclick="stepSurah(1)">Növbəti surə →</button>
       </div>
     </section>
+  </div>
+  <div id="tajweedModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tajweedModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="tajweedModalTitle" class="modal-title">Təcvid qeydləri</h2>
+        <button type="button" class="chip-btn" onclick="closeTajweedModal()">✕ Bağla</button>
+      </div>
+      <div id="tajweedModalArabic" class="modal-ar-preview"></div>
+      <div id="tajweedModalNotes" class="modal-notes"></div>
+    </div>
   </div>
   <audio id="quranAudioPlayer" preload="none"></audio>
   <script>
@@ -774,6 +924,85 @@
     function sanitizeArabicText(text) {
       return String(text || "").trim();
     }
+    function toggleTajweedGuide(forceState = null) {
+      const panel = document.getElementById("tajweedGuidePanel");
+      const btn = document.getElementById("tajweedGuideBtn");
+      if (!panel || !btn) return;
+      const shouldOpen = forceState === null ? panel.classList.contains("hidden") : Boolean(forceState);
+      panel.classList.toggle("hidden", !shouldOpen);
+      btn.classList.toggle("active", shouldOpen);
+    }
+    function analyzeAyahTajweed(arText) {
+      const text = String(arText || "");
+      const notes = [];
+      if (/[\u0653\u0670]/.test(text) || /[اويٰ]/.test(text)) {
+        notes.push({
+          title: "Mədd (uzatma) əlamətləri",
+          body: "Ayədə uzatma işarələri (məsələn, ٓ və ya mədd hərfləri) mövcuddur; təbii məddə 2 hərəkə, mədd işarəli yerlərdə isə uyğun müddətdə uzadın."
+        });
+      }
+      if (/[\u064e\u064f\u0650][\u0651]/.test(text) || /[ن][ّ]/.test(text) || /[م][ّ]/.test(text)) {
+        notes.push({
+          title: "Şəddə və ğunnə",
+          body: "Şəddəli hərflər aydın vurğulanır; xüsusilə نّ və مّ hərflərində ğunnə (burun səsi) saxlanılır."
+        });
+      }
+      if (/[ن][\u0652\u06e1]?/.test(text) || /[\u064b\u064c\u064d]/.test(text)) {
+        notes.push({
+          title: "Nun sakinə / tənvin ehtimalı",
+          body: "Sükunlu nun və ya tənvin rast gəldikdə növbəti hərfə görə izhar, idğam, iqlab və ya ixfa qaydasını tətbiq edin."
+        });
+      }
+      if (/[م][\u0652\u06e1]/.test(text)) {
+        notes.push({
+          title: "Mim sakinə",
+          body: "Sükunlu mimdən sonra ب gələrsə ixfa şəfəvi, م gələrsə idğam misleyn, digər hərflərdə isə izhar şəfəvi oxunur."
+        });
+      }
+      if (/[قطبجد][\u0652\u06e1]?/.test(text)) {
+        notes.push({
+          title: "Qəlqələ hərfləri",
+          body: "Ayədə qəlqələ ailəsinə (ق، ط، ب، ج، د) aid hərflər var; sükunlu və ya dayanaraq oxunduqda yüngül sıçrayışla tələffüz edin."
+        });
+      }
+      if (/[\u06d6-\u06ed]/.test(text)) {
+        notes.push({
+          title: "Vəqf və duruş nişanələri",
+          body: "Mətndə vəqf əlamətləri var; nəfəs və məna bütövlüyünə uyğun dayanıb-davam edin."
+        });
+      }
+      if (!notes.length) {
+        notes.push({
+          title: "Ümumi təcvid qeydi",
+          body: "Hərəkələri dəqiq saxlayaraq aydın tələffüz edin və ayə sonunda təbii vəqf edin."
+        });
+      }
+      return notes;
+    }
+    function openTajweedModal(surahNum, ayahNum) {
+      const item = currentAyahItems.find(a => Number(a.numberInSurah) === Number(ayahNum));
+      if (!item) return;
+      const modal = document.getElementById("tajweedModal");
+      const title = document.getElementById("tajweedModalTitle");
+      const arBox = document.getElementById("tajweedModalArabic");
+      const notesBox = document.getElementById("tajweedModalNotes");
+      const notes = analyzeAyahTajweed(item.arText);
+      title.textContent = `Təcvid qeydləri — ${surahNum}:${ayahNum}`;
+      arBox.textContent = item.arText;
+      notesBox.innerHTML = notes.map(n => `
+        <div class="modal-note-item">
+          <div class="modal-note-head">${escapeHtml(n.title)}</div>
+          <div class="modal-note-body">${escapeHtml(n.body)}</div>
+        </div>
+      `).join("");
+      modal.classList.remove("hidden");
+    }
+    function closeTajweedModal() {
+      document.getElementById("tajweedModal")?.classList.add("hidden");
+    }
+    document.getElementById("tajweedModal").addEventListener("click", (e) => {
+      if (e.target.id === "tajweedModal") closeTajweedModal();
+    });
     function loadSavedPos() {
       try {
         const raw = localStorage.getItem(POS_STORAGE_KEY);
@@ -1219,6 +1448,7 @@
               <span class="ayah-num">${num}:${ayahNum}</span>
               <div class="ayah-actions">
                 <button type="button" class="chip-btn play-ayah-btn" data-ayah="${ayahNum}">🔊 Tilavəti dinlə</button>
+                <button type="button" class="chip-btn tajweed-ayah-btn" data-ayah="${ayahNum}">📘 Təcvid qeydləri</button>
                 <button type="button" class="chip-btn save-pos-btn ${isSaved ? "saved" : ""}" data-ayah="${ayahNum}" data-surah-name="${escapeHtml(azName)}">
                   ${isSaved ? "✓ Qaldığım yer" : "📍 Burada saxla"}
                 </button>
@@ -1251,6 +1481,11 @@
       const playBtn = e.target.closest(".play-ayah-btn");
       if (playBtn) {
         playAyahByNumber(Number(playBtn.dataset.ayah), false);
+        return;
+      }
+      const tajweedBtn = e.target.closest(".tajweed-ayah-btn");
+      if (tajweedBtn) {
+        openTajweedModal(currentSurahNum, Number(tajweedBtn.dataset.ayah));
         return;
       }
       const saveBtn = e.target.closest(".save-pos-btn");
@@ -1315,6 +1550,8 @@
     window.clearSavedPosition = clearSavedPosition;
     window.jumpToSavedPosition = jumpToSavedPosition;
     window.playAyahByNumber = playAyahByNumber;
+    window.toggleTajweedGuide = toggleTajweedGuide;
+    window.closeTajweedModal = closeTajweedModal;
     window.toggleSurahAutoPlay = () => {
       if (autoPlaySurah) {
         stopAudio();
