@@ -21,15 +21,13 @@
       --text: #f7efe2;
       --muted: #b9a892;
       --xutbe-body-size: 1.02rem;
-      --arabic-base-size: 1.3rem;
+      --arabic-base-size: 1.35rem;
     }
-
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
-
     body {
       font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
       background: radial-gradient(circle at top, #271b12 0%, var(--bg) 65%);
@@ -39,12 +37,10 @@
       font-size: 17px;
       line-height: 1.65;
     }
-
     .container {
       max-width: 860px;
       margin: 0 auto;
     }
-
     .top-bar {
       display: flex;
       justify-content: space-between;
@@ -53,7 +49,6 @@
       flex-wrap: wrap;
       margin-bottom: 14px;
     }
-
     .back-link, .admin-btn {
       display: inline-flex;
       align-items: center;
@@ -69,12 +64,10 @@
       cursor: pointer;
       transition: 0.2s;
     }
-
     .back-link:hover, .admin-btn:hover {
       border-color: var(--gold);
       background: rgba(230, 195, 140, 0.14);
     }
-
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -83,7 +76,6 @@
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
       margin-bottom: 18px;
     }
-
     .badge {
       text-align: center;
       font-size: 0.86rem;
@@ -92,20 +84,17 @@
       text-transform: uppercase;
       margin-bottom: 6px;
     }
-
     h1 {
       text-align: center;
       font-size: 1.38rem;
       color: var(--gold);
       margin-bottom: 16px;
     }
-
     h2 {
       font-size: 1.3rem;
       color: var(--gold);
       margin-bottom: 10px;
     }
-
     .size-toolbar {
       display: flex;
       justify-content: space-between;
@@ -119,18 +108,15 @@
       margin-bottom: 14px;
       font-size: 0.94rem;
     }
-
     .size-label {
       color: var(--gold);
       font-weight: 600;
     }
-
     .size-btns {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
     }
-
     .size-btn {
       background: var(--card);
       color: var(--gold);
@@ -142,25 +128,21 @@
       cursor: pointer;
       transition: 0.2s;
     }
-
     .size-btn:hover {
       border-color: var(--gold);
       background: rgba(230, 195, 140, 0.14);
     }
-
     .khutbah-list {
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
-
     .khutbah-item {
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 20px 18px;
     }
-
     .khutbah-top {
       display: flex;
       justify-content: space-between;
@@ -171,7 +153,6 @@
       padding-bottom: 8px;
       border-bottom: 1px solid rgba(230, 195, 140, 0.14);
     }
-
     .khutbah-title {
       font-size: 1.24rem;
       font-weight: 700;
@@ -179,13 +160,11 @@
       text-align: left;
       direction: ltr;
     }
-
     .khutbah-date {
       font-size: 0.92rem;
       color: var(--gold-soft);
       direction: ltr;
     }
-
     .khutbah-body,
     .admin-entry-content {
       font-size: var(--xutbe-body-size);
@@ -194,7 +173,6 @@
       text-align: left;
       direction: ltr;
     }
-
     .az-para {
       direction: ltr;
       unicode-bidi: isolate;
@@ -204,7 +182,6 @@
       margin: 8px 0;
       white-space: pre-line;
     }
-
     .bilingual-qrafa {
       background: rgba(230, 195, 140, 0.06);
       border: 1px solid rgba(230, 195, 140, 0.24);
@@ -212,20 +189,18 @@
       padding: 14px 16px;
       margin: 12px 0;
     }
-
     .arabic-box {
       direction: rtl;
       unicode-bidi: isolate;
-      text-align: center;
-      font-family: "Geeza Pro", "Al Nile", "Damascus", "Traditional Arabic", "Amiri", "Noto Naskh Arabic", serif;
+      text-align: right;
+      font-family: "Geeza Pro", "Al Nile", "Damascus", "Traditional Arabic", "Amiri", "Scheherazade New", "Noto Naskh Arabic", serif;
       font-size: calc(var(--arabic-base-size) * (var(--xutbe-body-size) / 1.02rem));
-      line-height: 1.75;
+      line-height: 1.85;
       color: #ffe7b8;
       padding-bottom: 10px;
       margin-bottom: 10px;
       border-bottom: 1px dashed rgba(230, 195, 140, 0.25);
     }
-
     .qrafa-translation {
       direction: ltr;
       unicode-bidi: isolate;
@@ -235,7 +210,6 @@
       color: var(--text);
       white-space: pre-line;
     }
-
     .advice-box {
       margin-top: 20px;
       padding: 16px 16px;
@@ -249,7 +223,6 @@
       text-align: left;
       direction: ltr;
     }
-
     .advice-box strong {
       color: var(--gold);
       font-size: 1.24rem;
@@ -260,7 +233,6 @@
       padding-bottom: 8px;
       border-bottom: 1px solid rgba(230, 195, 140, 0.16);
     }
-
     .empty-box {
       background: var(--card-2);
       border: 1px solid var(--border);
@@ -270,13 +242,11 @@
       color: var(--muted);
       font-size: 1.02rem;
     }
-
     .form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
     }
-
     label {
       display: block;
       font-size: 0.98rem;
@@ -284,7 +254,6 @@
       margin-bottom: 5px;
       margin-top: 10px;
     }
-
     input[type="text"],
     input[type="email"],
     input[type="password"],
@@ -296,15 +265,17 @@
       border-radius: 10px;
       padding: 12px 14px;
       font-size: 1.04rem;
-      font-family: inherit;
+      font-family: "Segoe UI", "Geeza Pro", "Amiri", "Noto Naskh Arabic", Tahoma, sans-serif;
     }
-
+    textarea[dir="auto"] {
+      unicode-bidi: plaintext;
+      line-height: 1.8;
+    }
     input:focus,
     textarea:focus {
       outline: none;
       border-color: var(--gold);
     }
-
     .btn-secondary {
       background: var(--card-2);
       color: var(--gold);
@@ -316,11 +287,9 @@
       font-size: 0.96rem;
       font-weight: 600;
     }
-
     .btn-secondary:hover {
       border-color: var(--gold);
     }
-
     .admin-status-bar {
       display: flex;
       justify-content: space-between;
@@ -334,7 +303,6 @@
       margin-bottom: 12px;
       font-size: 0.94rem;
     }
-
     .admin-entry {
       background: #140f0b;
       border: 1px solid var(--border);
@@ -345,7 +313,6 @@
       flex-direction: column;
       gap: 10px;
     }
-
     .admin-entry-actions {
       display: flex;
       gap: 8px;
@@ -353,7 +320,6 @@
       padding-top: 8px;
       border-top: 1px dashed var(--border);
     }
-
     .btn-small {
       background: var(--card-2);
       color: var(--gold);
@@ -364,11 +330,9 @@
       font-weight: 600;
       cursor: pointer;
     }
-
     .btn-small:hover {
       border-color: var(--gold);
     }
-
     .btn-small-del {
       background: rgba(158, 59, 51, 0.22);
       color: #ffb4ac;
@@ -379,32 +343,26 @@
       font-weight: 600;
       cursor: pointer;
     }
-
     .msg-err {
       color: #ff9c92;
       font-size: 0.96rem;
       margin-top: 8px;
     }
-
     .msg-ok {
       color: #7ee0b3;
       font-size: 0.96rem;
       margin-top: 8px;
     }
-
     .hidden {
       display: none !important;
     }
-
     @media (max-width: 600px) {
       .form-row {
         grid-template-columns: 1fr;
       }
-
       .card {
         padding: 20px 15px;
       }
-
       .khutbah-item {
         padding: 16px 14px;
       }
@@ -417,11 +375,9 @@
       <a class="back-link" href="./index.html">← Əsas menyu</a>
       <button class="admin-btn" id="topAdminBtn" type="button" onclick="toggleAdminBox()">🔒 İdarəçi</button>
     </div>
-
     <main class="card">
       <div class="badge">✦ Cümə Xütbəsi ✦</div>
       <h1>Həftəlik Cümə Xütbəsinin Xülasəsi</h1>
-
       <div class="size-toolbar">
         <span class="size-label">Mətn ölçüsü</span>
         <div class="size-btns" role="group" aria-label="Xütbə mətn ölçüsü">
@@ -430,71 +386,57 @@
           <button type="button" class="size-btn" onclick="changeXutbeFontSize(0.08)">M+</button>
         </div>
       </div>
-
       <div class="khutbah-list" id="khutbahList"></div>
     </main>
-
     <section id="adminBox" class="card hidden">
       <h2>Xütbə Xülasəsi və Tövsiyə İdarəetməsi</h2>
-
       <div id="loginStep">
         <label for="adminEmailInput">İdarəçi E-poçtu</label>
         <input type="email" id="adminEmailInput" value="rasulullah2014@gmail.com" autocomplete="username" />
-
         <label for="adminPasswordInput">Şifrə</label>
         <input type="password" id="adminPasswordInput" placeholder="Şifrənizi daxil edin" autocomplete="current-password" />
-
         <div id="loginErr" class="msg-err hidden"></div>
         <button class="btn-secondary" id="loginBtn" type="button" onclick="loginAdmin()">Daxil ol</button>
       </div>
-
       <div id="adminControls" class="hidden">
         <div class="admin-status-bar">
           <div>Daxil olundu: <strong id="loggedAdminEmail">rasulullah2014@gmail.com</strong></div>
           <button type="button" class="btn-small-del" onclick="logoutAdmin()">Çıxış et</button>
         </div>
-
         <div class="form-row">
           <div>
             <label for="khutbahTitleInput">Xütbənin mövzusu / başlığı</label>
-            <input type="text" id="khutbahTitleInput" placeholder="Məsələn: Təqva və mərhəmət" />
+            <input type="text" id="khutbahTitleInput" dir="auto" style="unicode-bidi: plaintext;" placeholder="Məsələn: Təqva və mərhəmət" />
           </div>
           <div>
             <label for="khutbahDateInput">Tarix</label>
             <input type="text" id="khutbahDateInput" placeholder="Məsələn: 11.12.2026" />
           </div>
         </div>
-
         <label for="khutbahSummaryInput">Xütbənin xülasəsi</label>
-        <textarea id="khutbahSummaryInput" rows="5" placeholder="Xütbədə toxunulan əsas mövzuları və qısa xülasəni yazın..."></textarea>
-
+        <textarea id="khutbahSummaryInput" rows="5" dir="auto" style="unicode-bidi: plaintext;" placeholder="Xütbədə toxunulan əsas mövzuları və qısa xülasəni yazın..."></textarea>
         <label for="khutbahAdviceInput">Həftənin əməli tövsiyəsi</label>
-        <textarea id="khutbahAdviceInput" rows="3" placeholder="Məsələn: Bu həftə ailə üzvləri və qonşularla xoş rəftara, ehtiyacı olana kiçik də olsa kömək etməyə diqqət ayıraq."></textarea>
-
+        <textarea id="khutbahAdviceInput" rows="3" dir="auto" style="unicode-bidi: plaintext;" placeholder="Məsələn: Bu həftə ailə üzvləri və qonşularla xoş rəftara, ehtiyacı olana kiçik də olsa kömək etməyə diqqət ayıraq."></textarea>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn-secondary" type="button" onclick="saveKhutbahItem()">➕ Yadda saxla</button>
           <button class="btn-secondary" type="button" onclick="clearKhutbahForm()">Formu təmizlə</button>
         </div>
-
         <div id="adminKhutbahList"></div>
         <div id="adminMsg" class="msg-ok hidden"></div>
         <div id="adminErrMsg" class="msg-err hidden"></div>
       </div>
     </section>
   </div>
-
   <script>
     if ("caches" in window) {
       caches.keys().then(keys => keys.forEach(k => caches.delete(k))).catch(() => {});
     }
-
     const FIREBASE_API_KEY = "AIzaSyALW0hM-ObvvcWdfTELDHusDWwbjX9t5bA";
     const DB_URL = "https://resulullah-mescidi-default-rtdb.firebaseio.com";
     const ADMIN_EMAIL = "rasulullah2014@gmail.com";
     const LOCAL_KEY = "resulullah_xutbeler_v2";
     const SESSION_KEY = "resulullah_xutbe_admin_session_v1";
     const FONT_SIZE_KEY = "resulullah_xutbe_font_size_v1";
-
     const defaultKhutbahs = [
       {
         id: "k_default_1",
@@ -505,12 +447,10 @@
         ts: 1765400000000
       }
     ];
-
     let adminSession = loadSession();
     let khutbahList = structuredClone(defaultKhutbahs);
     let editingId = null;
     let xutbeBodyRem = 1.02;
-
     function applyXutbeFontSize(val) {
       xutbeBodyRem = Math.min(1.65, Math.max(0.85, Number(val.toFixed(2))));
       document.documentElement.style.setProperty("--xutbe-body-size", `${xutbeBodyRem}rem`);
@@ -518,15 +458,12 @@
         localStorage.setItem(FONT_SIZE_KEY, String(xutbeBodyRem));
       } catch {}
     }
-
     function changeXutbeFontSize(delta) {
       applyXutbeFontSize(xutbeBodyRem + delta);
     }
-
     function resetXutbeFontSize() {
       applyXutbeFontSize(1.02);
     }
-
     function loadXutbeFontSize() {
       try {
         const raw = localStorage.getItem(FONT_SIZE_KEY);
@@ -537,7 +474,6 @@
       } catch {}
       document.documentElement.style.setProperty("--xutbe-body-size", `${xutbeBodyRem}rem`);
     }
-
     function loadSession() {
       try {
         const raw = sessionStorage.getItem(SESSION_KEY);
@@ -552,7 +488,6 @@
         return null;
       }
     }
-
     function saveSession(data) {
       const expiresIn = Number(data.expiresIn) || 3600;
       const sess = {
@@ -564,12 +499,10 @@
       adminSession = sess;
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(sess));
     }
-
     function clearSession() {
       adminSession = null;
       sessionStorage.removeItem(SESSION_KEY);
     }
-
     async function getValidIdToken(forceRefresh = false) {
       if (!adminSession) return null;
       if (!forceRefresh && Date.now() < Number(adminSession.expiresAt)) {
@@ -604,7 +537,6 @@
         return null;
       }
     }
-
     function escapeHtml(str) {
       return String(str || "")
         .replaceAll("&", "&amp;")
@@ -613,21 +545,21 @@
         .replaceAll('"', "&quot;")
         .replaceAll("'", "&#39;");
     }
-
-    function hasArabicChars(str) {
-      return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(str || "");
+    function isArabicDominantLine(line) {
+      const clean = String(line || "")
+        .replace(/[«»"“”'(),.!?:;،؛؟\-–—\s\d\u064B-\u065F\u0670\u06D6-\u06ED]/g, "");
+      if (!clean) return false;
+      const arMatches = clean.match(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g) || [];
+      return arMatches.length / clean.length >= 0.5;
     }
-
     function splitTranslationAndCommentary(textBlock) {
       const normalized = String(textBlock || "").replace(/\r\n?/g, "\n").trim();
       if (!normalized) return { translation: "", commentary: "" };
-
       if (/^tərcümə\s*:/i.test(normalized)) {
         const openQuotes = ['"', '«', '„', '“', '”', "'"];
         const closeQuotes = ['"', '»', '“', '”', "'"];
         let inQuote = false, quoteChar = "", inParen = false, sawContent = false, splitIndex = -1;
         const colonIdx = normalized.indexOf(":");
-
         for (let i = colonIdx + 1; i < normalized.length; i++) {
           const ch = normalized[i];
           if (!sawContent && /\s/.test(ch)) continue;
@@ -663,7 +595,6 @@
             break;
           }
         }
-
         if (splitIndex > 0) {
           return {
             translation: normalized.slice(0, splitIndex).trim(),
@@ -671,11 +602,9 @@
           };
         }
       }
-
       const lines = normalized.split("\n");
       const transLines = [], commentLines = [];
       let inCommentary = false;
-
       lines.forEach((line, idx) => {
         const trimmed = line.trim();
         if (!trimmed) {
@@ -688,71 +617,69 @@
         if (inCommentary) commentLines.push(trimmed);
         else transLines.push(trimmed);
       });
-
       return {
         translation: transLines.join("\n").trim(),
         commentary: commentLines.join("\n").trim()
       };
     }
-
     function formatRichText(rawText) {
       const normalized = String(rawText || "").replace(/\r\n?/g, "\n").trim();
       if (!normalized) return "";
-
-      const pieces = normalized.split(/(«[^»]*»|[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+(?:\s+[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+)*)/g);
-
+      const lines = normalized.split("\n");
       let html = "";
-      let pendingArabic = null;
-
-      function flushPendingArabic(rawAfterText = "") {
-        if (!pendingArabic) return;
-        const { translation, commentary } = splitTranslationAndCommentary(rawAfterText);
+      let arBuffer = [];
+      let azBuffer = [];
+      function flushAz() {
+        if (!azBuffer.length) return;
+        html += `<div class="az-para">${escapeHtml(azBuffer.join("\n"))}</div>`;
+        azBuffer = [];
+      }
+      function flushAr() {
+        if (!arBuffer.length) return;
+        const arText = arBuffer.join("\n").replace(/^[«\s]+|[»\s]+$/g, "").trim();
+        arBuffer = [];
+        if (!arText) return;
+        const nextAz = azBuffer.join("\n").trim();
+        const { translation, commentary } = nextAz
+          ? splitTranslationAndCommentary(nextAz)
+          : { translation: "", commentary: "" };
         html += `
           <div class="bilingual-qrafa">
-            <div class="arabic-box" dir="rtl" lang="ar">${escapeHtml(pendingArabic)}</div>
+            <div class="arabic-box" dir="rtl" lang="ar">${escapeHtml(arText)}</div>
             ${translation ? `<div class="qrafa-translation">${escapeHtml(translation)}</div>` : ""}
           </div>
         `;
+        azBuffer = [];
         if (commentary) {
           html += `<div class="az-para">${escapeHtml(commentary)}</div>`;
         }
-        pendingArabic = null;
       }
-
-      pieces.forEach(part => {
-        if (!part) return;
-        const trimmed = part.trim();
-        if (!trimmed) return;
-
-        if (hasArabicChars(trimmed)) {
-          if (pendingArabic) {
-            flushPendingArabic("");
-          }
-          pendingArabic = trimmed.replace(/^«+|»+$/g, "").trim();
-        } else if (pendingArabic) {
-          flushPendingArabic(part);
-        } else {
-          html += `<div class="az-para">${escapeHtml(trimmed)}</div>`;
+      for (const rawLine of lines) {
+        const trimmed = rawLine.trim();
+        if (!trimmed) {
+          if (arBuffer.length) flushAr();
+          else flushAz();
+          continue;
         }
-      });
-
-      if (pendingArabic) {
-        flushPendingArabic("");
+        if (isArabicDominantLine(trimmed)) {
+          flushAz();
+          arBuffer.push(trimmed);
+        } else {
+          azBuffer.push(trimmed);
+        }
       }
-
+      if (arBuffer.length) flushAr();
+      else flushAz();
       return html;
     }
-
     function showLoginErr(text) {
       const el = document.getElementById("loginErr");
       el.textContent = text;
       el.classList.remove("hidden");
     }
-
     function clearLoginErr() {
       document.getElementById("loginErr").classList.add("hidden");
     }
-
     function showAdminMsg(text) {
       const okEl = document.getElementById("adminMsg");
       const errEl = document.getElementById("adminErrMsg");
@@ -760,7 +687,6 @@
       okEl.textContent = text;
       okEl.classList.remove("hidden");
     }
-
     function showAdminErrMsg(text) {
       const okEl = document.getElementById("adminMsg");
       const errEl = document.getElementById("adminErrMsg");
@@ -772,7 +698,6 @@
         alert(text);
       }
     }
-
     function normalizeList(raw) {
       if (!Array.isArray(raw)) return [];
       return raw
@@ -786,11 +711,9 @@
           ts: Number(x.ts) || (idx + 1)
         }));
     }
-
     function sortNewestFirst(list) {
       return [...list].sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
     }
-
     function syncAuthUi() {
       const isLogged = Boolean(adminSession && Date.now() < Number(adminSession.expiresAt));
       document.getElementById("loginStep").classList.toggle("hidden", isLogged);
@@ -801,7 +724,6 @@
         renderAdminList();
       }
     }
-
     async function loadKhutbahs() {
       try {
         const res = await fetch(`${DB_URL}/xutbeler.json?_t=${Date.now()}`, { cache: "no-store" });
@@ -821,7 +743,6 @@
           }
         }
       } catch {}
-
       try {
         const cached = localStorage.getItem(LOCAL_KEY);
         if (cached) {
@@ -830,15 +751,12 @@
           return;
         }
       } catch {}
-
       khutbahList = structuredClone(defaultKhutbahs);
       renderList();
     }
-
     async function saveKhutbahsToDb() {
       let token = await getValidIdToken(false);
       syncAuthUi();
-
       try {
         const authQuery = token ? `?auth=${encodeURIComponent(token)}` : "";
         let res = await fetch(`${DB_URL}/xutbeler.json${authQuery}`, {
@@ -846,7 +764,6 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(khutbahList)
         });
-
         if (res.status === 401 && token) {
           token = await getValidIdToken(true);
           const retryQuery = token ? `?auth=${encodeURIComponent(token)}` : "";
@@ -856,7 +773,6 @@
             body: JSON.stringify(khutbahList)
           });
         }
-
         if (!res.ok) {
           let fbErr = "";
           try {
@@ -866,7 +782,6 @@
           showAdminErrMsg(`Bazaya yazma zamanı xəta baş verdi [${res.status}]${fbErr}. Firebase qaydalarını yoxlayın.`);
           return false;
         }
-
         localStorage.setItem(LOCAL_KEY, JSON.stringify(khutbahList));
         renderList();
         renderAdminList();
@@ -876,24 +791,20 @@
         return false;
       }
     }
-
     function renderList() {
       const container = document.getElementById("khutbahList");
       container.innerHTML = "";
-
       const ordered = sortNewestFirst(khutbahList);
       if (!ordered.length) {
         container.innerHTML = `<div class="empty-box">Hazırda əlavə olunmuş xütbə xülasəsi yoxdur.</div>`;
         return;
       }
-
       ordered.forEach(item => {
         const card = document.createElement("article");
         card.className = "khutbah-item";
         const adviceHtml = item.advice
           ? `<div class="advice-box"><strong>Həftənin əməli tövsiyəsi</strong>${formatRichText(item.advice)}</div>`
           : "";
-
         card.innerHTML = `
           <div class="khutbah-top">
             <div class="khutbah-title">${escapeHtml(item.title)}</div>
@@ -905,12 +816,10 @@
         container.appendChild(card);
       });
     }
-
     async function toggleAdminBox() {
       const box = document.getElementById("adminBox");
       const willOpen = box.classList.contains("hidden");
       box.classList.toggle("hidden");
-
       if (willOpen) {
         clearLoginErr();
         document.getElementById("adminMsg").classList.add("hidden");
@@ -924,18 +833,15 @@
         }
       }
     }
-
     async function loginAdmin() {
       clearLoginErr();
       const email = document.getElementById("adminEmailInput").value.trim();
       const password = document.getElementById("adminPasswordInput").value;
       const loginBtn = document.getElementById("loginBtn");
-
       if (!email || !password) {
         showLoginErr("Zəhmət olmasa e-poçt və şifrəni daxil edin.");
         return;
       }
-
       loginBtn.disabled = true;
       try {
         const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
@@ -947,18 +853,15 @@
             returnSecureToken: true
           })
         });
-
         const data = await res.json();
         if (!res.ok || !data.idToken) {
           showLoginErr("Giriş uğursuz oldu. E-poçt və ya şifrə yanlışdır.");
           return;
         }
-
         if (String(data.email || email).toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
           showLoginErr("Bu hesab idarəçi (rasulullah2014@gmail.com) deyil.");
           return;
         }
-
         saveSession(data);
         document.getElementById("adminPasswordInput").value = "";
         syncAuthUi();
@@ -968,13 +871,11 @@
         loginBtn.disabled = false;
       }
     }
-
     function logoutAdmin() {
       clearSession();
       clearLoginErr();
       syncAuthUi();
     }
-
     function clearKhutbahForm() {
       editingId = null;
       document.getElementById("khutbahTitleInput").value = "";
@@ -982,21 +883,17 @@
       document.getElementById("khutbahSummaryInput").value = "";
       document.getElementById("khutbahAdviceInput").value = "";
     }
-
     async function saveKhutbahItem() {
       const title = document.getElementById("khutbahTitleInput").value.trim();
       const date = document.getElementById("khutbahDateInput").value.trim();
       const summary = document.getElementById("khutbahSummaryInput").value.trim();
       const advice = document.getElementById("khutbahAdviceInput").value.trim();
-
       if (!summary && !advice) {
         alert("Zəhmət olmasa xütbənin xülasəsini və ya həftənin əməli tövsiyəsini yazın.");
         return;
       }
-
       const prevList = structuredClone(khutbahList);
       const prevEditingId = editingId;
-
       const entry = {
         id: editingId || ("k_" + Date.now().toString(36)),
         title: title || "Həftəlik Cümə Xütbəsinin Xülasəsi",
@@ -1005,7 +902,6 @@
         advice,
         ts: Date.now()
       };
-
       if (editingId) {
         const idx = khutbahList.findIndex(x => x.id === editingId);
         if (idx >= 0) {
@@ -1017,7 +913,6 @@
       } else {
         khutbahList.push(entry);
       }
-
       const ok = await saveKhutbahsToDb();
       if (ok) {
         clearKhutbahForm();
@@ -1027,7 +922,6 @@
         editingId = prevEditingId;
       }
     }
-
     function editKhutbahItem(id) {
       const item = khutbahList.find(x => x.id === id);
       if (!item) return;
@@ -1038,7 +932,6 @@
       document.getElementById("khutbahAdviceInput").value = item.advice || "";
       document.getElementById("khutbahTitleInput").focus();
     }
-
     async function deleteKhutbahItem(id) {
       if (!confirm("Bu qeydi siyahıdan silmək istəyirsiniz?")) return;
       const prevList = structuredClone(khutbahList);
@@ -1051,12 +944,10 @@
         khutbahList = prevList;
       }
     }
-
     function renderAdminList() {
       const box = document.getElementById("adminKhutbahList");
       box.innerHTML = "";
       const ordered = sortNewestFirst(khutbahList);
-
       ordered.forEach(item => {
         const row = document.createElement("div");
         row.className = "admin-entry";
@@ -1075,17 +966,14 @@
         box.appendChild(row);
       });
     }
-
     window.changeXutbeFontSize = changeXutbeFontSize;
     window.resetXutbeFontSize = resetXutbeFontSize;
-
     document.getElementById("adminPasswordInput").addEventListener("keydown", function (e) {
       if (e.key === "Enter") {
         e.preventDefault();
         loginAdmin();
       }
     });
-
     loadXutbeFontSize();
     renderList();
     syncAuthUi();
