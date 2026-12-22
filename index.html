@@ -304,6 +304,13 @@
       line-height: 1.5;
     }
 
+    .copyright-line {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 6px;
+      letter-spacing: 0.3px;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -481,6 +488,7 @@
 
       <footer class="site-footer">
         <p class="address-line">Ünvan: Abşeron rayonu, Güzdək qəsəbəsi</p>
+        <p class="copyright-line" id="copyrightLine">© 2026 Rəsulullah Məscidi. Müəllif hüquqları qorunur.</p>
       </footer>
     </main>
   </div>
@@ -489,6 +497,14 @@
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
     const LOCAL_CAL_KEY = "resulullah_namaz_teqvim_v3";
     const OCCASION_OVERRIDE_KEY = "resulullah_occasion_override_v1";
+
+    (function syncCopyrightYear() {
+      const el = document.getElementById("copyrightLine");
+      if (!el) return;
+      const year = new Date().getFullYear();
+      const range = year > 2026 ? `2026–${year}` : "2026";
+      el.textContent = `© ${range} Rəsulullah Məscidi. Müəllif hüquqları qorunur.`;
+    })();
 
     const DEC_2026_HIJRI = {
       "12-01": "22 Cəmadiyülaxır 1448", "12-02": "23 Cəmadiyülaxır 1448", "12-03": "24 Cəmadiyülaxır 1448",
