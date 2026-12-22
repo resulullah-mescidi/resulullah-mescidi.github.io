@@ -541,13 +541,19 @@
     function stopAdminAutoRefresh() {
       if (adminAutoRefreshTimer) { clearInterval(adminAutoRefreshTimer); adminAutoRefreshTimer = null; }
     }
-    function updateAdminVisibilityUi(isAuthenticated) {
-      const adminSec = document.getElementById("adminScreen");
-      const topBtn = document.getElementById("topAdminBtn");
-      if (adminSec) adminSec.classList.toggle("hidden", !isAuthenticated);
-      if (topBtn) topBtn.textContent = isAuthenticated ? "🔓 İdarəçi açıqdır" : "🔒 İdarəçi";
-      if (isAuthenticated) startAdminAutoRefresh(); else stopAdminAutoRefresh();
-    }
+   function updateAdminVisibilityUi(isAuthenticated) {
+  const adminSec = document.getElementById("adminScreen");
+  const topBtn = document.getElementById("topAdminBtn");
+  if (adminSec) adminSec.classList.toggle("hidden", !isAuthenticated);
+  if (topBtn) topBtn.textContent = isAuthenticated ? "🔓 İdarəçi açıqdır" : "🔒 İdarəçi";
+  if (isAuthenticated) {
+    startAdminAutoRefresh();
+    resetAdminIdleTimer();
+  } else {
+    stopAdminAutoRefresh();
+    stopAdminIdleTimer();
+  }
+}
     function handleAuthError(err, { silent = false } = {}) {
       if (err && (err.message === "AUTH_REQUIRED" || err.status === 401)) {
         stopAdminAutoRefresh();
@@ -633,7 +639,7 @@
         errEl.classList.remove("hidden");
       } finally { loginBtn.disabled = false; }
     }
-    function signOutAdmin() { stopAdminAutoRefresh(); stopAdminPreviewAudio(); clearAdminSession(); updateAdminVisibilityUi(false); applyConfigToHome(config); }
+    function signOutAdmin() { stopAdminIdleTimer(); stopAdminAutoRefresh(); stopAdminPreviewAudio(); clearAdminSession(); updateAdminVisibilityUi(false); applyConfigToHome(config); }
     function cancelAdminAuth() { showScreen(currentMainScreen === "authScreen" ? "homeScreen" : currentMainScreen); }
 
     async function openAdminModal() {
