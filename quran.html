@@ -44,7 +44,7 @@
     }
     .container {
       width: 100%;
-      max-width: 920px;
+      max-width: 960px;
       margin: 0 auto;
     }
     .top-bar {
@@ -104,6 +104,7 @@
     }
     .search-input {
       flex: 1;
+      min-width: 0;
       background: #091812;
       color: var(--text);
       border: 1px solid var(--border);
@@ -259,7 +260,7 @@
     }
     .controls-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
       margin-bottom: 18px;
     }
@@ -319,6 +320,7 @@
       font-weight: 600;
       cursor: pointer;
       transition: 0.2s;
+      white-space: nowrap;
     }
     .mini-btn:hover, .mini-btn.active {
       background: rgba(235, 208, 162, 0.2);
@@ -486,7 +488,25 @@
       }
       .toolbar-row {
         flex-direction: column;
-        align-items: flex-start;
+        align-items: stretch;
+      }
+      .mode-group {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .mode-group .mini-btn:only-child {
+        grid-column: 1 / -1;
+      }
+      .audio-status {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .audio-status .mode-group {
+        grid-template-columns: 1fr 1fr;
+      }
+      .search-box .mini-btn {
+        padding: 8px 11px;
       }
     }
   </style>
@@ -514,8 +534,9 @@
           type="text"
           id="surahSearchInput"
           class="search-input"
-          placeholder="Surə adı və ya nömrəsi ilə axtarın (məs: Yasin, 36, Bəqərə)..."
+          placeholder="Surə, nömrə və ya ayə (məs: Yasin, 5:6, Maidə 6)..."
           oninput="renderSurahTiles()"
+          onkeydown="handleSurahSearchKeydown(event)"
         />
         <button type="button" class="mini-btn" onclick="clearSurahSearch()">Təmizlə</button>
       </div>
@@ -573,6 +594,7 @@
             <option value="ar.alafasy">Mişari Rəşid əl-Afasi</option>
             <option value="ar.abdulbasitmurattal">Əbdülbasit Əbdüssəməd</option>
             <option value="ar.abdurrahmaansudais">Əbdürrəhman əs-Sudeys</option>
+            <option value="everyayah.karimmansouri">Kərim Mənsuri</option>
           </select>
         </div>
       </div>
@@ -622,17 +644,33 @@
   <audio id="quranAudioPlayer" preload="none"></audio>
   <script>
     const API_BASE = "https://api.alquran.cloud/v1";
-    const AUDIO_CDN_BASE = "https://cdn.islamic.network/quran/audio/128";
     const POS_STORAGE_KEY = "resulullah_quran_last_pos_v1";
     const PREF_STORAGE_KEY = "resulullah_quran_prefs_v1";
     const CUSTOM_AYAH_TRANSLATIONS = {
       "5:6": "Ey iman gətirənlər, namaza durarkən (dəstəmazınız olmayanda) üzlərinizi və dirsəklərinizə qədər əllərinizi yuyun və başınıza və iki ayaqlarınızın üzərinə hər iki ayağınızın üstündəki qabarıq yerə kimi məsh edin. Əgər cənabətli olsanız yuyunun (qüsledin). Əgər xəstə və ya səfərdə ikən sizlərdən biri ayaqyolundan gəlmiş, yaxud qadınlarla yaxınlıq etmiş olsa və su tapmasanız, onda pak torpaq axtarın. (Hər iki əlinizin içini ona vurduqdan sonra) həmin torpaqdan üzünüzə və əllərinizə çəkin (təyəmmüm edin). Allah əsla sizə çətinlik yaratmaq istəmir, lakin sizi paklaşdırmaq və Öz nemətini sizə tamamlamaq istəyir (ki,) bəlkə şükür edəsiniz.",
       "5:55": "Həqiqətən, sizin başçınız və işlərinizin ağası yalnız Allah, Onun peyğəmbəri və iman gətirənlər - namaz qılıb rüku halında zəkat verən kəslərdir."
     };
-    const RECITER_LABELS = {
-      "ar.alafasy": "Mişari Rəşid əl-Afasi",
-      "ar.abdulbasitmurattal": "Əbdülbasit Əbdüssəməd",
-      "ar.abdurrahmaansudais": "Əbdürrəhman əs-Sudeys"
+    const RECITER_CONFIG = {
+      "ar.alafasy": {
+        label: "Mişari Rəşid əl-Afasi",
+        source: "islamic",
+        bitrates: [128, 64]
+      },
+      "ar.abdulbasitmurattal": {
+        label: "Əbdülbasit Əbdüssəməd",
+        source: "islamic",
+        bitrates: [192, 128, 64]
+      },
+      "ar.abdurrahmaansudais": {
+        label: "Əbdürrəhman əs-Sudeys",
+        source: "islamic",
+        bitrates: [192, 128, 64]
+      },
+      "everyayah.karimmansouri": {
+        label: "Kərim Mənsuri",
+        source: "everyayah",
+        folder: "Karim_Mansoori_40kbps"
+      }
     };
     const JUZ_START_POINTS = {
       1: [1, 1], 2: [2, 142], 3: [2, 253], 4: [3, 93], 5: [4, 24],
@@ -696,6 +734,8 @@
     const audioPlayer = document.getElementById("quranAudioPlayer");
     let playingAyahNum = null;
     let autoPlaySurah = false;
+    let fallbackIndex = 0;
+    let currentAudioCandidates = [];
 
     function normalizeAzSearch(text) {
       return String(text || "")
@@ -719,7 +759,17 @@
         .replaceAll("'", "&#39;");
     }
     function getReciterName(code) {
-      return RECITER_LABELS[code] || code;
+      return RECITER_CONFIG[code]?.label || code;
+    }
+    function buildAudioCandidates(reciterCode, surahNum, ayahNum, globalNumber) {
+      const cfg = RECITER_CONFIG[reciterCode] || RECITER_CONFIG["ar.alafasy"];
+      if (cfg.source === "everyayah") {
+        const s = String(surahNum).padStart(3, "0");
+        const a = String(ayahNum).padStart(3, "0");
+        return [`https://everyayah.com/data/${cfg.folder}/${s}${a}.mp3`];
+      }
+      const bitrates = cfg.bitrates || [128, 64];
+      return bitrates.map(br => `https://cdn.islamic.network/quran/audio/${br}/${reciterCode}/${globalNumber}.mp3`);
     }
     function sanitizeArabicText(text) {
       return String(text || "").trim();
@@ -806,10 +856,34 @@
     function stopAudio() {
       autoPlaySurah = false;
       playingAyahNum = null;
+      currentAudioCandidates = [];
+      fallbackIndex = 0;
       audioPlayer.pause();
       audioPlayer.removeAttribute("src");
       setAudioStatus(`Tilavət: Hazırdır (${getReciterName(selectedReciter)})`);
       highlightPlayingAyah();
+    }
+    function tryPlayCandidate(ayahNum) {
+      const url = currentAudioCandidates[fallbackIndex];
+      if (!url) {
+        setAudioStatus(`Səs faylı yüklənə bilmədi (${getReciterName(selectedReciter)}).`);
+        autoPlaySurah = false;
+        playingAyahNum = null;
+        highlightPlayingAyah();
+        return;
+      }
+      audioPlayer.src = url;
+      setAudioStatus(`Dinlənir (${getReciterName(selectedReciter)}): ${currentSurahNum}-ci surə, ${ayahNum}-ci ayə`);
+      highlightPlayingAyah();
+      audioPlayer.play().catch(() => {
+        fallbackIndex += 1;
+        if (fallbackIndex < currentAudioCandidates.length) {
+          tryPlayCandidate(ayahNum);
+        } else {
+          setAudioStatus("Səs faylı oxudula bilmədi. İnternet bağlantısını yoxlayın.");
+          stopAudio();
+        }
+      });
     }
     function playAyahByNumber(ayahNum, isAutoChain = false) {
       const item = currentAyahItems.find(a => Number(a.numberInSurah) === Number(ayahNum));
@@ -823,21 +897,21 @@
       }
       playingAyahNum = Number(ayahNum);
       autoPlaySurah = Boolean(isAutoChain || autoPlaySurah);
-      audioPlayer.src = `${AUDIO_CDN_BASE}/${selectedReciter}/${item.globalNumber}.mp3`;
-      setAudioStatus(`Dinlənir (${getReciterName(selectedReciter)}): ${currentSurahNum}-ci surə, ${ayahNum}-ci ayə`);
-      highlightPlayingAyah();
+      currentAudioCandidates = buildAudioCandidates(selectedReciter, currentSurahNum, ayahNum, item.globalNumber);
+      fallbackIndex = 0;
       const cardEl = document.getElementById(`ayah-${currentSurahNum}-${ayahNum}`);
       if (cardEl && autoPlaySurah) {
         cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
       }
-      audioPlayer.play().catch(() => {
-        setAudioStatus("Səs faylı oxudula bilmədi. İnternet bağlantısını yoxlayın.");
-        stopAudio();
-      });
+      tryPlayCandidate(ayahNum);
     }
     audioPlayer.addEventListener("error", () => {
-      if (playingAyahNum !== null) {
-        setAudioStatus("Səs faylı yüklənə bilmədi. Başqa qari seçin və ya bağlantını yoxlayın.");
+      if (playingAyahNum === null) return;
+      fallbackIndex += 1;
+      if (fallbackIndex < currentAudioCandidates.length) {
+        tryPlayCandidate(playingAyahNum);
+      } else {
+        setAudioStatus(`Səs faylı yüklənə bilmədi (${getReciterName(selectedReciter)}).`);
         autoPlaySurah = false;
         playingAyahNum = null;
         highlightPlayingAyah();
@@ -845,7 +919,7 @@
     });
     function onReciterChange() {
       const val = document.getElementById("reciterSelect").value;
-      if (RECITER_LABELS[val]) {
+      if (RECITER_CONFIG[val]) {
         selectedReciter = val;
         savePrefs();
         const activeAyah = playingAyahNum;
@@ -886,7 +960,7 @@
           if (Number(p.trRemSize) >= 0.85 && Number(p.trRemSize) <= 1.65) {
             trRemSize = Number(p.trRemSize);
           }
-          if (p.reciter && RECITER_LABELS[p.reciter]) {
+          if (p.reciter && RECITER_CONFIG[p.reciter]) {
             selectedReciter = p.reciter;
           }
         }
@@ -958,9 +1032,37 @@
         surahSelect.innerHTML += `<option value="${i}">${i}. ${SURAH_NAMES_AZ[i - 1]}</option>`;
       }
     }
+    function parseSurahAyahQuery(rawQuery) {
+      const q = String(rawQuery || "").trim();
+      if (!q) return null;
+      const numMatch = /^(\d{1,3})\s*[:/]\s*(\d{1,3})$/.exec(q);
+      if (numMatch) {
+        const surah = Number(numMatch[1]);
+        const ayah = Number(numMatch[2]);
+        if (surah >= 1 && surah <= 114 && ayah >= 1) return { surah, ayah };
+      }
+      const nameMatch = /^(.+?)[\s:/-]+(\d{1,3})$/.exec(q);
+      if (nameMatch) {
+        const normName = normalizeAzSearch(nameMatch[1]);
+        const ayah = Number(nameMatch[2]);
+        const idx = SURAH_NAMES_AZ.findIndex(n => normalizeAzSearch(n) === normName);
+        if (idx !== -1 && ayah >= 1) return { surah: idx + 1, ayah };
+      }
+      return null;
+    }
+    function handleSurahSearchKeydown(e) {
+      if (e.key !== "Enter") return;
+      const input = document.getElementById("surahSearchInput");
+      const parsed = parseSurahAyahQuery(input?.value || "");
+      if (!parsed) return;
+      e.preventDefault();
+      loadSurah(parsed.surah, parsed.ayah);
+      document.getElementById("readerSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
     function renderSurahTiles() {
       const rawQuery = (document.getElementById("surahSearchInput")?.value || "").trim();
       const normQuery = normalizeAzSearch(rawQuery);
+      const parsedAyah = parseSurahAyahQuery(rawQuery);
       const grid = document.getElementById("surahCardsGrid");
       if (!grid) return;
       const items = [];
@@ -968,13 +1070,14 @@
         const azName = SURAH_NAMES_AZ[i - 1];
         const arName = SURAH_NAMES_AR[i - 1];
         const ayahsCount = surahCounts[i - 1];
+        const matchesParsed = parsedAyah && parsedAyah.surah === i;
         const matchesNum = String(i) === rawQuery;
         const matchesName =
           !normQuery ||
           normalizeAzSearch(azName).includes(normQuery) ||
           arName.includes(rawQuery);
-        if (matchesNum || matchesName) {
-          items.push({ num: i, azName, arName, ayahsCount });
+        if (matchesParsed || matchesNum || matchesName) {
+          items.push({ num: i, azName, arName, ayahsCount, targetAyah: matchesParsed ? parsedAyah.ayah : null });
         }
       }
       if (!items.length) {
@@ -986,14 +1089,15 @@
           type="button"
           class="surah-tile ${item.num === currentSurahNum ? "active" : ""}"
           data-surah="${item.num}"
+          data-ayah="${item.targetAyah || ""}"
         >
           <div class="surah-tile-top">
-            <span class="surah-tile-num">Surə ${item.num}</span>
+            <span class="surah-tile-num">Surə ${item.num}${item.targetAyah ? `:${item.targetAyah}` : ""}</span>
             <span class="surah-tile-ar">${escapeHtml(item.arName)}</span>
           </div>
           <div>
             <div class="surah-tile-name">${escapeHtml(item.azName)}</div>
-            <div class="surah-tile-sub">${item.ayahsCount ? `${item.ayahsCount} ayə` : "Surəni aç"}</div>
+            <div class="surah-tile-sub">${item.targetAyah ? `${item.targetAyah}-ci ayəyə keç` : (item.ayahsCount ? `${item.ayahsCount} ayə` : "Surəni aç")}</div>
           </div>
         </button>
       `).join("");
@@ -1002,7 +1106,11 @@
       const tile = e.target.closest(".surah-tile");
       if (!tile) return;
       const num = Number(tile.dataset.surah);
-      if (num >= 1 && num <= 114) selectAndScrollSurah(num);
+      const ayah = tile.dataset.ayah ? Number(tile.dataset.ayah) : null;
+      if (num >= 1 && num <= 114) {
+        loadSurah(num, ayah);
+        document.getElementById("readerSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     });
     function clearSurahSearch() {
       const input = document.getElementById("surahSearchInput");
@@ -1201,6 +1309,7 @@
     window.selectAndScrollSurah = selectAndScrollSurah;
     window.clearSurahSearch = clearSurahSearch;
     window.renderSurahTiles = renderSurahTiles;
+    window.handleSurahSearchKeydown = handleSurahSearchKeydown;
     window.stepSurah = stepSurah;
     window.savePosition = savePosition;
     window.clearSavedPosition = clearSavedPosition;
