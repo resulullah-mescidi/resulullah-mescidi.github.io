@@ -243,6 +243,7 @@
       gap: 14px;
     }
     .menu-btn {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -261,6 +262,24 @@
       background: rgba(235, 208, 162, 0.12);
       border-color: var(--gold-soft);
       transform: translateY(-2px);
+    }
+    .menu-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 2px 9px;
+      line-height: 1.25;
+      background: rgba(235, 208, 162, 0.2);
+      color: var(--gold);
+      border: 1px solid rgba(235, 208, 162, 0.5);
+    }
+    .menu-badge.urgent {
+      background: rgba(224, 101, 90, 0.22);
+      color: #ffb8b2;
+      border-color: rgba(224, 101, 90, 0.55);
     }
     .menu-icon {
       font-size: 1.55rem;
@@ -446,7 +465,8 @@
           <span class="menu-label">Məclislər</span>
           <span class="menu-sub">Məclislər cədvəli</span>
         </a>
-        <a class="menu-btn" href="./elanlar.html">
+        <a class="menu-btn" href="./elanlar.html" id="announcementsMenuBtn">
+          <span class="menu-badge hidden" id="newAnnouncementBadge">Yeni</span>
           <span class="menu-icon">📢</span>
           <span class="menu-label">Elanlar</span>
           <span class="menu-sub">Elanlar lövhəsi</span>
@@ -470,8 +490,11 @@
   </div>
   <script>
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
+    const ANN_DB_URL = "https://resulullah-mescidi-default-rtdb.firebaseio.com";
     const LOCAL_CAL_KEY = "resulullah_namaz_teqvim_v3";
     const OCCASION_OVERRIDE_KEY = "resulullah_occasion_override_v1";
+    const ANN_CACHE_KEY = "resulullah_announcements_v2";
+    const SEEN_ANN_KEY = "resulullah_seen_announcement_id_v1";
     (function syncCopyrightYear() {
       const el = document.getElementById("copyrightLine");
       if (!el) return;
@@ -604,6 +627,56 @@
       }
     }
     document.addEventListener("fullscreenchange", updateFullscreenBtn);
+    function normalizeAnnouncementList(data) {
+      if (!data) return [];
+      const arr = Array.isArray(data) ? data : (typeof data === "object" ? Object.values(data) : []);
+      return arr.filter(item => item && typeof item === "object" && (item.id || item.title || item.body));
+    }
+    function renderAnnouncementBadge(list) {
+      const badge = document.getElementById("newAnnouncementBadge");
+      if (!badge) return;
+      const latest = list[0];
+      if (!latest || !latest.id) {
+        badge.classList.add("hidden");
+        badge.classList.remove("urgent");
+        return;
+      }
+      let seenId = "";
+      try {
+        seenId = localStorage.getItem(SEEN_ANN_KEY) || "";
+      } catch {}
+      const isUnread = String(latest.id) !== String(seenId);
+      badge.textContent = latest.urgent ? "Vacib" : "Yeni";
+      badge.classList.toggle("urgent", Boolean(latest.urgent));
+      badge.classList.toggle("hidden", !isUnread);
+    }
+    (function initAnnouncementBadge() {
+      let cached = [];
+      try {
+        cached = normalizeAnnouncementList(JSON.parse(localStorage.getItem(ANN_CACHE_KEY) || "[]"));
+      } catch {}
+      renderAnnouncementBadge(cached);
+      fetch(`${ANN_DB_URL}/announcements.json?_t=${Date.now()}`, { cache: "no-store" })
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (data === null) return;
+          const list = normalizeAnnouncementList(data);
+          try {
+            localStorage.setItem(ANN_CACHE_KEY, JSON.stringify(list));
+          } catch {}
+          renderAnnouncementBadge(list);
+        })
+        .catch(() => {});
+      window.addEventListener("storage", (e) => {
+        if (e.key === SEEN_ANN_KEY || e.key === ANN_CACHE_KEY) {
+          let list = [];
+          try {
+            list = normalizeAnnouncementList(JSON.parse(localStorage.getItem(ANN_CACHE_KEY) || "[]"));
+          } catch {}
+          renderAnnouncementBadge(list);
+        }
+      });
+    })();
     (function initQuickStatusStrip() {
       const REGION_KEY = "resulullah_region_v1";
       const HIDE_ASR_ISHA_KEY = "resulullah_hide_asr_isha_v1";
