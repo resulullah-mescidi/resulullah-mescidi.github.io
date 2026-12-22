@@ -552,16 +552,54 @@
       const arMatches = clean.match(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g) || [];
       return arMatches.length / clean.length >= 0.5;
     }
+    function isTranslationIntroLine(line) {
+      return /^(tərcümə|mənası|məali|tərcüməsi)\s*:/i.test(String(line || "").trim());
+    }
+    function isCommentaryLine(line) {
+      const trimmed = String(line || "").trim();
+      if (!trimmed) return false;
+      if (isTranslationIntroLine(trimmed)) return false;
+      return /^(şərh|izah|qeyd|təfsir)\s*:/i.test(trimmed) || /^(\d+[\.)]|[IVX]+\.)\s+/.test(trimmed);
+    }
     function splitTranslationAndCommentary(textBlock) {
       const normalized = String(textBlock || "").replace(/\r\n?/g, "\n").trim();
       if (!normalized) return { translation: "", commentary: "" };
-      if (/^tərcümə\s*:/i.test(normalized)) {
+      const lines = normalized.split("\n");
+      const transLines = [];
+      const commentLines = [];
+      let inCommentary = false;
+
+      for (let i = 0; i < lines.length; i++) {
+        const trimmed = lines[i].trim();
+        if (!trimmed) {
+          if (transLines.length > 0 && i < lines.length - 1) {
+            const nextNonEmpty = lines.slice(i + 1).find(l => l.trim().length > 0)?.trim() || "";
+            if (isCommentaryLine(nextNonEmpty)) {
+              inCommentary = true;
+            } else if (!inCommentary) {
+              transLines.push("");
+            }
+          }
+          continue;
+        }
+        if (!inCommentary && transLines.length > 0 && isCommentaryLine(trimmed)) {
+          inCommentary = true;
+        }
+        if (inCommentary) {
+          commentLines.push(trimmed);
+        } else {
+          transLines.push(trimmed);
+        }
+      }
+
+      const rawTranslation = transLines.join("\n").trim();
+      if (!inCommentary && isTranslationIntroLine(rawTranslation)) {
         const openQuotes = ['"', '«', '„', '“', '”', "'"];
         const closeQuotes = ['"', '»', '“', '”', "'"];
         let inQuote = false, quoteChar = "", inParen = false, sawContent = false, splitIndex = -1;
-        const colonIdx = normalized.indexOf(":");
-        for (let i = colonIdx + 1; i < normalized.length; i++) {
-          const ch = normalized[i];
+        const colonIdx = rawTranslation.indexOf(":");
+        for (let i = colonIdx + 1; i < rawTranslation.length; i++) {
+          const ch = rawTranslation[i];
           if (!sawContent && /\s/.test(ch)) continue;
           if (!sawContent) {
             sawContent = true;
@@ -571,12 +609,12 @@
             if (closeQuotes.includes(ch) && (ch !== "'" || quoteChar === "'")) {
               inQuote = false;
               let j = i + 1;
-              while (j < normalized.length && normalized[j] === " ") j++;
-              if (normalized[j] === "(") {
-                const closeP = normalized.indexOf(")", j);
+              while (j < rawTranslation.length && rawTranslation[j] === " ") j++;
+              if (rawTranslation[j] === "(") {
+                const closeP = rawTranslation.indexOf(")", j);
                 if (closeP !== -1) j = closeP + 1;
               }
-              if (normalized[j] === ".") j++;
+              if (rawTranslation[j] === ".") j++;
               splitIndex = j;
               break;
             }
@@ -586,39 +624,25 @@
           else if (ch === ")") inParen = false;
           if (!inParen && (ch === "." || ch === "!" || ch === "?" || ch === "\n")) {
             let j = i + 1;
-            while (j < normalized.length && normalized[j] === " ") j++;
-            if (normalized[j] === "(") {
-              const closeP = normalized.indexOf(")", j);
-              if (closeP !== -1) { j = closeP + 1; if (normalized[j] === ".") j++; }
+            while (j < rawTranslation.length && rawTranslation[j] === " ") j++;
+            if (rawTranslation[j] === "(") {
+              const closeP = rawTranslation.indexOf(")", j);
+              if (closeP !== -1) { j = closeP + 1; if (rawTranslation[j] === ".") j++; }
             }
             splitIndex = j;
             break;
           }
         }
-        if (splitIndex > 0) {
+        if (splitIndex > 0 && splitIndex < rawTranslation.length) {
           return {
-            translation: normalized.slice(0, splitIndex).trim(),
-            commentary: normalized.slice(splitIndex).trim()
+            translation: rawTranslation.slice(0, splitIndex).trim(),
+            commentary: rawTranslation.slice(splitIndex).trim()
           };
         }
       }
-      const lines = normalized.split("\n");
-      const transLines = [], commentLines = [];
-      let inCommentary = false;
-      lines.forEach((line, idx) => {
-        const trimmed = line.trim();
-        if (!trimmed) {
-          if (transLines.length > 0 && idx < lines.length - 1) inCommentary = true;
-          return;
-        }
-        if (!inCommentary && transLines.length > 0 && /^(\d+[\.)]|[IVX]+\.)\s+/.test(trimmed)) {
-          inCommentary = true;
-        }
-        if (inCommentary) commentLines.push(trimmed);
-        else transLines.push(trimmed);
-      });
+
       return {
-        translation: transLines.join("\n").trim(),
+        translation: rawTranslation,
         commentary: commentLines.join("\n").trim()
       };
     }
@@ -628,48 +652,78 @@
       const lines = normalized.split("\n");
       let html = "";
       let arBuffer = [];
+      let pendingTransLines = [];
       let azBuffer = [];
+      let awaitingTranslationForArabic = false;
+
       function flushAz() {
         if (!azBuffer.length) return;
         html += `<div class="az-para">${escapeHtml(azBuffer.join("\n"))}</div>`;
         azBuffer = [];
       }
-      function flushAr() {
+
+      function flushBilingualBlock() {
         if (!arBuffer.length) return;
         const arText = arBuffer.join("\n").replace(/^[«\s]+|[»\s]+$/g, "").trim();
+        const combinedTrans = pendingTransLines.join("\n").trim();
         arBuffer = [];
+        pendingTransLines = [];
+        awaitingTranslationForArabic = false;
         if (!arText) return;
-        const nextAz = azBuffer.join("\n").trim();
-        const { translation, commentary } = nextAz
-          ? splitTranslationAndCommentary(nextAz)
+
+        const { translation, commentary } = combinedTrans
+          ? splitTranslationAndCommentary(combinedTrans)
           : { translation: "", commentary: "" };
+
         html += `
           <div class="bilingual-qrafa">
             <div class="arabic-box" dir="rtl" lang="ar">${escapeHtml(arText)}</div>
             ${translation ? `<div class="qrafa-translation">${escapeHtml(translation)}</div>` : ""}
           </div>
         `;
-        azBuffer = [];
         if (commentary) {
-          html += `<div class="az-para">${escapeHtml(commentary)}</div>`;
+          azBuffer.unshift(commentary);
         }
       }
-      for (const rawLine of lines) {
-        const trimmed = rawLine.trim();
+
+      for (let i = 0; i < lines.length; i++) {
+        const trimmed = lines[i].trim();
         if (!trimmed) {
-          if (arBuffer.length) flushAr();
-          else flushAz();
+          if (awaitingTranslationForArabic) {
+            const nextNonEmpty = lines.slice(i + 1).find(l => l.trim().length > 0)?.trim() || "";
+            if (nextNonEmpty && !isArabicDominantLine(nextNonEmpty) && !isCommentaryLine(nextNonEmpty)) {
+              continue;
+            }
+          }
+          if (arBuffer.length) {
+            flushBilingualBlock();
+          } else {
+            flushAz();
+          }
           continue;
         }
+
         if (isArabicDominantLine(trimmed)) {
+          if (arBuffer.length && pendingTransLines.length > 0) {
+            flushBilingualBlock();
+          }
           flushAz();
           arBuffer.push(trimmed);
+          awaitingTranslationForArabic = true;
+        } else if (awaitingTranslationForArabic && !isCommentaryLine(trimmed)) {
+          pendingTransLines.push(trimmed);
         } else {
+          if (arBuffer.length) {
+            flushBilingualBlock();
+          }
           azBuffer.push(trimmed);
         }
       }
-      if (arBuffer.length) flushAr();
-      else flushAz();
+
+      if (arBuffer.length) {
+        flushBilingualBlock();
+      }
+      flushAz();
       return html;
     }
     function showLoginErr(text) {
