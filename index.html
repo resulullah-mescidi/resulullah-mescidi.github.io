@@ -104,6 +104,52 @@
       color: var(--text);
     }
 
+    /* Mövlud/Bayram və Vəfat/Şəhadət işıqlı bannerləri */
+    .occasion-banner {
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .occasion-banner.eid {
+      background: linear-gradient(135deg, rgba(255, 216, 117, 0.22), rgba(36, 27, 20, 0.96));
+      border: 1px solid #ffd875;
+      color: #fff3cc;
+      animation: occasionLedEid 1.9s ease-in-out infinite;
+    }
+
+    .occasion-banner.martyrdom {
+      background: linear-gradient(135deg, rgba(207, 167, 107, 0.12), rgba(24, 18, 14, 0.98));
+      border: 1px solid rgba(235, 208, 162, 0.48);
+      color: #ece0cb;
+      animation: occasionLedSolemn 2.6s ease-in-out infinite;
+    }
+
+    @keyframes occasionLedEid {
+      0%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 0 0 rgba(255, 216, 117, 0.55), 0 12px 26px rgba(0, 0, 0, 0.35);
+      }
+      50% {
+        opacity: 0.72;
+        box-shadow: 0 0 18px 4px rgba(255, 216, 117, 0.25), 0 12px 26px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    @keyframes occasionLedSolemn {
+      0%, 100% {
+        opacity: 0.96;
+        box-shadow: 0 0 10px 1px rgba(235, 208, 162, 0.18), 0 12px 26px rgba(0, 0, 0, 0.4);
+      }
+      50% {
+        opacity: 0.62;
+        box-shadow: 0 0 16px 3px rgba(235, 208, 162, 0.06), 0 12px 26px rgba(0, 0, 0, 0.4);
+      }
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -376,6 +422,12 @@
         </a>
       </div>
 
+      <div id="occasionBanner" class="occasion-banner eid hidden" role="status" aria-live="polite">
+        <div class="jummah-badge" id="occasionBadge">✦ Xüsusi Gün ✦</div>
+        <div class="jummah-title" id="occasionTitle"></div>
+        <p class="jummah-text" id="occasionText"></p>
+      </div>
+
       <div id="jummahGreetingBanner" class="jummah-banner hidden">
         <div class="jummah-badge">✦ Mübarək Cümə Günü ✦</div>
         <div class="jummah-title">Cüməniz mübarək olsun!</div>
@@ -423,11 +475,135 @@
   </div>
 
   <script>
+    const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
+    const LOCAL_CAL_KEY = "resulullah_namaz_teqvim_v3";
+    const OCCASION_OVERRIDE_KEY = "resulullah_occasion_override_v1";
+
+    const DEC_2026_HIJRI = {
+      "12-01": "22 Cəmadiyülaxır 1448", "12-02": "23 Cəmadiyülaxır 1448", "12-03": "24 Cəmadiyülaxır 1448",
+      "12-04": "25 Cəmadiyülaxır 1448", "12-05": "26 Cəmadiyülaxır 1448", "12-06": "27 Cəmadiyülaxır 1448",
+      "12-07": "28 Cəmadiyülaxır 1448", "12-08": "29 Cəmadiyülaxır 1448", "12-09": "30 Cəmadiyülaxır 1448",
+      "12-10": "1 Rəcəb 1448", "12-11": "2 Rəcəb 1448", "12-12": "3 Rəcəb 1448",
+      "12-13": "4 Rəcəb 1448", "12-14": "5 Rəcəb 1448", "12-15": "6 Rəcəb 1448",
+      "12-16": "7 Rəcəb 1448", "12-17": "8 Rəcəb 1448", "12-18": "9 Rəcəb 1448",
+      "12-19": "10 Rəcəb 1448", "12-20": "11 Rəcəb 1448", "12-21": "12 Rəcəb 1448",
+      "12-22": "13 Rəcəb 1448", "12-23": "14 Rəcəb 1448", "12-24": "15 Rəcəb 1448",
+      "12-25": "16 Rəcəb 1448", "12-26": "17 Rəcəb 1448", "12-27": "18 Rəcəb 1448",
+      "12-28": "19 Rəcəb 1448", "12-29": "20 Rəcəb 1448", "12-30": "21 Rəcəb 1448",
+      "12-31": "22 Rəcəb 1448"
+    };
+
+    // Hicri (ay-gün) əsaslı xüsusi günlər: eid (mövlud/bayram) və martyrdom (vəfat/şəhadət)
+    const HIJRI_OCCASIONS = {
+      "1-1": { type: "eid", badge: "✦ Mübarək Hicri İl ✦", title: "Yeni Hicri İliniz mübarək olsun!", text: "1 Məhərrəm — bərəkət və xeyir ili arzulayırıq." },
+      "1-10": { type: "martyrdom", badge: "✦ Aşura Günü ✦", title: "İmam Hüseynin (ə) şəhadət günü", text: "Salam olsun Hüseynə və onun vəfalı səhabələrinə." },
+      "2-20": { type: "martyrdom", badge: "✦ Ərbəin ✦", title: "İmam Hüseynin (ə) Ərbəini", text: "Ərbəin ziyarəti və ehsanlarınız qəbul olsun." },
+      "2-28": { type: "martyrdom", badge: "✦ Ehtiram Günü ✦", title: "Həzrət Rəsulullahın (s) vəfatı və İmam Həsənin (ə) şəhadəti", text: "Allahın salamı və rəhməti olsun onlara." },
+      "3-17": { type: "eid", badge: "✦ Mübarək Mövlud ✦", title: "Rəsulullahın (s) və İmam Sadiqin (ə) mövludu", text: "Bu mübarək gün münasibətilə sizi təbrik edirik." },
+      "6-3": { type: "martyrdom", badge: "✦ Ehtiram Günü ✦", title: "Xanım Zəhranın (s.ə) şəhadət günü", text: "Salam olsun Fatiməyi-Zəhraya (s.ə)." },
+      "7-13": { type: "eid", badge: "✦ Mübarək Mövlud ✦", title: "İmam Əlinin (ə) mövludu", text: "Mövludunuz mübarək olsun!" },
+      "7-27": { type: "eid", badge: "✦ Mübarək Bayram ✦", title: "Məbəs Bayramı", text: "Peyğəmbərlik missiyasının başlanğıcı münasibətilə təbrik edirik." },
+      "8-15": { type: "eid", badge: "✦ Mübarək Mövlud ✦", title: "İmam Zamanın (əc) mövludu", text: "Zühurunun tezləşməsi duası ilə təbrik edirik." },
+      "9-1": { type: "eid", badge: "✦ Mübarək Ay ✦", title: "Mübarək Ramazan ayı başladı", text: "Oruc və dualarınız qəbul olsun." },
+      "10-1": { type: "eid", badge: "✦ Mübarək Bayram ✦", title: "Ramazan Bayramınız mübarək!", text: "İbadət və xeyirxahlıqlarınız qəbul olsun." },
+      "12-10": { type: "eid", badge: "✦ Mübarək Bayram ✦", title: "Qurban Bayramınız mübarək!", text: "Qurbanlarınız və dualarınız qəbul olsun." },
+      "12-18": { type: "eid", badge: "✦ Mübarək Bayram ✦", title: "Qədir-Xum Bayramı", text: "Vilayət bayramınız mübarək olsun!" }
+    };
+
+    let hijriOffset = 0;
+    try {
+      const localCal = JSON.parse(localStorage.getItem(LOCAL_CAL_KEY) || "null");
+      if (localCal && typeof localCal.hijriOffset === "number") hijriOffset = localCal.hijriOffset;
+    } catch {}
+
+    function getHijriParts(now) {
+      const target = new Date(now.getTime() + hijriOffset * 86400000);
+      const mmdd = `${String(target.getMonth() + 1).padStart(2, "0")}-${String(target.getDate()).padStart(2, "0")}`;
+      const months = [
+        "Məhərrəm", "Səfər", "Rəbiüləvvəl", "Rəbiülaxır",
+        "Cəmadiyüləvvəl", "Cəmadiyüs-sani", "Rəcəb", "Şaban",
+        "Ramazan", "Şəvval", "Zilqədə", "Zilhiccə"
+      ];
+
+      if (target.getFullYear() === 2026 && DEC_2026_HIJRI[mmdd]) {
+        const text = DEC_2026_HIJRI[mmdd];
+        const parts = text.split(" ");
+        const day = Number(parts[0]);
+        const year = Number(parts[parts.length - 1]);
+        const monthName = parts.slice(1, -1).join(" ");
+        const month = months.findIndex(m => m === monthName) + 1;
+        return { day, month, year, text };
+      }
+
+      try {
+        const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
+          day: "numeric",
+          month: "numeric",
+          year: "numeric"
+        }).formatToParts(target);
+        const day = Number(parts.find(p => p.type === "day")?.value);
+        const month = Number(parts.find(p => p.type === "month")?.value);
+        const year = Number(parts.find(p => p.type === "year")?.value);
+        if (day && month && year && months[month - 1]) {
+          return { day, month, year, text: `${day} ${months[month - 1]} ${year}` };
+        }
+      } catch {}
+      return null;
+    }
+
+    function renderOccasionBanner() {
+      const banner = document.getElementById("occasionBanner");
+      const badgeEl = document.getElementById("occasionBadge");
+      const titleEl = document.getElementById("occasionTitle");
+      const textEl = document.getElementById("occasionText");
+      const jummahBanner = document.getElementById("jummahGreetingBanner");
+      if (!banner || !badgeEl || !titleEl || !textEl) return;
+
+      let override = null;
+      try {
+        override = JSON.parse(localStorage.getItem(OCCASION_OVERRIDE_KEY) || "null");
+      } catch {}
+
+      let activeOccasion = null;
+      if (override && override.mode === "off") {
+        activeOccasion = null;
+      } else if (override && (override.mode === "eid" || override.mode === "martyrdom") && override.title) {
+        activeOccasion = {
+          type: override.mode,
+          badge: override.badge || (override.mode === "eid" ? "✦ Mübarək Gün ✦" : "✦ Ehtiram Günü ✦"),
+          title: override.title,
+          text: override.text || ""
+        };
+      } else {
+        const h = getHijriParts(new Date());
+        if (h) {
+          activeOccasion = HIJRI_OCCASIONS[`${h.month}-${h.day}`] || null;
+        }
+      }
+
+      if (!activeOccasion) {
+        banner.classList.add("hidden");
+        return;
+      }
+
+      banner.classList.remove("eid", "martyrdom", "hidden");
+      banner.classList.add(activeOccasion.type === "martyrdom" ? "martyrdom" : "eid");
+      badgeEl.textContent = activeOccasion.badge;
+      titleEl.textContent = activeOccasion.title;
+      textEl.textContent = activeOccasion.text;
+
+      // Cümə günü həm bayram/mövlud banneri varsa, cümə kartını gizlədib təkrarı azaldırıq
+      if (jummahBanner && new Date().getDay() === 5 && activeOccasion.type === "eid") {
+        jummahBanner.classList.add("hidden");
+      }
+    }
+
     (function initAutoJummahGreeting() {
       const banner = document.getElementById("jummahGreetingBanner");
       if (!banner) return;
       const isFriday = new Date().getDay() === 5;
       banner.classList.toggle("hidden", !isFriday);
+      renderOccasionBanner();
     })();
 
     function updateFullscreenBtn() {
@@ -447,76 +623,27 @@
     document.addEventListener("fullscreenchange", updateFullscreenBtn);
 
     (function initQuickStatusStrip() {
-      const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
       const REGION_KEY = "resulullah_region_v1";
       const HIDE_ASR_ISHA_KEY = "resulullah_hide_asr_isha_v1";
       const LOCAL_SCHEDULE_KEY = "resulullah_monthly_schedule_v1";
-      const LOCAL_CAL_KEY = "resulullah_namaz_teqvim_v3";
 
       const FALLBACK_ABSH = {
         "12-19": { fajr: "06:32", dhuhr: "12:38", asr: "15:36", maghrib: "17:33", isha: "18:38" },
         "12-20": { fajr: "06:32", dhuhr: "12:38", asr: "15:36", maghrib: "17:33", isha: "18:38" },
         "12-21": { fajr: "06:33", dhuhr: "12:38", asr: "15:37", maghrib: "17:33", isha: "18:39" },
+        "12-22": { fajr: "06:33", dhuhr: "12:39", asr: "15:37", maghrib: "17:34", isha: "18:40" },
         "12-31": { fajr: "06:36", dhuhr: "12:43", asr: "15:43", maghrib: "17:39", isha: "18:45" }
       };
 
-      const DEC_2026_HIJRI = {
-        "12-01": "22 Cəmadiyülaxır 1448", "12-02": "23 Cəmadiyülaxır 1448", "12-03": "24 Cəmadiyülaxır 1448",
-        "12-04": "25 Cəmadiyülaxır 1448", "12-05": "26 Cəmadiyülaxır 1448", "12-06": "27 Cəmadiyülaxır 1448",
-        "12-07": "28 Cəmadiyülaxır 1448", "12-08": "29 Cəmadiyülaxır 1448", "12-09": "30 Cəmadiyülaxır 1448",
-        "12-10": "1 Rəcəb 1448", "12-11": "2 Rəcəb 1448", "12-12": "3 Rəcəb 1448",
-        "12-13": "4 Rəcəb 1448", "12-14": "5 Rəcəb 1448", "12-15": "6 Rəcəb 1448",
-        "12-16": "7 Rəcəb 1448", "12-17": "8 Rəcəb 1448", "12-18": "9 Rəcəb 1448",
-        "12-19": "10 Rəcəb 1448", "12-20": "11 Rəcəb 1448", "12-21": "12 Rəcəb 1448",
-        "12-22": "13 Rəcəb 1448", "12-23": "14 Rəcəb 1448", "12-24": "15 Rəcəb 1448",
-        "12-25": "16 Rəcəb 1448", "12-26": "17 Rəcəb 1448", "12-27": "18 Rəcəb 1448",
-        "12-28": "19 Rəcəb 1448", "12-29": "20 Rəcəb 1448", "12-30": "21 Rəcəb 1448",
-        "12-31": "22 Rəcəb 1448"
-      };
-
       let scheduleCache = null;
-      let hijriOffset = 0;
-
       try {
         const localSch = JSON.parse(localStorage.getItem(LOCAL_SCHEDULE_KEY) || "null");
         if (localSch && typeof localSch === "object") scheduleCache = localSch;
       } catch {}
 
-      try {
-        const localCal = JSON.parse(localStorage.getItem(LOCAL_CAL_KEY) || "null");
-        if (localCal && typeof localCal.hijriOffset === "number") hijriOffset = localCal.hijriOffset;
-      } catch {}
-
       function parseHm(hm) {
         const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || "").trim());
         return m ? Number(m[1]) * 60 + Number(m[2]) : null;
-      }
-
-      function getHijriText(now) {
-        const target = new Date(now.getTime() + hijriOffset * 86400000);
-        const mmdd = `${String(target.getMonth() + 1).padStart(2, "0")}-${String(target.getDate()).padStart(2, "0")}`;
-        if (target.getFullYear() === 2026 && DEC_2026_HIJRI[mmdd]) {
-          return DEC_2026_HIJRI[mmdd];
-        }
-        try {
-          const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
-            day: "numeric",
-            month: "numeric",
-            year: "numeric"
-          }).formatToParts(target);
-          const day = parts.find(p => p.type === "day")?.value;
-          const month = Number(parts.find(p => p.type === "month")?.value);
-          const year = parts.find(p => p.type === "year")?.value;
-          const months = [
-            "Məhərrəm", "Səfər", "Rəbiüləvvəl", "Rəbiülaxır",
-            "Cəmadiyüləvvəl", "Cəmadiyüs-sani", "Rəcəb", "Şaban",
-            "Ramazan", "Şəvval", "Zilqədə", "Zilhiccə"
-          ];
-          if (day && month && year && months[month - 1]) {
-            return `${day} ${months[month - 1]} ${year}`;
-          }
-        } catch {}
-        return "";
       }
 
       function renderStrip() {
@@ -528,7 +655,7 @@
         const hideAsrIsha = localStorage.getItem(HIDE_ASR_ISHA_KEY) === "1";
 
         const regMap = scheduleCache?.[region] || FALLBACK_ABSH;
-        const times = regMap[mmdd] || FALLBACK_ABSH[mmdd] || FALLBACK_ABSH["12-21"];
+        const times = regMap[mmdd] || FALLBACK_ABSH[mmdd] || FALLBACK_ABSH["12-22"];
 
         const prayers = [
           { name: "Sübh", time: times?.fajr, active: true },
@@ -551,9 +678,9 @@
         if (gregEl) {
           gregEl.textContent = `${dd}.${mm}.${now.getFullYear()}`;
         }
-        const hText = getHijriText(now);
+        const h = getHijriParts(now);
         if (hijriEl) {
-          hijriEl.textContent = hText || "Hicri təqvim";
+          hijriEl.textContent = h?.text || "Hicri təqvim";
         }
       }
 
@@ -576,6 +703,7 @@
           if (data && typeof data.hijriOffset === "number") {
             hijriOffset = data.hijriOffset;
             renderStrip();
+            renderOccasionBanner();
           }
         })
         .catch(() => {});
