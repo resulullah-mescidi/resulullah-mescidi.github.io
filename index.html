@@ -79,7 +79,7 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 16px 18px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
       text-align: center;
     }
@@ -104,7 +104,6 @@
       color: var(--text);
     }
 
-    /* Mövlud/Bayram və Vəfat/Şəhadət işıqlı bannerləri */
     .occasion-banner {
       border-radius: 16px;
       padding: 16px 18px;
@@ -160,7 +159,7 @@
 
     .hero-header {
       text-align: center;
-      padding-bottom: 16px;
+      padding-bottom: 14px;
       margin-bottom: 16px;
       border-bottom: 1px solid rgba(235, 208, 162, 0.16);
     }
@@ -171,19 +170,14 @@
       letter-spacing: 2px;
       text-transform: uppercase;
       color: var(--gold);
-      margin-bottom: 6px;
+      margin-bottom: 0;
     }
 
-    .address-line {
-      color: var(--gold-soft);
-      font-size: 1rem;
-      margin-bottom: 4px;
-    }
-
-    .subtitle {
+    .section-subtitle {
+      text-align: center;
       color: var(--muted);
       font-size: 0.95rem;
-      margin-top: 6px;
+      margin: 4px 0 14px;
     }
 
     .quick-status-strip {
@@ -297,6 +291,19 @@
       line-height: 1.42;
     }
 
+    .site-footer {
+      text-align: center;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(235, 208, 162, 0.16);
+    }
+
+    .address-line {
+      color: var(--gold-soft);
+      font-size: 0.98rem;
+      line-height: 1.5;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -324,7 +331,7 @@
       }
 
       .address-line {
-        font-size: 1.06rem;
+        font-size: 1.04rem;
       }
 
       .menu-grid {
@@ -392,9 +399,19 @@
     <main class="card">
       <header class="hero-header">
         <h1 class="hero-title">RƏSULULLAH MƏSCİDİ</h1>
-        <p class="address-line">Ünvan: Abşeron rayonu, Güzdək qəsəbəsi</p>
-        <p class="subtitle">Bölmə seçin</p>
       </header>
+
+      <div id="occasionBanner" class="occasion-banner eid hidden" role="status" aria-live="polite">
+        <div class="jummah-badge" id="occasionBadge">✦ Xüsusi Gün ✦</div>
+        <div class="jummah-title" id="occasionTitle"></div>
+        <p class="jummah-text" id="occasionText"></p>
+      </div>
+
+      <div id="jummahGreetingBanner" class="jummah-banner hidden">
+        <div class="jummah-badge">✦ Mübarək Cümə Günü ✦</div>
+        <div class="jummah-title">Cüməniz mübarək olsun!</div>
+        <p class="jummah-text">Uca Allah ibadətlərinizi, dualarınızı və xeyirli əməllərinizi qəbul etsin, ailənizə bərəkət, qəlblərinizə aramlıq versin.</p>
+      </div>
 
       <div class="quick-status-strip" aria-label="Namaz vaxtları və təqvim pəncərələri">
         <a class="status-window" id="stripNextPrayer" href="./namaz-teqvim.html" title="Namaz vaxtları pəncərəsini aç">
@@ -422,17 +439,7 @@
         </a>
       </div>
 
-      <div id="occasionBanner" class="occasion-banner eid hidden" role="status" aria-live="polite">
-        <div class="jummah-badge" id="occasionBadge">✦ Xüsusi Gün ✦</div>
-        <div class="jummah-title" id="occasionTitle"></div>
-        <p class="jummah-text" id="occasionText"></p>
-      </div>
-
-      <div id="jummahGreetingBanner" class="jummah-banner hidden">
-        <div class="jummah-badge">✦ Mübarək Cümə Günü ✦</div>
-        <div class="jummah-title">Cüməniz mübarək olsun!</div>
-        <p class="jummah-text">Uca Allah ibadətlərinizi, dualarınızı və xeyirli əməllərinizi qəbul etsin, ailənizə bərəkət, qəlblərinizə aramlıq versin.</p>
-      </div>
+      <p class="section-subtitle">Bölmə seçin</p>
 
       <nav class="menu-grid" aria-label="Əsas menyu">
         <a class="menu-btn" href="./quran.html">
@@ -471,6 +478,10 @@
           <span class="menu-sub">Bilik yarışması</span>
         </a>
       </nav>
+
+      <footer class="site-footer">
+        <p class="address-line">Ünvan: Abşeron rayonu, Güzdək qəsəbəsi</p>
+      </footer>
     </main>
   </div>
 
@@ -493,7 +504,6 @@
       "12-31": "22 Rəcəb 1448"
     };
 
-    // Hicri (ay-gün) əsaslı xüsusi günlər: eid (mövlud/bayram) və martyrdom (vəfat/şəhadət)
     const HIJRI_OCCASIONS = {
       "1-1": { type: "eid", badge: "✦ Mübarək Hicri İl ✦", title: "Yeni Hicri İliniz mübarək olsun!", text: "1 Məhərrəm — bərəkət və xeyir ili arzulayırıq." },
       "1-10": { type: "martyrdom", badge: "✦ Aşura Günü ✦", title: "İmam Hüseynin (ə) şəhadət günü", text: "Salam olsun Hüseynə və onun vəfalı səhabələrinə." },
@@ -592,7 +602,6 @@
       titleEl.textContent = activeOccasion.title;
       textEl.textContent = activeOccasion.text;
 
-      // Cümə günü həm bayram/mövlud banneri varsa, cümə kartını gizlədib təkrarı azaldırıq
       if (jummahBanner && new Date().getDay() === 5 && activeOccasion.type === "eid") {
         jummahBanner.classList.add("hidden");
       }
