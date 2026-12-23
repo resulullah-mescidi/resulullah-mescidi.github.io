@@ -71,9 +71,22 @@
       background: #091812; color: var(--text); border: 1px solid var(--border);
       border-radius: 10px; padding: 9px 12px; font-size: 0.95rem; font-family: inherit;
     }
+    .filter-bar {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px;
+    }
+    .rules-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px;
+    }
     .lesson-card {
       background: #0b1c15; border: 1px solid var(--border); border-radius: 12px;
-      padding: 14px; margin-bottom: 10px;
+      padding: 14px;
+    }
+    .rule-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;
+    }
+    .rule-tag {
+      font-size: 0.78rem; color: var(--gold); background: rgba(235, 208, 162, 0.12);
+      border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px;
     }
     .letters {
       direction: rtl; text-align: right; font-family: var(--quran-font);
@@ -94,14 +107,17 @@
     .tag-ok { color: var(--ok); font-weight: 700; }
     .tag-bad { color: var(--bad); font-weight: 700; }
     .hidden { display: none !important; }
-    @media (max-width: 720px) { .opts { grid-template-columns: 1fr; } }
+    @media (max-width: 780px) {
+      .rules-grid, .opts { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="top-bar">
       <div class="top-group">
-        <a class="pill-btn" href="./quran.html">← Quran otağı</a>
+        <a class="pill-btn" href="./index.html">← Əsas menyu</a>
+        <a class="pill-btn" href="./quran.html">Quran otağı</a>
         <a class="pill-btn" href="./xetm.html">📖 Xətm lövhəsi</a>
       </div>
       <div class="top-group">
@@ -109,26 +125,29 @@
         <button type="button" class="pill-btn" id="fontPlusBtn">Mətn A+</button>
       </div>
     </div>
+
     <main class="card">
-      <div class="badge">✦ Təcvid Paneli ✦</div>
-      <p class="subtitle">Nəzarətinizdə olan dərs, ad-soyadlı test və email-qorumalı idarəçi jurnalı</p>
+      <div class="badge">✦ Təcvid Bölməsi və Paneli ✦</div>
+      <p class="subtitle">Əsas təcvid qaydaları, filtrli kartlar, ad-soyadlı test və email-qorumalı idarəçi jurnalı</p>
+
       <div class="tabs">
-        <button type="button" class="mini-btn active" id="tabLesson" data-tab="lesson">📘 Dərs</button>
+        <button type="button" class="mini-btn active" id="tabLesson" data-tab="lesson">📘 Dərs və Qaydalar</button>
         <button type="button" class="mini-btn" id="tabQuiz" data-tab="quiz">📝 Test</button>
         <button type="button" class="mini-btn" id="tabAdmin" data-tab="admin">🛡️ İdarəçi (Cavablar)</button>
       </div>
 
-      <!-- DƏRS PANELİ -->
+      <!-- DƏRS VƏ QAYDALAR PANELİ -->
       <section id="panelLesson" class="panel-box">
-        <div class="controls-row">
-          <div class="top-group">
-            <select id="lessonSelect"></select>
-            <button type="button" class="mini-btn" id="prevLessonBtn">← Əvvəlki</button>
-            <button type="button" class="mini-btn" id="nextLessonBtn">Növbəti →</button>
-          </div>
-          <button type="button" class="mini-btn" id="lockBtn">🔓 Sərbəst</button>
+        <div class="filter-bar">
+          <input type="text" id="ruleSearch" class="input-field" style="flex:1;min-width:220px;"
+                 placeholder="Qayda axtarın (məs: idğam, iqlab, i̇xfa, qəlqələ, vəqf)..." />
+          <button type="button" class="mini-btn active" data-cat="all">Hamısı</button>
+          <button type="button" class="mini-btn" data-cat="nun">Nun / Tənvin</button>
+          <button type="button" class="mini-btn" data-cat="mim">Mim sakinə</button>
+          <button type="button" class="mini-btn" data-cat="medd">Mədd / Ğünnə</button>
+          <button type="button" class="mini-btn" data-cat="qelqele">Qəlqələ / Vəqf</button>
         </div>
-        <div id="lessonBody"></div>
+        <div id="rulesGrid" class="rules-grid"></div>
       </section>
 
       <!-- TEST PANELİ -->
@@ -223,21 +242,23 @@
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const LESSONS = [
-      {
-        title: "1. Sükunlu Nun və Tənvin",
-        items: [
-          { name: "İzhar", letters: "ء هـ ع ح غ خ", desc: "Boğaz hərfləri qarşısında aydın oxunur.", ex: "مَنْ آمَنَ" },
-          { name: "İqlab", letters: "ب", desc: "Sükunlu nundan sonra ب gəldikdə mim səsinə çevrilir.", ex: "مِنْ بَعْدِ" }
-        ]
-      },
-      {
-        title: "2. Qəlqələ və Mədd",
-        items: [
-          { name: "Qəlqələ", letters: "ق ط ب ج د", desc: "Sükunlu halda yüngül əks-səda ilə oxunur.", ex: "قُلْ هُوَ اللَّهُ أَحَدٌ" },
-          { name: "Mədd-i lazım", letters: "ـّ", desc: "Sükun-i lazım halında 6 hərəkə uzadılır.", ex: "وَلَا الضَّالِّينَ" }
-        ]
-      }
+    const RULES = [
+      { cat: "nun", tag: "Nun / Tənvin", name: "İzhar (Aydın oxuma)", letters: "ء هـ ع ح غ خ",
+        desc: "Sükunlu nun və ya tənvindən sonra boğaz hərfləri gəldikdə nun burun səsi uzadılmadan aydın tələffüz edilir.", ex: "مَنْ آمَنَ" },
+      { cat: "nun", tag: "Nun / Tənvin", name: "İdğam (Birləşdirmə)", letters: "ي ر م ل و ن",
+        desc: "Sükunlu nun və ya tənvin növbəti hərfə qovuşdurulur. ي ن م و hərflərində ğünnəli, ل və ر hərflərində ğünnəsiz olur.", ex: "مَن يَقُولُ • مِن رَّبِّهِمْ" },
+      { cat: "nun", tag: "Nun / Tənvin", name: "İqlab (Mima çevirmə)", letters: "ب",
+        desc: "Sükunlu nun və ya tənvindən sonra ب gəldikdə səs ğünnəli mim səsinə çevrilir.", ex: "مِنْ بَعْدِ" },
+      { cat: "nun", tag: "Nun / Tənvin", name: "İxfa (Gizli oxuma)", letters: "ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك",
+        desc: "Nun nə tam izhar, nə də tam idğam olunur; burun səsi (ğünnə) ilə gizli şəkildə oxunur.", ex: "مِنشُمٌ / كُنتُمُ" },
+      { cat: "mim", tag: "Mim sakinə", name: "İxfa şəfəvi & İdğam misleyn", letters: "ب • م",
+        desc: "Sükunlu mimdən sonra ب gələrsə dodaqların yüngül yaxınlaşması ilə i̇xfa, م gələrsə ğünnəli birləşmə olur.", ex: "تَرْمِيهِم بِحِجَارَةٍ" },
+      { cat: "mim", tag: "Mim sakinə", name: "İzhar şəfəvi", letters: "ب və م-dən başqa hərflər",
+        desc: "Sükunlu mim öz aydın səsi ilə oxunur, xüsusilə و və ف qarşısında diqqətli saxlanılır.", ex: "هُمْ فِيهَا" },
+      { cat: "medd", tag: "Mədd / Ğünnə", name: "Mədd-i lazım", letters: "ـّ",
+        desc: "Sükun-i lazım halında 6 hərəkə uzadılır.", ex: "وَلَا الضَّالِّينَ" },
+      { cat: "qelqele", tag: "Qəlqələ / Vəqf", name: "Qəlqələ hərfləri", letters: "ق ط ب ج د",
+        desc: "Sükunlu vəziyyətdə yüngül əks-səda ilə oxunur.", ex: "قُلْ هُوَ اللَّهُ أَحَدٌ" }
     ];
 
     const QUESTIONS = [
@@ -247,21 +268,14 @@
       { q: "Boğaz hərflərindən biri hansıdır?", opts: ["ب", "ع", "ت", "س"], ans: 1 }
     ];
 
-    let lessonIdx = 0;
-    let locked = false;
-    let qIdx = 0;
-    let score = 0;
-    let answered = false;
-    let fontPx = 17;
+    let activeCat = "all";
+    let qIdx = 0, score = 0, answered = false, fontPx = 17;
     let cachedLogs = [];
 
     function escapeHtml(str = "") {
       return String(str)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#39;");
+        .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
     }
 
     function changeFont(d) {
@@ -278,35 +292,32 @@
       if (tab === "admin") checkSessionAndLoad();
     }
 
-    function initLessons() {
-      const sel = document.getElementById("lessonSelect");
-      sel.innerHTML = LESSONS.map((l, i) => `<option value="${i}">${escapeHtml(l.title)}</option>`).join("");
-      renderLesson();
-    }
-
-    function setLesson(i) {
-      if (locked) return;
-      lessonIdx = Math.min(LESSONS.length - 1, Math.max(0, i));
-      renderLesson();
-    }
-
-    function renderLesson() {
-      const l = LESSONS[lessonIdx];
-      document.getElementById("lessonSelect").value = String(lessonIdx);
-      document.getElementById("lessonBody").innerHTML = l.items.map((it) => `
-        <div class="lesson-card">
-          <strong style="color:var(--gold);">${escapeHtml(it.name)}</strong>
-          <div class="letters">${escapeHtml(it.letters)}</div>
-          <div>${escapeHtml(it.desc)}</div>
-          <div class="ex">Nümunə: ${escapeHtml(it.ex)}</div>
-        </div>
-      `).join("");
+    function renderRules() {
+      const term = document.getElementById("ruleSearch").value.trim().toLowerCase();
+      const filtered = RULES.filter((r) => {
+        const catOk = activeCat === "all" || r.cat === activeCat;
+        const textOk = !term || `${r.name} ${r.tag} ${r.desc} ${r.letters} ${r.ex}`.toLowerCase().includes(term);
+        return catOk && textOk;
+      });
+      const grid = document.getElementById("rulesGrid");
+      grid.innerHTML = filtered.length
+        ? filtered.map((r) => `
+            <article class="lesson-card">
+              <div class="rule-head">
+                <strong style="color:var(--gold);">${escapeHtml(r.name)}</strong>
+                <span class="rule-tag">${escapeHtml(r.tag)}</span>
+              </div>
+              <div class="letters">${escapeHtml(r.letters)}</div>
+              <div>${escapeHtml(r.desc)}</div>
+              <div class="ex">Nümunə: ${escapeHtml(r.ex)}</div>
+            </article>
+          `).join("")
+        : `<div class="lesson-card" style="grid-column:1/-1;color:var(--muted);">Axtarışa uyğun qayda tapılmadı.</div>`;
     }
 
     function loadLocalLogs() {
       try { return JSON.parse(localStorage.getItem(LOCAL_LOG_KEY) || "[]"); } catch { return []; }
     }
-
     function saveLocalLog(entry) {
       const logs = loadLocalLogs();
       logs.unshift(entry);
@@ -316,9 +327,7 @@
     async function saveResponse(entry) {
       saveLocalLog(entry);
       const { error } = await supabase.from("tecvid_responses").insert(entry);
-      if (error) {
-        console.warn("Supabase insert error:", error.message);
-      }
+      if (error) console.warn("Supabase insert error:", error.message);
     }
 
     function renderQuestion() {
@@ -357,42 +366,22 @@
         else if (idx === i) b.classList.add("bad");
       });
       document.getElementById("quizNote").textContent = ok ? "✓ Doğrudur" : `✕ Səhvdir (Doğru: ${item.opts[item.ans]})`;
-
       await saveResponse({
         created_at: new Date().toISOString(),
         time_label: new Date().toLocaleString("az-AZ"),
-        student,
-        question: item.q,
-        answer: item.opts[i],
-        correct: ok
+        student, question: item.q, answer: item.opts[i], correct: ok
       });
-    }
-
-    function nextQuestion() {
-      if (qIdx < QUESTIONS.length - 1) {
-        qIdx += 1;
-        renderQuestion();
-      } else {
-        document.getElementById("quizNote").textContent = `Test bitdi: ${score} / ${QUESTIONS.length}`;
-      }
-    }
-
-    function resetQuiz() {
-      qIdx = 0;
-      score = 0;
-      renderQuestion();
     }
 
     async function sendOtpLogin() {
       const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
       const feedback = document.getElementById("authFeedback");
-      if (!email || email !== ADMIN_EMAIL.toLowerCase()) {
+      if (email !== ADMIN_EMAIL.toLowerCase()) {
         feedback.textContent = "Bu email idarəçi kimi qeydiyyatda deyil.";
         return;
       }
       const { error } = await supabase.auth.signInWithOtp({
-        email,
-        options: { emailRedirectTo: window.location.href }
+        email, options: { emailRedirectTo: window.location.href }
       });
       feedback.textContent = error
         ? `Xəta: ${error.message}`
@@ -403,15 +392,9 @@
       const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
       const token = document.getElementById("otpCodeInput").value.trim();
       const feedback = document.getElementById("authFeedback");
-      if (!token) {
-        feedback.textContent = "6 rəqəmli kodu daxil edin.";
-        return;
-      }
+      if (!token) { feedback.textContent = "6 rəqəmli kodu daxil edin."; return; }
       const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
-      if (error) {
-        feedback.textContent = `Təsdiq xətası: ${error.message}`;
-        return;
-      }
+      if (error) { feedback.textContent = `Təsdiq xətası: ${error.message}`; return; }
       feedback.textContent = "Uğurla daxil oldunuz.";
       await checkSessionAndLoad();
     }
@@ -425,38 +408,26 @@
       const signOutBtn = document.getElementById("signOutBtn");
 
       const { data: { session } } = await supabase.auth.getSession();
-      const userEmail = session?.user?.email?.toLowerCase() || "";
-      const isAdmin = Boolean(session && userEmail === ADMIN_EMAIL.toLowerCase());
+      const isAdmin = Boolean(session && (session.user?.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase());
 
       if (!isAdmin) {
         syncNote.textContent = session ? `Bu hesab idarəçi deyil (${session.user.email})` : "Supabase Auth tələb olunur";
         authBox.classList.remove("hidden");
         content.classList.add("hidden");
-        refreshBtn.classList.add("hidden");
-        exportBtn.classList.add("hidden");
-        signOutBtn.classList.add("hidden");
+        [refreshBtn, exportBtn, signOutBtn].forEach((b) => b.classList.add("hidden"));
         return;
       }
 
       syncNote.textContent = `Daxil olundu: ${session.user.email}`;
       authBox.classList.add("hidden");
       content.classList.remove("hidden");
-      refreshBtn.classList.remove("hidden");
-      exportBtn.classList.remove("hidden");
-      signOutBtn.classList.remove("hidden");
+      [refreshBtn, exportBtn, signOutBtn].forEach((b) => b.classList.remove("hidden"));
       await loadAdminData();
     }
 
     async function loadAdminData() {
-      const { data, error } = await supabase
-        .from("tecvid_responses")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        document.getElementById("syncNote").textContent = `Oxuma xətası: ${error.message}`;
-        return;
-      }
+      const { data, error } = await supabase.from("tecvid_responses").select("*").order("created_at", { ascending: false });
+      if (error) { document.getElementById("syncNote").textContent = `Oxuma xətası: ${error.message}`; return; }
       cachedLogs = data || [];
       renderTables(cachedLogs);
     }
@@ -470,14 +441,12 @@
         item.total += 1;
         if (r.correct) item.correct += 1;
       }
-      return [...map.values()]
-        .map((p) => {
-          const denom = Math.max(QUESTIONS.length, p.total, 1);
-          const percent = Math.round((p.correct / denom) * 100);
-          const bonus = percent >= 90 ? 15 : percent >= 75 ? 5 : 0;
-          return { ...p, percent, bonus, totalPoints: p.correct * 10 + bonus };
-        })
-        .sort((a, b) => b.totalPoints - a.totalPoints || b.percent - a.percent);
+      return [...map.values()].map((p) => {
+        const denom = Math.max(QUESTIONS.length, p.total, 1);
+        const percent = Math.round((p.correct / denom) * 100);
+        const bonus = percent >= 90 ? 15 : percent >= 75 ? 5 : 0;
+        return { ...p, percent, bonus, totalPoints: p.correct * 10 + bonus };
+      }).sort((a, b) => b.totalPoints - a.totalPoints || b.percent - a.percent);
     }
 
     function renderTables(logs) {
@@ -485,34 +454,25 @@
       document.getElementById("leaderboardRows").innerHTML = board.length
         ? board.map((r, i) => `
             <tr>
-              <td>#${i + 1}</td>
-              <td>${escapeHtml(r.student)}</td>
+              <td>#${i + 1}</td><td>${escapeHtml(r.student)}</td>
               <td>${r.correct} / ${QUESTIONS.length} (${r.percent}%)</td>
-              <td>+${r.bonus}</td>
-              <td><strong style="color:var(--gold);">${r.totalPoints}</strong></td>
-            </tr>
-          `).join("")
+              <td>+${r.bonus}</td><td><strong style="color:var(--gold);">${r.totalPoints}</strong></td>
+            </tr>`).join("")
         : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Hələ reytinq yoxdur.</td></tr>`;
 
       document.getElementById("adminRows").innerHTML = logs.length
         ? logs.map((r) => `
             <tr>
-              <td>${escapeHtml(r.time_label || r.created_at || "")}</td>
-              <td>${escapeHtml(r.student)}</td>
-              <td>${escapeHtml(r.question)}</td>
-              <td>${escapeHtml(r.answer)}</td>
+              <td>${escapeHtml(r.time_label || r.created_at || "")}</td><td>${escapeHtml(r.student)}</td>
+              <td>${escapeHtml(r.question)}</td><td>${escapeHtml(r.answer)}</td>
               <td class="${r.correct ? "tag-ok" : "tag-bad"}">${r.correct ? "Doğru" : "Səhv"}</td>
-            </tr>
-          `).join("")
+            </tr>`).join("")
         : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Hələ cavab yoxdur.</td></tr>`;
     }
 
     function exportCsv() {
-      const logs = cachedLogs;
-      const rows = [
-        ["Vaxt", "Istirakci", "Sual", "Cavab", "Netice"],
-        ...logs.map((r) => [r.time_label || r.created_at || "", r.student, r.question, r.answer, r.correct ? "Dogru" : "Sehv"])
-      ];
+      const rows = [["Vaxt", "Istirakci", "Sual", "Cavab", "Netice"],
+        ...cachedLogs.map((r) => [r.time_label || r.created_at || "", r.student, r.question, r.answer, r.correct ? "Dogru" : "Sehv"])];
       const csv = rows.map((r) => r.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(",")).join("\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
@@ -523,34 +483,29 @@
     document.getElementById("fontMinusBtn").addEventListener("click", () => changeFont(-1.5));
     document.getElementById("fontPlusBtn").addEventListener("click", () => changeFont(1.5));
     document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
-    document.getElementById("lessonSelect").addEventListener("change", (e) => setLesson(Number(e.target.value)));
-    document.getElementById("prevLessonBtn").addEventListener("click", () => setLesson(lessonIdx - 1));
-    document.getElementById("nextLessonBtn").addEventListener("click", () => setLesson(lessonIdx + 1));
-    document.getElementById("lockBtn").addEventListener("click", () => {
-      locked = !locked;
-      document.getElementById("lockBtn").textContent = locked ? "🔒 Kilidli" : "🔓 Sərbəst";
-      document.getElementById("lessonSelect").disabled = locked;
+    document.getElementById("ruleSearch").addEventListener("input", renderRules);
+    document.querySelectorAll(".filter-bar .mini-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".filter-bar .mini-btn").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        activeCat = b.dataset.cat;
+        renderRules();
+      });
     });
-    document.getElementById("resetQuizBtn").addEventListener("click", resetQuiz);
-    document.getElementById("nextQBtn").addEventListener("click", nextQuestion);
+    document.getElementById("resetQuizBtn").addEventListener("click", () => { qIdx = 0; score = 0; renderQuestion(); });
+    document.getElementById("nextQBtn").addEventListener("click", () => {
+      if (qIdx < QUESTIONS.length - 1) { qIdx += 1; renderQuestion(); }
+      else document.getElementById("quizNote").textContent = `Test bitdi: ${score} / ${QUESTIONS.length}`;
+    });
     document.getElementById("sendOtpBtn").addEventListener("click", sendOtpLogin);
     document.getElementById("verifyOtpBtn").addEventListener("click", verifyOtpLogin);
     document.getElementById("refreshAdminBtn").addEventListener("click", loadAdminData);
     document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
-    document.getElementById("signOutBtn").addEventListener("click", async () => {
-      await supabase.auth.signOut();
-      await checkSessionAndLoad();
-    });
-    document.getElementById("clearLocalBtn").addEventListener("click", () => {
-      localStorage.removeItem(LOCAL_LOG_KEY);
-      alert("Bu brauzerdəki yerli ehtiyat nüsxə təmizləndi.");
-    });
+    document.getElementById("signOutBtn").addEventListener("click", async () => { await supabase.auth.signOut(); await checkSessionAndLoad(); });
+    document.getElementById("clearLocalBtn").addEventListener("click", () => { localStorage.removeItem(LOCAL_LOG_KEY); alert("Yerli ehtiyat nüsxə təmizləndi."); });
 
-    supabase.auth.onAuthStateChange(() => {
-      checkSessionAndLoad();
-    });
-
-    initLessons();
+    supabase.auth.onAuthStateChange(() => checkSessionAndLoad());
+    renderRules();
     renderQuestion();
   </script>
 </body>
