@@ -3,270 +3,214 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Təcvid Dərsləri və Test — Rəsulullah Məscidi</title>
+  <title>Rəsulullah Məscidi — Təcvid Paneli</title>
+  <link rel="icon" type="image/x-icon" href="./favicon.ico" />
+  <meta name="theme-color" content="#081510" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #0b1220;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #10b981;
-      --accent-2: #059669;
-      --danger: #ef4444;
-      --border: #334155;
-      --arabic-size: 28px;
+      --bg: #081510;
+      --card: #0f241c;
+      --card-2: #163328;
+      --border: #285241;
+      --gold: #ebd0a2;
+      --gold-soft: #c9a76e;
+      --text: #f3f7f4;
+      --muted: #a6bdb2;
+      --ok: #7ee0b3;
+      --bad: #f29b9b;
+      --body-size: 17px;
+      --quran-font: "Scheherazade New", "Traditional Arabic", serif;
     }
-
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at top, #15382b 0%, var(--bg) 68%);
       color: var(--text);
+      min-height: 100vh;
+      padding: 20px 14px 56px;
+      font-size: var(--body-size);
       line-height: 1.6;
     }
-
-    .container {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 24px 16px 64px;
+    .container { width: 100%; max-width: 1180px; margin: 0 auto; }
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
     }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 20px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
+    .top-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill-btn, .mini-btn {
+      background: var(--card-2); color: var(--gold); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 13px; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
     }
-
-    h1 { margin: 0; font-size: 1.45rem; }
-    .sub { color: var(--muted); font-size: 0.9rem; }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 20px;
+    .pill-btn { border-radius: 999px; background: rgba(235, 208, 162, 0.14); }
+    .pill-btn:hover, .mini-btn:hover, .mini-btn.active {
+      background: rgba(235, 208, 162, 0.24); border-color: var(--gold);
     }
-
-    button {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 10px 14px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: 600;
-      transition: 0.15s ease;
-    }
-
-    button:hover { border-color: var(--accent); }
-    button.active {
-      background: var(--accent);
-      color: #052e16;
-      border-color: var(--accent);
-    }
-    button.primary {
-      background: var(--accent);
-      color: #052e16;
-      border-color: var(--accent);
-    }
-    button.primary:hover { background: var(--accent-2); color: #fff; }
-    button.danger {
-      background: transparent;
-      border-color: var(--danger);
-      color: #fca5a5;
-    }
-
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 16px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 22px 18px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); margin-bottom: 18px;
     }
-
-    .arabic {
-      font-size: var(--arabic-size);
-      direction: rtl;
-      text-align: right;
-      background: var(--card-2);
-      padding: 14px 18px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin: 12px 0;
-      font-family: "Traditional Arabic", "Amiri", serif;
+    .badge {
+      text-align: center; font-size: 0.9rem; letter-spacing: 2.2px;
+      color: var(--gold); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;
     }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
+    .subtitle { text-align: center; color: var(--muted); font-size: 0.95rem; margin-bottom: 16px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .panel-box {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 14px;
     }
-
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
+    .controls-row {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
     }
-
-    input, select {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.95rem;
-      min-width: 220px;
+    .input-field, select {
+      background: #091812; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; font-size: 0.95rem; font-family: inherit;
     }
-
-    .option {
-      display: block;
-      width: 100%;
-      text-align: left;
-      margin-bottom: 8px;
-      background: var(--card-2);
+    .lesson-card {
+      background: #0b1c15; border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; margin-bottom: 10px;
     }
-
-    .option.selected {
-      border-color: var(--accent);
-      box-shadow: inset 0 0 0 1px var(--accent);
+    .letters {
+      direction: rtl; text-align: right; font-family: var(--quran-font);
+      font-size: 1.55rem; color: #fffaf0; margin: 8px 0;
     }
-
-    .status {
-      margin-top: 10px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      font-size: 0.92rem;
+    .ex { color: var(--gold); font-size: 0.92rem; margin-top: 6px; }
+    .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+    .opt-btn {
+      text-align: left; background: #0b1c15; color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; cursor: pointer;
     }
-
-    .ok { border-color: #10b981; color: #a7f3d0; }
-    .err { border-color: #ef4444; color: #fecaca; }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-
-    th, td {
-      border-bottom: 1px solid var(--border);
-      padding: 10px 8px;
-      text-align: left;
-      vertical-align: top;
-    }
-
-    .hidden { display: none; }
-    .badge-ok { color: #34d399; font-weight: 700; }
-    .badge-no { color: #f87171; font-weight: 700; }
+    .opt-btn.ok { border-color: var(--ok); color: var(--ok); background: rgba(126, 224, 179, 0.14); }
+    .opt-btn.bad { border-color: var(--bad); color: var(--bad); background: rgba(242, 155, 155, 0.14); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid rgba(40, 82, 65, 0.7); text-align: left; font-size: 0.9rem; }
+    th { background: #091812; color: var(--gold); }
+    .tag-ok { color: var(--ok); font-weight: 700; }
+    .tag-bad { color: var(--bad); font-weight: 700; }
+    .hidden { display: none !important; }
+    @media (max-width: 720px) { .opts { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <div class="container">
-    <header>
-      <div>
-        <h1>Təcvid Dərsləri və Test</h1>
-        <div class="sub">Nəzəriyyə, interaktiv test və admin cavab paneli</div>
+    <div class="top-bar">
+      <div class="top-group">
+        <a class="pill-btn" href="./quran.html">← Quran otağı</a>
+        <a class="pill-btn" href="./xetm.html">📖 Xətm lövhəsi</a>
       </div>
-      <div class="controls" style="margin:0;">
-        <button type="button" id="fontMinus">A-</button>
-        <button type="button" id="fontReset">A</button>
-        <button type="button" id="fontPlus">A+</button>
+      <div class="top-group">
+        <button type="button" class="pill-btn" id="fontMinusBtn">Mətn A-</button>
+        <button type="button" class="pill-btn" id="fontPlusBtn">Mətn A+</button>
       </div>
-    </header>
+    </div>
+    <main class="card">
+      <div class="badge">✦ Təcvid Paneli ✦</div>
+      <p class="subtitle">Nəzarətinizdə olan dərs, ad-soyadlı test və email-qorumalı idarəçi jurnalı</p>
+      <div class="tabs">
+        <button type="button" class="mini-btn active" id="tabLesson" data-tab="lesson">📘 Dərs</button>
+        <button type="button" class="mini-btn" id="tabQuiz" data-tab="quiz">📝 Test</button>
+        <button type="button" class="mini-btn" id="tabAdmin" data-tab="admin">🛡️ İdarəçi (Cavablar)</button>
+      </div>
 
-    <nav class="tabs">
-      <button type="button" class="tab-btn active" data-tab="lessons">Dərslər</button>
-      <button type="button" class="tab-btn" data-tab="quiz">Test</button>
-      <button type="button" class="tab-btn" data-tab="admin">İdarəçi (Cavablar)</button>
-    </nav>
-
-    <!-- DƏRSLƏR -->
-    <section id="tab-lessons">
-      <div class="card">
-        <h2>1. Nuni-Sakin və Tənvin Qaydaları</h2>
-        <p>Sükunlu nun (نْ) və ya tənvindən (ً ٍ ٌ) sonra gələn hərfə görə 4 əsas qayda var: İzhar, İdğam, İqlab və İxfa.</p>
-        <div class="arabic">مِنْ آمَنَ • مَنْ يَعْمَلْ • مِنْ بَعْدِ • مِنَ الْجِنَّةِ</div>
-      </div>
-      <div class="card">
-        <h2>2. Qəlqələ Hərfləri</h2>
-        <p>Sükunlu vəziyyətdə yüngül əks-səda ilə oxunan hərflər: <strong>ق، ط، ب، ج، د</strong> (قُطْبُ جَدٍّ).</p>
-        <div class="arabic">قُلْ هُوَ اللَّهُ أَحَدٌ • وَالْفَلَقِ</div>
-      </div>
-    </section>
-
-    <!-- TEST -->
-    <section id="tab-quiz" class="hidden">
-      <div class="card">
-        <h2>Təcvid Testi</h2>
-        <div class="row">
-          <input type="text" id="studentName" placeholder="Tələbənin adı və soyadı" />
-        </div>
-        <div id="quizBox"></div>
-        <div class="controls" style="margin-top:14px;">
-          <button type="button" class="primary" id="submitAnswerBtn">Cavabı göndər</button>
-          <button type="button" id="nextQuestionBtn">Növbəti sual</button>
-        </div>
-        <div id="quizStatus" class="status hidden"></div>
-      </div>
-    </section>
-
-    <!-- ADMİN PANEL -->
-    <section id="tab-admin" class="hidden">
-      <div class="card">
-        <h2>İdarəçi Girişi</h2>
-        <p class="sub">Yalnız təsdiqlənmiş admin emaili cavabları oxuya bilər.</p>
-        <div id="authLoggedOut">
-          <div class="row">
-            <input type="email" id="adminEmailInput" value="rasululla2014@gmail.com" placeholder="Admin email" />
-            <button type="button" class="primary" id="sendOtpBtn">Emailə kod/link göndər</button>
+      <!-- DƏRS PANELİ -->
+      <section id="panelLesson" class="panel-box">
+        <div class="controls-row">
+          <div class="top-group">
+            <select id="lessonSelect"></select>
+            <button type="button" class="mini-btn" id="prevLessonBtn">← Əvvəlki</button>
+            <button type="button" class="mini-btn" id="nextLessonBtn">Növbəti →</button>
           </div>
-          <div class="row">
-            <input type="text" id="otpCodeInput" placeholder="Emailə gələn 6 rəqəmli kod (varsa)" />
-            <button type="button" id="verifyOtpBtn">Kodla daxil ol</button>
+          <button type="button" class="mini-btn" id="lockBtn">🔓 Sərbəst</button>
+        </div>
+        <div id="lessonBody"></div>
+      </section>
+
+      <!-- TEST PANELİ -->
+      <section id="panelQuiz" class="panel-box hidden">
+        <div class="controls-row">
+          <div class="top-group">
+            <input type="text" id="studentName" class="input-field" placeholder="Ad və soyad (məcburi)" required />
+            <span id="quizMeta" style="color:var(--muted);">Sual 1 / 4</span>
+          </div>
+          <span id="quizScore" style="color:var(--gold);font-weight:700;">Xal: 0</span>
+        </div>
+        <div id="quizQuestion" style="color:var(--gold);font-weight:700;margin-bottom:8px;"></div>
+        <div id="quizOpts" class="opts"></div>
+        <div id="quizNote" class="ex"></div>
+        <div class="controls-row" style="margin-top:12px;">
+          <button type="button" class="mini-btn" id="resetQuizBtn">↻ Yenidən başlat</button>
+          <button type="button" class="mini-btn" id="nextQBtn">Növbəti sual →</button>
+        </div>
+      </section>
+
+      <!-- İDARƏÇİ PANELİ -->
+      <section id="panelAdmin" class="panel-box hidden">
+        <div class="controls-row">
+          <div>
+            <strong style="color:var(--gold);">İdarəçi jurnalı və avtomatik reytinq</strong>
+            <div id="syncNote" style="font-size:0.85rem;color:var(--muted);"></div>
+          </div>
+          <div class="top-group">
+            <button type="button" class="mini-btn hidden" id="refreshAdminBtn">Yenilə</button>
+            <button type="button" class="mini-btn hidden" id="exportCsvBtn">CSV yüklə</button>
+            <button type="button" class="mini-btn hidden" id="signOutBtn">Çıxış</button>
+            <button type="button" class="mini-btn" id="clearLocalBtn">Yerlini təmizlə</button>
           </div>
         </div>
-        <div id="authLoggedIn" class="hidden controls">
-          <span id="currentAdminLabel"></span>
-          <button type="button" id="refreshResponsesBtn">Yenilə</button>
-          <button type="button" class="danger" id="signOutBtn">Çıxış</button>
+
+        <div id="adminAuthStatus" class="lesson-card">
+          <div style="margin-bottom:10px;">
+            Yalnız <strong>rasululla2014@gmail.com</strong> ünvanı ilə təsdiqlənmiş idarəçi cavabları görə bilər.
+          </div>
+          <div class="controls-row" style="margin-bottom:8px;">
+            <input type="email" id="adminEmailInput" class="input-field" value="rasululla2014@gmail.com" placeholder="İdarəçi emaili" style="width:240px;" />
+            <button type="button" class="mini-btn" id="sendOtpBtn">Emailə kod/link göndər</button>
+          </div>
+          <div class="controls-row" style="margin-bottom:0;">
+            <input type="text" id="otpCodeInput" class="input-field" placeholder="Emailə gələn 6 rəqəmli kod" style="width:240px;" />
+            <button type="button" class="mini-btn" id="verifyOtpBtn">Kodla daxil ol</button>
+          </div>
+          <div id="authFeedback" class="ex" style="margin-top:8px;"></div>
         </div>
-        <div id="adminStatus" class="status hidden"></div>
-      </div>
 
-      <div class="card">
-        <h3>Statistika</h3>
-        <div id="statsBox" class="sub">Giriş edildikdən sonra yüklənəcək.</div>
-      </div>
-
-      <div class="card" style="overflow-x:auto;">
-        <h3>Tələbə Cavabları</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>Tarix</th>
-              <th>Tələbə</th>
-              <th>Sual</th>
-              <th>Cavab</th>
-              <th>Nəticə</th>
-            </tr>
-          </thead>
-          <tbody id="responsesTableBody">
-            <tr><td colspan="5" class="sub">Məlumat yoxdur.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+        <div id="adminContent" class="hidden">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Yer</th>
+                  <th>İştirakçı</th>
+                  <th>Doğru / Faiz</th>
+                  <th>Bonus</th>
+                  <th>Ümumi bal</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboardRows"></tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Vaxt</th>
+                  <th>İştirakçı</th>
+                  <th>Sual</th>
+                  <th>Seçdiyi cavab</th>
+                  <th>Nəticə</th>
+                </tr>
+              </thead>
+              <tbody id="adminRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
 
   <script type="module">
@@ -275,219 +219,41 @@
     const SUPABASE_URL = "https://yotivndwbimjjzrrppuz.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_AZdJanC6AC3Pn2ldL9R4AQ_1T6S2kbD";
     const ADMIN_EMAIL = "rasululla2014@gmail.com";
+    const LOCAL_LOG_KEY = "resulullah_tecvid_responses_v1";
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const QUESTIONS = [
+    const LESSONS = [
       {
-        q: "Qəlqələ hərfləri hansı qrupda düzgün verilib?",
-        options: ["ق، ط، ب، ج، د", "س، ش، ص، ض، ط", "ن، م، و، ي، ل", "ع، غ، ح، خ، هـ"],
-        answer: "ق، ط، ب، ج، د"
+        title: "1. Sükunlu Nun və Tənvin",
+        items: [
+          { name: "İzhar", letters: "ء هـ ع ح غ خ", desc: "Boğaz hərfləri qarşısında aydın oxunur.", ex: "مَنْ آمَنَ" },
+          { name: "İqlab", letters: "ب", desc: "Sükunlu nundan sonra ب gəldikdə mim səsinə çevrilir.", ex: "مِنْ بَعْدِ" }
+        ]
       },
       {
-        q: "Nuni-sakindən sonra 'ب' hərfi gələrsə, hansı qayda tətbiq olunur?",
-        options: ["İzhar", "İqlab", "İdğam məal-ğunnə", "Səktə"],
-        answer: "İqlab"
-      },
-      {
-        q: "Tənvinin əsas mahiyyəti nədir?",
-        options: [
-          "Sözün sonundakı uzadıcı hərf",
-          "Sözün sonundakı sükunlu nun səsi",
-          "İkiqat sait işarəsi (uzun sait)",
-          "Vəqf əlaməti"
-        ],
-        answer: "Sözün sonundakı sükunlu nun səsi"
+        title: "2. Qəlqələ və Mədd",
+        items: [
+          { name: "Qəlqələ", letters: "ق ط ب ج د", desc: "Sükunlu halda yüngül əks-səda ilə oxunur.", ex: "قُلْ هُوَ اللَّهُ أَحَدٌ" },
+          { name: "Mədd-i lazım", letters: "ـّ", desc: "Sükun-i lazım halında 6 hərəkə uzadılır.", ex: "وَلَا الضَّالِّينَ" }
+        ]
       }
     ];
 
-    let currentIndex = 0;
-    let selectedOption = null;
-    let fontSize = 28;
+    const QUESTIONS = [
+      { q: "«مِنْ بَعْدِ» ifadəsində hansı qayda var?", opts: ["İzhar", "İqlab", "Qəlqələ", "Mədd"], ans: 1 },
+      { q: "Qəlqələ hərfləri hansılardır?", opts: ["ق ط ب ج د", "ء هـ ع ح", "ل ر", "م ن"], ans: 0 },
+      { q: "Mədd-i lazım neçə hərəkə uzadılır?", opts: ["2", "4", "6", "1"], ans: 2 },
+      { q: "Boğaz hərflərindən biri hansıdır?", opts: ["ب", "ع", "ت", "س"], ans: 1 }
+    ];
 
-    // Tab keçidləri
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const tab = btn.dataset.tab;
-        document.getElementById("tab-lessons").classList.toggle("hidden", tab !== "lessons");
-        document.getElementById("tab-quiz").classList.toggle("hidden", tab !== "quiz");
-        document.getElementById("tab-admin").classList.toggle("hidden", tab !== "admin");
-        if (tab === "admin") checkAuthAndLoad();
-      });
-    });
-
-    // Şrift ölçüsü
-    const applyFont = () => {
-      document.documentElement.style.setProperty("--arabic-size", `${fontSize}px`);
-    };
-    document.getElementById("fontMinus").onclick = () => { fontSize = Math.max(20, fontSize - 2); applyFont(); };
-    document.getElementById("fontReset").onclick = () => { fontSize = 28; applyFont(); };
-    document.getElementById("fontPlus").onclick = () => { fontSize = Math.min(44, fontSize + 2); applyFont(); };
-
-    // Test render
-    function renderQuestion() {
-      const item = QUESTIONS[currentIndex];
-      selectedOption = null;
-      const box = document.getElementById("quizBox");
-      box.innerHTML = `
-        <p><strong>Sual ${currentIndex + 1} / ${QUESTIONS.length}:</strong> ${item.q}</p>
-        ${item.options.map((opt) => `<button type="button" class="option" data-opt="${opt}">${opt}</button>`).join("")}
-      `;
-      box.querySelectorAll(".option").forEach((el) => {
-        el.addEventListener("click", () => {
-          box.querySelectorAll(".option").forEach((o) => o.classList.remove("selected"));
-          el.classList.add("selected");
-          selectedOption = el.dataset.opt;
-        });
-      });
-    }
-
-    function showStatus(elId, msg, isError = false) {
-      const el = document.getElementById(elId);
-      el.textContent = msg;
-      el.className = `status ${isError ? "err" : "ok"}`;
-      el.classList.remove("hidden");
-    }
-
-    document.getElementById("submitAnswerBtn").addEventListener("click", async () => {
-      const student = document.getElementById("studentName").value.trim();
-      if (!student) {
-        showStatus("quizStatus", "Zəhmət olmasa, tələbənin adını və soyadını yazın.", true);
-        return;
-      }
-      if (!selectedOption) {
-        showStatus("quizStatus", "Bir cavab variantı seçin.", true);
-        return;
-      }
-
-      const item = QUESTIONS[currentIndex];
-      const correct = selectedOption === item.answer;
-      const now = new Date();
-
-      const { error } = await supabase.from("tecvid_responses").insert({
-        time_label: now.toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" }),
-        student,
-        question: item.q,
-        answer: selectedOption,
-        correct
-      });
-
-      if (error) {
-        showStatus("quizStatus", `Xəta: ${error.message}`, true);
-        return;
-      }
-
-      showStatus(
-        "quizStatus",
-        correct ? "Cavabınız doğrudur və bazaya qeyd olundu." : `Cavab səhvdir. Düzgün cavab: ${item.answer} (bazaya qeyd olundu).`,
-        !correct
-      );
-    });
-
-    document.getElementById("nextQuestionBtn").addEventListener("click", () => {
-      currentIndex = (currentIndex + 1) % QUESTIONS.length;
-      document.getElementById("quizStatus").classList.add("hidden");
-      renderQuestion();
-    });
-
-    // Admin auth
-    document.getElementById("sendOtpBtn").addEventListener("click", async () => {
-      const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
-      if (email !== ADMIN_EMAIL.toLowerCase()) {
-        showStatus("adminStatus", "Bu email admin siyahısında deyil.", true);
-        return;
-      }
-      const { error } = await supabase.auth.signInWithOtp({
-        email,
-        options: { emailRedirectTo: window.location.href }
-      });
-      if (error) {
-        showStatus("adminStatus", `Göndərilmə xətası: ${error.message}`, true);
-      } else {
-        showStatus("adminStatus", "Emailinizə giriş linki/kodu göndərildi. Spam qovluğunu da yoxlayın.");
-      }
-    });
-
-    document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
-      const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
-      const token = document.getElementById("otpCodeInput").value.trim();
-      if (!token) {
-        showStatus("adminStatus", "6 rəqəmli kodu daxil edin.", true);
-        return;
-      }
-      const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
-      if (error) {
-        showStatus("adminStatus", `Təsdiq xətası: ${error.message}`, true);
-      } else {
-        showStatus("adminStatus", "Uğurla daxil oldunuz.");
-        await checkAuthAndLoad();
-      }
-    });
-
-    document.getElementById("signOutBtn").addEventListener("click", async () => {
-      await supabase.auth.signOut();
-      await checkAuthAndLoad();
-    });
-
-    document.getElementById("refreshResponsesBtn").addEventListener("click", loadResponses);
-
-    async function checkAuthAndLoad() {
-      const { data: { session } } = await supabase.auth.getSession();
-      const userEmail = session?.user?.email?.toLowerCase() || "";
-      const isAdmin = Boolean(session && userEmail === ADMIN_EMAIL.toLowerCase());
-
-      document.getElementById("authLoggedOut").classList.toggle("hidden", isAdmin);
-      document.getElementById("authLoggedIn").classList.toggle("hidden", !isAdmin);
-
-      if (isAdmin) {
-        document.getElementById("currentAdminLabel").textContent = `Admin: ${session.user.email}`;
-        await loadResponses();
-      } else {
-        document.getElementById("statsBox").textContent = "Giriş edildikdən sonra yüklənəcək.";
-        document.getElementById("responsesTableBody").innerHTML = `<tr><td colspan="5" class="sub">Yalnız admin girişi ilə görünür.</td></tr>`;
-      }
-    }
-
-    async function loadResponses() {
-      const { data, error } = await supabase
-        .from("tecvid_responses")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        showStatus("adminStatus", `Oxuma xətası: ${error.message}`, true);
-        return;
-      }
-
-      const rows = data || [];
-      const total = rows.length;
-      const correctCount = rows.filter((r) => r.correct).length;
-      const rate = total ? Math.round((correctCount / total) * 100) : 0;
-
-      document.getElementById("statsBox").textContent =
-        `Ümumi cavab: ${total} | Doğru: ${correctCount} | Dəqiqlik: ${rate}%`;
-
-      const tbody = document.getElementById("responsesTableBody");
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="sub">Hələ cavab yoxdur.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = rows.map((r) => {
-        const dt = r.created_at ? new Date(r.created_at).toLocaleString("az-AZ") : (r.time_label || "-");
-        return `
-          <tr>
-            <td>${escapeHtml(dt)}</td>
-            <td>${escapeHtml(r.student)}</td>
-            <td>${escapeHtml(r.question)}</td>
-            <td>${escapeHtml(r.answer)}</td>
-            <td class="${r.correct ? "badge-ok" : "badge-no"}">${r.correct ? "Doğru" : "Səhv"}</td>
-          </tr>
-        `;
-      }).join("");
-    }
+    let lessonIdx = 0;
+    let locked = false;
+    let qIdx = 0;
+    let score = 0;
+    let answered = false;
+    let fontPx = 17;
+    let cachedLogs = [];
 
     function escapeHtml(str = "") {
       return String(str)
@@ -498,12 +264,294 @@
         .replaceAll("'", "&#39;");
     }
 
-    supabase.auth.onAuthStateChange(() => {
-      checkAuthAndLoad();
+    function changeFont(d) {
+      fontPx = Math.min(26, Math.max(14, Number((fontPx + d).toFixed(1))));
+      document.documentElement.style.setProperty("--body-size", `${fontPx}px`);
+    }
+
+    function switchTab(tab) {
+      ["lesson", "quiz", "admin"].forEach((t) => {
+        const cap = t[0].toUpperCase() + t.slice(1);
+        document.getElementById("panel" + cap).classList.toggle("hidden", t !== tab);
+        document.getElementById("tab" + cap).classList.toggle("active", t === tab);
+      });
+      if (tab === "admin") checkSessionAndLoad();
+    }
+
+    function initLessons() {
+      const sel = document.getElementById("lessonSelect");
+      sel.innerHTML = LESSONS.map((l, i) => `<option value="${i}">${escapeHtml(l.title)}</option>`).join("");
+      renderLesson();
+    }
+
+    function setLesson(i) {
+      if (locked) return;
+      lessonIdx = Math.min(LESSONS.length - 1, Math.max(0, i));
+      renderLesson();
+    }
+
+    function renderLesson() {
+      const l = LESSONS[lessonIdx];
+      document.getElementById("lessonSelect").value = String(lessonIdx);
+      document.getElementById("lessonBody").innerHTML = l.items.map((it) => `
+        <div class="lesson-card">
+          <strong style="color:var(--gold);">${escapeHtml(it.name)}</strong>
+          <div class="letters">${escapeHtml(it.letters)}</div>
+          <div>${escapeHtml(it.desc)}</div>
+          <div class="ex">Nümunə: ${escapeHtml(it.ex)}</div>
+        </div>
+      `).join("");
+    }
+
+    function loadLocalLogs() {
+      try { return JSON.parse(localStorage.getItem(LOCAL_LOG_KEY) || "[]"); } catch { return []; }
+    }
+
+    function saveLocalLog(entry) {
+      const logs = loadLocalLogs();
+      logs.unshift(entry);
+      try { localStorage.setItem(LOCAL_LOG_KEY, JSON.stringify(logs)); } catch {}
+    }
+
+    async function saveResponse(entry) {
+      saveLocalLog(entry);
+      const { error } = await supabase.from("tecvid_responses").insert(entry);
+      if (error) {
+        console.warn("Supabase insert error:", error.message);
+      }
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const item = QUESTIONS[qIdx];
+      document.getElementById("quizMeta").textContent = `Sual ${qIdx + 1} / ${QUESTIONS.length}`;
+      document.getElementById("quizScore").textContent = `Xal: ${score}`;
+      document.getElementById("quizQuestion").textContent = item.q;
+      document.getElementById("quizNote").textContent = "";
+      const optsEl = document.getElementById("quizOpts");
+      optsEl.innerHTML = item.opts.map((o, i) =>
+        `<button type="button" class="opt-btn" data-opt-idx="${i}">${escapeHtml(o)}</button>`
+      ).join("");
+      optsEl.querySelectorAll(".opt-btn").forEach((btn) => {
+        btn.addEventListener("click", () => chooseAns(Number(btn.dataset.optIdx)));
+      });
+    }
+
+    async function chooseAns(i) {
+      if (answered) return;
+      const studentInput = document.getElementById("studentName");
+      const student = studentInput.value.trim();
+      if (!student || !student.includes(" ")) {
+        alert("Zəhmət olmasa, ad və soyadınızı tam daxil edin.");
+        studentInput.focus();
+        return;
+      }
+      answered = true;
+      const item = QUESTIONS[qIdx];
+      const ok = i === item.ans;
+      if (ok) score += 1;
+      document.getElementById("quizScore").textContent = `Xal: ${score}`;
+      document.querySelectorAll("#quizOpts .opt-btn").forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === item.ans) b.classList.add("ok");
+        else if (idx === i) b.classList.add("bad");
+      });
+      document.getElementById("quizNote").textContent = ok ? "✓ Doğrudur" : `✕ Səhvdir (Doğru: ${item.opts[item.ans]})`;
+
+      await saveResponse({
+        created_at: new Date().toISOString(),
+        time_label: new Date().toLocaleString("az-AZ"),
+        student,
+        question: item.q,
+        answer: item.opts[i],
+        correct: ok
+      });
+    }
+
+    function nextQuestion() {
+      if (qIdx < QUESTIONS.length - 1) {
+        qIdx += 1;
+        renderQuestion();
+      } else {
+        document.getElementById("quizNote").textContent = `Test bitdi: ${score} / ${QUESTIONS.length}`;
+      }
+    }
+
+    function resetQuiz() {
+      qIdx = 0;
+      score = 0;
+      renderQuestion();
+    }
+
+    async function sendOtpLogin() {
+      const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
+      const feedback = document.getElementById("authFeedback");
+      if (!email || email !== ADMIN_EMAIL.toLowerCase()) {
+        feedback.textContent = "Bu email idarəçi kimi qeydiyyatda deyil.";
+        return;
+      }
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: window.location.href }
+      });
+      feedback.textContent = error
+        ? `Xəta: ${error.message}`
+        : `Giriş linki/kodu ${email} ünvanına göndərildi. Spam qovluğunu da yoxlayın.`;
+    }
+
+    async function verifyOtpLogin() {
+      const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
+      const token = document.getElementById("otpCodeInput").value.trim();
+      const feedback = document.getElementById("authFeedback");
+      if (!token) {
+        feedback.textContent = "6 rəqəmli kodu daxil edin.";
+        return;
+      }
+      const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
+      if (error) {
+        feedback.textContent = `Təsdiq xətası: ${error.message}`;
+        return;
+      }
+      feedback.textContent = "Uğurla daxil oldunuz.";
+      await checkSessionAndLoad();
+    }
+
+    async function checkSessionAndLoad() {
+      const syncNote = document.getElementById("syncNote");
+      const authBox = document.getElementById("adminAuthStatus");
+      const content = document.getElementById("adminContent");
+      const refreshBtn = document.getElementById("refreshAdminBtn");
+      const exportBtn = document.getElementById("exportCsvBtn");
+      const signOutBtn = document.getElementById("signOutBtn");
+
+      const { data: { session } } = await supabase.auth.getSession();
+      const userEmail = session?.user?.email?.toLowerCase() || "";
+      const isAdmin = Boolean(session && userEmail === ADMIN_EMAIL.toLowerCase());
+
+      if (!isAdmin) {
+        syncNote.textContent = session ? `Bu hesab idarəçi deyil (${session.user.email})` : "Supabase Auth tələb olunur";
+        authBox.classList.remove("hidden");
+        content.classList.add("hidden");
+        refreshBtn.classList.add("hidden");
+        exportBtn.classList.add("hidden");
+        signOutBtn.classList.add("hidden");
+        return;
+      }
+
+      syncNote.textContent = `Daxil olundu: ${session.user.email}`;
+      authBox.classList.add("hidden");
+      content.classList.remove("hidden");
+      refreshBtn.classList.remove("hidden");
+      exportBtn.classList.remove("hidden");
+      signOutBtn.classList.remove("hidden");
+      await loadAdminData();
+    }
+
+    async function loadAdminData() {
+      const { data, error } = await supabase
+        .from("tecvid_responses")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        document.getElementById("syncNote").textContent = `Oxuma xətası: ${error.message}`;
+        return;
+      }
+      cachedLogs = data || [];
+      renderTables(cachedLogs);
+    }
+
+    function buildLeaderboard(logs) {
+      const map = new Map();
+      for (const r of logs) {
+        const name = (r.student || "Adsız").trim();
+        if (!map.has(name)) map.set(name, { student: name, correct: 0, total: 0 });
+        const item = map.get(name);
+        item.total += 1;
+        if (r.correct) item.correct += 1;
+      }
+      return [...map.values()]
+        .map((p) => {
+          const denom = Math.max(QUESTIONS.length, p.total, 1);
+          const percent = Math.round((p.correct / denom) * 100);
+          const bonus = percent >= 90 ? 15 : percent >= 75 ? 5 : 0;
+          return { ...p, percent, bonus, totalPoints: p.correct * 10 + bonus };
+        })
+        .sort((a, b) => b.totalPoints - a.totalPoints || b.percent - a.percent);
+    }
+
+    function renderTables(logs) {
+      const board = buildLeaderboard(logs);
+      document.getElementById("leaderboardRows").innerHTML = board.length
+        ? board.map((r, i) => `
+            <tr>
+              <td>#${i + 1}</td>
+              <td>${escapeHtml(r.student)}</td>
+              <td>${r.correct} / ${QUESTIONS.length} (${r.percent}%)</td>
+              <td>+${r.bonus}</td>
+              <td><strong style="color:var(--gold);">${r.totalPoints}</strong></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Hələ reytinq yoxdur.</td></tr>`;
+
+      document.getElementById("adminRows").innerHTML = logs.length
+        ? logs.map((r) => `
+            <tr>
+              <td>${escapeHtml(r.time_label || r.created_at || "")}</td>
+              <td>${escapeHtml(r.student)}</td>
+              <td>${escapeHtml(r.question)}</td>
+              <td>${escapeHtml(r.answer)}</td>
+              <td class="${r.correct ? "tag-ok" : "tag-bad"}">${r.correct ? "Doğru" : "Səhv"}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Hələ cavab yoxdur.</td></tr>`;
+    }
+
+    function exportCsv() {
+      const logs = cachedLogs;
+      const rows = [
+        ["Vaxt", "Istirakci", "Sual", "Cavab", "Netice"],
+        ...logs.map((r) => [r.time_label || r.created_at || "", r.student, r.question, r.answer, r.correct ? "Dogru" : "Sehv"])
+      ];
+      const csv = rows.map((r) => r.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "tecvid-cavablar.csv";
+      a.click();
+    }
+
+    document.getElementById("fontMinusBtn").addEventListener("click", () => changeFont(-1.5));
+    document.getElementById("fontPlusBtn").addEventListener("click", () => changeFont(1.5));
+    document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.getElementById("lessonSelect").addEventListener("change", (e) => setLesson(Number(e.target.value)));
+    document.getElementById("prevLessonBtn").addEventListener("click", () => setLesson(lessonIdx - 1));
+    document.getElementById("nextLessonBtn").addEventListener("click", () => setLesson(lessonIdx + 1));
+    document.getElementById("lockBtn").addEventListener("click", () => {
+      locked = !locked;
+      document.getElementById("lockBtn").textContent = locked ? "🔒 Kilidli" : "🔓 Sərbəst";
+      document.getElementById("lessonSelect").disabled = locked;
+    });
+    document.getElementById("resetQuizBtn").addEventListener("click", resetQuiz);
+    document.getElementById("nextQBtn").addEventListener("click", nextQuestion);
+    document.getElementById("sendOtpBtn").addEventListener("click", sendOtpLogin);
+    document.getElementById("verifyOtpBtn").addEventListener("click", verifyOtpLogin);
+    document.getElementById("refreshAdminBtn").addEventListener("click", loadAdminData);
+    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+    document.getElementById("signOutBtn").addEventListener("click", async () => {
+      await supabase.auth.signOut();
+      await checkSessionAndLoad();
+    });
+    document.getElementById("clearLocalBtn").addEventListener("click", () => {
+      localStorage.removeItem(LOCAL_LOG_KEY);
+      alert("Bu brauzerdəki yerli ehtiyat nüsxə təmizləndi.");
     });
 
+    supabase.auth.onAuthStateChange(() => {
+      checkSessionAndLoad();
+    });
+
+    initLessons();
     renderQuestion();
-    checkAuthAndLoad();
   </script>
 </body>
 </html>
