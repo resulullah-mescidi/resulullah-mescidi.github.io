@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rəsulullah Məscidi — Təcvid Paneli</title>
+  <title>Rəsulullah Məscidi — Təcvid Bölməsi</title>
   <link rel="icon" type="image/x-icon" href="./favicon.ico" />
   <meta name="theme-color" content="#081510" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -30,7 +30,7 @@
       background: radial-gradient(circle at top, #15382b 0%, var(--bg) 68%);
       color: var(--text);
       min-height: 100vh;
-      padding: 20px 14px 56px;
+      padding: 20px 14px 64px;
       font-size: var(--body-size);
       line-height: 1.6;
     }
@@ -53,49 +53,43 @@
       background: var(--card); border: 1px solid var(--border); border-radius: 18px;
       padding: 22px 18px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); margin-bottom: 18px;
     }
-    .badge {
-      text-align: center; font-size: 0.9rem; letter-spacing: 2.2px;
-      color: var(--gold); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;
-    }
-    .subtitle { text-align: center; color: var(--muted); font-size: 0.95rem; margin-bottom: 16px; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    .panel-box {
-      background: var(--card-2); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px; margin-bottom: 14px;
-    }
-    .controls-row {
+    .section-head {
       display: flex; justify-content: space-between; align-items: center;
       gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
     }
-    .input-field, select {
-      background: #091812; color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 9px 12px; font-size: 0.95rem; font-family: inherit;
+    .badge {
+      font-size: 1rem; letter-spacing: 1.8px;
+      color: var(--gold); text-transform: uppercase; font-weight: 700;
     }
+    .subtitle { color: var(--muted); font-size: 0.94rem; margin-bottom: 14px; }
     .filter-bar {
       display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px;
     }
+    .input-field {
+      background: #091812; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; font-size: 0.95rem; font-family: inherit;
+    }
     .rules-grid {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
     }
-    .lesson-card {
-      background: #0b1c15; border: 1px solid var(--border); border-radius: 12px;
-      padding: 14px;
+    .rule-card {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 15px;
     }
-    .rule-head {
+    .rule-top {
       display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;
     }
     .rule-tag {
       font-size: 0.78rem; color: var(--gold); background: rgba(235, 208, 162, 0.12);
-      border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px;
+      border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; white-space: nowrap;
     }
     .letters {
       direction: rtl; text-align: right; font-family: var(--quran-font);
-      font-size: 1.55rem; color: #fffaf0; margin: 8px 0;
+      font-size: 1.65rem; color: #fffaf0; margin: 8px 0;
     }
-    .ex { color: var(--gold); font-size: 0.92rem; margin-top: 6px; }
+    .ex { color: var(--gold); font-size: 0.92rem; margin-top: 8px; }
     .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
     .opt-btn {
-      text-align: left; background: #0b1c15; color: var(--text);
+      text-align: left; background: #091812; color: var(--text);
       border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; cursor: pointer;
     }
     .opt-btn.ok { border-color: var(--ok); color: var(--ok); background: rgba(126, 224, 179, 0.14); }
@@ -117,119 +111,122 @@
     <div class="top-bar">
       <div class="top-group">
         <a class="pill-btn" href="./index.html">← Əsas menyu</a>
-        <a class="pill-btn" href="./quran.html">Quran otağı</a>
         <a class="pill-btn" href="./xetm.html">📖 Xətm lövhəsi</a>
       </div>
       <div class="top-group">
-        <button type="button" class="pill-btn" id="fontMinusBtn">Mətn A-</button>
-        <button type="button" class="pill-btn" id="fontPlusBtn">Mətn A+</button>
+        <a class="pill-btn" href="./quran.html">Qurani-Kərim</a>
+        <a class="pill-btn" href="#rulesSection">📘 Təcvid bölməsi</a>
+        <a class="pill-btn" href="#quizSection">📝 Test</a>
+        <a class="pill-btn" href="#adminSection">🛡️ İdarəçi</a>
+        <button type="button" class="pill-btn" id="fontMinusBtn">A-</button>
+        <button type="button" class="pill-btn" id="fontPlusBtn">A+</button>
       </div>
     </div>
 
-    <main class="card">
-      <div class="badge">✦ Təcvid Bölməsi və Paneli ✦</div>
-      <p class="subtitle">Əsas təcvid qaydaları, filtrli kartlar, ad-soyadlı test və email-qorumalı idarəçi jurnalı</p>
+    <!-- 1. TƏCVİD BÖLMƏSİ (KARTLAR) -->
+    <section id="rulesSection" class="card">
+      <div class="section-head">
+        <div>
+          <div class="badge">✦ Təcvid Bölməsi ✦</div>
+          <p class="subtitle">Əsas təcvid qaydaları, hərflər və qısa nümunələr</p>
+        </div>
+        <a class="pill-btn" href="./quran.html">← Qurani-Kərimə qayıt</a>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="ruleSearch" class="input-field" style="flex:1;min-width:240px;"
+               placeholder="Qayda axtarın (məs: idğam, iqlab, i̇xfa, qəlqələ, vəqf)..." />
+        <button type="button" class="mini-btn active" data-cat="all">Hamısı</button>
+        <button type="button" class="mini-btn" data-cat="nun">Nun / Tənvin</button>
+        <button type="button" class="mini-btn" data-cat="mim">Mim sakinə</button>
+        <button type="button" class="mini-btn" data-cat="medd">Mədd / Ğünnə</button>
+        <button type="button" class="mini-btn" data-cat="qelqele">Qəlqələ / Vəqf</button>
+      </div>
+      <div id="rulesGrid" class="rules-grid"></div>
+    </section>
 
-      <div class="tabs">
-        <button type="button" class="mini-btn active" id="tabLesson" data-tab="lesson">📘 Dərs və Qaydalar</button>
-        <button type="button" class="mini-btn" id="tabQuiz" data-tab="quiz">📝 Test</button>
-        <button type="button" class="mini-btn" id="tabAdmin" data-tab="admin">🛡️ İdarəçi (Cavablar)</button>
+    <!-- 2. TEST BÖLMƏSİ -->
+    <section id="quizSection" class="card">
+      <div class="section-head">
+        <div>
+          <div class="badge">✦ Təcvid Testi ✦</div>
+          <p class="subtitle">Ad və soyadınızı yazın, cavabınız avtomatik bazaya qeyd olunsun</p>
+        </div>
+        <span id="quizScore" style="color:var(--gold);font-weight:700;">Xal: 0</span>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="studentName" class="input-field" style="min-width:260px;" placeholder="Ad və soyad (məcburi)" required />
+        <span id="quizMeta" style="color:var(--muted);">Sual 1 / 4</span>
+      </div>
+      <div id="quizQuestion" style="color:var(--gold);font-weight:700;margin-bottom:8px;"></div>
+      <div id="quizOpts" class="opts"></div>
+      <div id="quizNote" class="ex"></div>
+      <div class="filter-bar" style="margin-top:12px;">
+        <button type="button" class="mini-btn" id="resetQuizBtn">↻ Yenidən başlat</button>
+        <button type="button" class="mini-btn" id="nextQBtn">Növbəti sual →</button>
+      </div>
+    </section>
+
+    <!-- 3. İDARƏÇİ PANELİ -->
+    <section id="adminSection" class="card">
+      <div class="section-head">
+        <div>
+          <div class="badge">✦ İdarəçi Paneli (Cavablar və Reytinq) ✦</div>
+          <div id="syncNote" class="subtitle" style="margin:0;">Supabase Auth tələb olunur</div>
+        </div>
+        <div class="top-group">
+          <button type="button" class="mini-btn hidden" id="refreshAdminBtn">Yenilə</button>
+          <button type="button" class="mini-btn hidden" id="exportCsvBtn">CSV yüklə</button>
+          <button type="button" class="mini-btn hidden" id="signOutBtn">Çıxış</button>
+          <button type="button" class="mini-btn" id="clearLocalBtn">Yerlini təmizlə</button>
+        </div>
       </div>
 
-      <!-- DƏRS VƏ QAYDALAR PANELİ -->
-      <section id="panelLesson" class="panel-box">
+      <div id="adminAuthStatus" class="rule-card">
+        <div style="margin-bottom:10px;">
+          Yalnız <strong>rasululla2014@gmail.com</strong> ünvanı ilə təsdiqlənmiş idarəçi cavabları görə bilər.
+        </div>
         <div class="filter-bar">
-          <input type="text" id="ruleSearch" class="input-field" style="flex:1;min-width:220px;"
-                 placeholder="Qayda axtarın (məs: idğam, iqlab, i̇xfa, qəlqələ, vəqf)..." />
-          <button type="button" class="mini-btn active" data-cat="all">Hamısı</button>
-          <button type="button" class="mini-btn" data-cat="nun">Nun / Tənvin</button>
-          <button type="button" class="mini-btn" data-cat="mim">Mim sakinə</button>
-          <button type="button" class="mini-btn" data-cat="medd">Mədd / Ğünnə</button>
-          <button type="button" class="mini-btn" data-cat="qelqele">Qəlqələ / Vəqf</button>
+          <input type="email" id="adminEmailInput" class="input-field" value="rasululla2014@gmail.com" style="width:250px;" />
+          <button type="button" class="mini-btn" id="sendOtpBtn">Emailə kod/link göndər</button>
         </div>
-        <div id="rulesGrid" class="rules-grid"></div>
-      </section>
+        <div class="filter-bar" style="margin-bottom:0;">
+          <input type="text" id="otpCodeInput" class="input-field" placeholder="Emailə gələn 6 rəqəmli kod" style="width:250px;" />
+          <button type="button" class="mini-btn" id="verifyOtpBtn">Kodla daxil ol</button>
+        </div>
+        <div id="authFeedback" class="ex"></div>
+      </div>
 
-      <!-- TEST PANELİ -->
-      <section id="panelQuiz" class="panel-box hidden">
-        <div class="controls-row">
-          <div class="top-group">
-            <input type="text" id="studentName" class="input-field" placeholder="Ad və soyad (məcburi)" required />
-            <span id="quizMeta" style="color:var(--muted);">Sual 1 / 4</span>
-          </div>
-          <span id="quizScore" style="color:var(--gold);font-weight:700;">Xal: 0</span>
+      <div id="adminContent" class="hidden">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Yer</th>
+                <th>İştirakçı</th>
+                <th>Doğru / Faiz</th>
+                <th>Bonus</th>
+                <th>Ümumi bal</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardRows"></tbody>
+          </table>
         </div>
-        <div id="quizQuestion" style="color:var(--gold);font-weight:700;margin-bottom:8px;"></div>
-        <div id="quizOpts" class="opts"></div>
-        <div id="quizNote" class="ex"></div>
-        <div class="controls-row" style="margin-top:12px;">
-          <button type="button" class="mini-btn" id="resetQuizBtn">↻ Yenidən başlat</button>
-          <button type="button" class="mini-btn" id="nextQBtn">Növbəti sual →</button>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Vaxt</th>
+                <th>İştirakçı</th>
+                <th>Sual</th>
+                <th>Seçdiyi cavab</th>
+                <th>Nəticə</th>
+              </tr>
+            </thead>
+            <tbody id="adminRows"></tbody>
+          </table>
         </div>
-      </section>
-
-      <!-- İDARƏÇİ PANELİ -->
-      <section id="panelAdmin" class="panel-box hidden">
-        <div class="controls-row">
-          <div>
-            <strong style="color:var(--gold);">İdarəçi jurnalı və avtomatik reytinq</strong>
-            <div id="syncNote" style="font-size:0.85rem;color:var(--muted);"></div>
-          </div>
-          <div class="top-group">
-            <button type="button" class="mini-btn hidden" id="refreshAdminBtn">Yenilə</button>
-            <button type="button" class="mini-btn hidden" id="exportCsvBtn">CSV yüklə</button>
-            <button type="button" class="mini-btn hidden" id="signOutBtn">Çıxış</button>
-            <button type="button" class="mini-btn" id="clearLocalBtn">Yerlini təmizlə</button>
-          </div>
-        </div>
-
-        <div id="adminAuthStatus" class="lesson-card">
-          <div style="margin-bottom:10px;">
-            Yalnız <strong>rasululla2014@gmail.com</strong> ünvanı ilə təsdiqlənmiş idarəçi cavabları görə bilər.
-          </div>
-          <div class="controls-row" style="margin-bottom:8px;">
-            <input type="email" id="adminEmailInput" class="input-field" value="rasululla2014@gmail.com" placeholder="İdarəçi emaili" style="width:240px;" />
-            <button type="button" class="mini-btn" id="sendOtpBtn">Emailə kod/link göndər</button>
-          </div>
-          <div class="controls-row" style="margin-bottom:0;">
-            <input type="text" id="otpCodeInput" class="input-field" placeholder="Emailə gələn 6 rəqəmli kod" style="width:240px;" />
-            <button type="button" class="mini-btn" id="verifyOtpBtn">Kodla daxil ol</button>
-          </div>
-          <div id="authFeedback" class="ex" style="margin-top:8px;"></div>
-        </div>
-
-        <div id="adminContent" class="hidden">
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Yer</th>
-                  <th>İştirakçı</th>
-                  <th>Doğru / Faiz</th>
-                  <th>Bonus</th>
-                  <th>Ümumi bal</th>
-                </tr>
-              </thead>
-              <tbody id="leaderboardRows"></tbody>
-            </table>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Vaxt</th>
-                  <th>İştirakçı</th>
-                  <th>Sual</th>
-                  <th>Seçdiyi cavab</th>
-                  <th>Nəticə</th>
-                </tr>
-              </thead>
-              <tbody id="adminRows"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-    </main>
+      </div>
+    </section>
   </div>
 
   <script type="module">
@@ -268,9 +265,7 @@
       { q: "Boğaz hərflərindən biri hansıdır?", opts: ["ب", "ع", "ت", "س"], ans: 1 }
     ];
 
-    let activeCat = "all";
-    let qIdx = 0, score = 0, answered = false, fontPx = 17;
-    let cachedLogs = [];
+    let activeCat = "all", qIdx = 0, score = 0, answered = false, fontPx = 17, cachedLogs = [];
 
     function escapeHtml(str = "") {
       return String(str)
@@ -283,15 +278,6 @@
       document.documentElement.style.setProperty("--body-size", `${fontPx}px`);
     }
 
-    function switchTab(tab) {
-      ["lesson", "quiz", "admin"].forEach((t) => {
-        const cap = t[0].toUpperCase() + t.slice(1);
-        document.getElementById("panel" + cap).classList.toggle("hidden", t !== tab);
-        document.getElementById("tab" + cap).classList.toggle("active", t === tab);
-      });
-      if (tab === "admin") checkSessionAndLoad();
-    }
-
     function renderRules() {
       const term = document.getElementById("ruleSearch").value.trim().toLowerCase();
       const filtered = RULES.filter((r) => {
@@ -299,11 +285,10 @@
         const textOk = !term || `${r.name} ${r.tag} ${r.desc} ${r.letters} ${r.ex}`.toLowerCase().includes(term);
         return catOk && textOk;
       });
-      const grid = document.getElementById("rulesGrid");
-      grid.innerHTML = filtered.length
+      document.getElementById("rulesGrid").innerHTML = filtered.length
         ? filtered.map((r) => `
-            <article class="lesson-card">
-              <div class="rule-head">
+            <article class="rule-card">
+              <div class="rule-top">
                 <strong style="color:var(--gold);">${escapeHtml(r.name)}</strong>
                 <span class="rule-tag">${escapeHtml(r.tag)}</span>
               </div>
@@ -312,16 +297,15 @@
               <div class="ex">Nümunə: ${escapeHtml(r.ex)}</div>
             </article>
           `).join("")
-        : `<div class="lesson-card" style="grid-column:1/-1;color:var(--muted);">Axtarışa uyğun qayda tapılmadı.</div>`;
+        : `<div class="rule-card" style="grid-column:1/-1;color:var(--muted);">Axtarışa uyğun qayda tapılmadı.</div>`;
     }
 
-    function loadLocalLogs() {
-      try { return JSON.parse(localStorage.getItem(LOCAL_LOG_KEY) || "[]"); } catch { return []; }
-    }
     function saveLocalLog(entry) {
-      const logs = loadLocalLogs();
-      logs.unshift(entry);
-      try { localStorage.setItem(LOCAL_LOG_KEY, JSON.stringify(logs)); } catch {}
+      try {
+        const logs = JSON.parse(localStorage.getItem(LOCAL_LOG_KEY) || "[]");
+        logs.unshift(entry);
+        localStorage.setItem(LOCAL_LOG_KEY, JSON.stringify(logs));
+      } catch {}
     }
 
     async function saveResponse(entry) {
@@ -403,9 +387,7 @@
       const syncNote = document.getElementById("syncNote");
       const authBox = document.getElementById("adminAuthStatus");
       const content = document.getElementById("adminContent");
-      const refreshBtn = document.getElementById("refreshAdminBtn");
-      const exportBtn = document.getElementById("exportCsvBtn");
-      const signOutBtn = document.getElementById("signOutBtn");
+      const btns = ["refreshAdminBtn", "exportCsvBtn", "signOutBtn"].map((id) => document.getElementById(id));
 
       const { data: { session } } = await supabase.auth.getSession();
       const isAdmin = Boolean(session && (session.user?.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase());
@@ -414,14 +396,14 @@
         syncNote.textContent = session ? `Bu hesab idarəçi deyil (${session.user.email})` : "Supabase Auth tələb olunur";
         authBox.classList.remove("hidden");
         content.classList.add("hidden");
-        [refreshBtn, exportBtn, signOutBtn].forEach((b) => b.classList.add("hidden"));
+        btns.forEach((b) => b.classList.add("hidden"));
         return;
       }
 
       syncNote.textContent = `Daxil olundu: ${session.user.email}`;
       authBox.classList.add("hidden");
       content.classList.remove("hidden");
-      [refreshBtn, exportBtn, signOutBtn].forEach((b) => b.classList.remove("hidden"));
+      btns.forEach((b) => b.classList.remove("hidden"));
       await loadAdminData();
     }
 
@@ -482,11 +464,10 @@
 
     document.getElementById("fontMinusBtn").addEventListener("click", () => changeFont(-1.5));
     document.getElementById("fontPlusBtn").addEventListener("click", () => changeFont(1.5));
-    document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
     document.getElementById("ruleSearch").addEventListener("input", renderRules);
-    document.querySelectorAll(".filter-bar .mini-btn").forEach((b) => {
+    document.querySelectorAll(".filter-bar .mini-btn[data-cat]").forEach((b) => {
       b.addEventListener("click", () => {
-        document.querySelectorAll(".filter-bar .mini-btn").forEach((x) => x.classList.remove("active"));
+        document.querySelectorAll(".filter-bar .mini-btn[data-cat]").forEach((x) => x.classList.remove("active"));
         b.classList.add("active");
         activeCat = b.dataset.cat;
         renderRules();
@@ -507,6 +488,7 @@
     supabase.auth.onAuthStateChange(() => checkSessionAndLoad());
     renderRules();
     renderQuestion();
+    checkSessionAndLoad();
   </script>
 </body>
 </html>
