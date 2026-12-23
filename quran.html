@@ -35,6 +35,14 @@
       padding: 8px 15px; border-radius: 999px; font-size: 0.94rem; font-weight: 600; text-decoration: none; cursor: pointer;
     }
     .pill-btn:hover, .pill-btn.active { background: rgba(235, 208, 162, 0.25); border-color: var(--gold); }
+    .quran-subnav {
+      display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+      margin: 0 0 16px; padding-bottom: 14px; border-bottom: 1px solid rgba(40, 82, 65, 0.7);
+    }
+    .embed-frame {
+      width: 100%; min-height: 820px; border: 1px solid var(--border);
+      border-radius: 16px; background: #081510; display: block;
+    }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 18px;
       padding: 22px 18px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); margin-bottom: 18px;
@@ -115,90 +123,105 @@
     <div class="top-bar">
       <div class="top-nav-group">
         <a class="pill-btn" href="./index.html">← Əsas menyu</a>
-        <a class="pill-btn" href="./xetm.html">📖 Xətm lövhəsi</a>
       </div>
       <div class="top-nav-group">
         <a class="pill-btn active" href="./quran.html">Qurani-Kərim</a>
-        <a class="pill-btn" href="./tecvid.html">📘 Təcvid bölməsi</a>
+        <a class="pill-btn" href="./quran.html?tab=tecvid">📘 Təcvid bölməsi</a>
+        <a class="pill-btn" href="./quran.html?tab=xetm">📿 Xətm lövhəsi</a>
       </div>
     </div>
-
     <main class="card">
       <div class="badge">✦ Qurani-Kərim ✦</div>
-      <p class="subtitle">Qari, cüz, surə və ayə üzrə rahat oxu və tilavət otağı</p>
-      <div id="resumeBar" class="resume-bar hidden">
-        <div>Qaldığınız yer: <strong id="resumeLabel" style="color:var(--gold);">—</strong></div>
-        <div class="mode-group">
-          <button type="button" class="mini-btn" onclick="jumpToSavedPosition()">▶ Davam et</button>
-          <button type="button" class="mini-btn" onclick="clearSavedPosition()">✕ Təmizlə</button>
-        </div>
+      <p class="subtitle">Tilavət, təcvid kursu və 30 cüzlük xətm lövhəsi</p>
+      <div class="quran-subnav" role="tablist" aria-label="Qurani-Kərim alt bölmələri">
+        <button type="button" class="mini-btn active" data-tab="tilavet" onclick="switchQuranTab('tilavet')">📖 Tilavət və oxu</button>
+        <button type="button" class="mini-btn" data-tab="tecvid" onclick="switchQuranTab('tecvid')">📘 Təcvid bölməsi</button>
+        <button type="button" class="mini-btn" data-tab="xetm" onclick="switchQuranTab('xetm')">📿 Xətm lövhəsi</button>
       </div>
-      <div class="top-selectors-grid">
-        <div>
-          <label for="reciterSelect">Qari seçin</label>
-          <select id="reciterSelect" onchange="onReciterChange()">
-            <option value="ar.alafasy">Mişari Rəşid əl-Afasi</option>
-            <option value="ar.abdulbasitmurattal">Əbdülbasit Əbdüssəməd</option>
-            <option value="ar.abdurrahmaansudais">Əbdürrəhman əs-Sudeys</option>
-            <option value="everyayah.karimmansouri">Kərim Mənsuri</option>
-          </select>
-        </div>
-        <div>
-          <label for="juzSelect">Cüz seçin (1–30)</label>
-          <select id="juzSelect" onchange="onJuzSelectChange()"></select>
-        </div>
-        <div>
-          <label for="surahSelect">Surə seçin (1–114)</label>
-          <select id="surahSelect" onchange="onSurahSelectChange()"></select>
-        </div>
-      </div>
-      <div class="surah-ayah-grid">
-        <div>
-          <label for="surahSearchInput">Surə və ya ayə axtarışı</label>
-          <input type="text" id="surahSearchInput" class="input-field" placeholder="Məs: Yasin, 5:6, Maidə 6..." oninput="renderSurahTiles()" onkeydown="handleSurahSearchKeydown(event)" />
-        </div>
-        <div>
-          <label for="ayahJumpInput">Ayə №</label>
-          <input type="number" id="ayahJumpInput" class="input-field" min="1" placeholder="1" onkeydown="handleAyahJumpKeydown(event)" />
-        </div>
-        <div class="mode-group">
-          <button type="button" class="mini-btn" onclick="jumpToSurahAyah()">Keç</button>
-          <button type="button" class="mini-btn" onclick="clearSurahSearch()">Təmizlə</button>
-        </div>
-      </div>
-      <div class="quick-tags">
-        <button type="button" class="chip-btn" onclick="selectAndScrollSurah(1)">Fatihə (1)</button>
-        <button type="button" class="chip-btn" onclick="selectAndScrollSurah(2)">Bəqərə (2)</button>
-        <button type="button" class="chip-btn" onclick="selectAndScrollSurah(18)">Kəhf (18)</button>
-        <button type="button" class="chip-btn" onclick="selectAndScrollSurah(36)">Yasin (36)</button>
-        <button type="button" class="chip-btn" onclick="selectAndScrollSurah(67)">Mülk (67)</button>
-        <button type="button" class="chip-btn" onclick="selectAndScrollSurah(78)">Nəbə (78)</button>
-      </div>
-      <div class="toolbar-stack">
-        <div class="toolbar-row">
-          <span class="toolbar-caption">Görünüş rejimi</span>
+
+      <div id="tab-tilavet">
+        <div id="resumeBar" class="resume-bar hidden">
+          <div>Qaldığınız yer: <strong id="resumeLabel" style="color:var(--gold);">—</strong></div>
           <div class="mode-group">
-            <button type="button" class="mini-btn active" id="modeBothBtn" onclick="setDisplayMode('both')">Ərəbcə + Tərcümə</button>
-            <button type="button" class="mini-btn" id="modeArBtn" onclick="setDisplayMode('ar')">Yalnız Ərəbcə</button>
-            <button type="button" class="mini-btn" id="modeTrBtn" onclick="setDisplayMode('tr')">Yalnız Tərcümə</button>
+            <button type="button" class="mini-btn" onclick="jumpToSavedPosition()">▶ Davam et</button>
+            <button type="button" class="mini-btn" onclick="clearSavedPosition()">✕ Təmizlə</button>
           </div>
         </div>
-        <div class="toolbar-row">
-          <span class="toolbar-caption">Şrift ölçüsü</span>
+        <div class="top-selectors-grid">
+          <div>
+            <label for="reciterSelect">Qari seçin</label>
+            <select id="reciterSelect" onchange="onReciterChange()">
+              <option value="ar.alafasy">Mişari Rəşid əl-Afasi</option>
+              <option value="ar.abdulbasitmurattal">Əbdülbasit Əbdüssəməd</option>
+              <option value="ar.abdurrahmaansudais">Əbdürrəhman əs-Sudeys</option>
+              <option value="everyayah.karimmansouri">Kərim Mənsuri</option>
+            </select>
+          </div>
+          <div>
+            <label for="juzSelect">Cüz seçin (1–30)</label>
+            <select id="juzSelect" onchange="onJuzSelectChange()"></select>
+          </div>
+          <div>
+            <label for="surahSelect">Surə seçin (1–114)</label>
+            <select id="surahSelect" onchange="onSurahSelectChange()"></select>
+          </div>
+        </div>
+        <div class="surah-ayah-grid">
+          <div>
+            <label for="surahSearchInput">Surə və ya ayə axtarışı</label>
+            <input type="text" id="surahSearchInput" class="input-field" placeholder="Məs: Yasin, 5:6, Maidə 6..." oninput="renderSurahTiles()" onkeydown="handleSurahSearchKeydown(event)" />
+          </div>
+          <div>
+            <label for="ayahJumpInput">Ayə №</label>
+            <input type="number" id="ayahJumpInput" class="input-field" min="1" placeholder="1" onkeydown="handleAyahJumpKeydown(event)" />
+          </div>
           <div class="mode-group">
-            <button type="button" class="mini-btn" onclick="changeArabicSize(-0.2)">Ərəb A-</button>
-            <button type="button" class="mini-btn" onclick="changeArabicSize(0.2)">Ərəb A+</button>
-            <button type="button" class="mini-btn" onclick="changeTranslationSize(-0.08)">Tərcümə A-</button>
-            <button type="button" class="mini-btn" onclick="changeTranslationSize(0.08)">Tərcümə A+</button>
+            <button type="button" class="mini-btn" onclick="jumpToSurahAyah()">Keç</button>
+            <button type="button" class="mini-btn" onclick="clearSurahSearch()">Təmizlə</button>
+          </div>
+        </div>
+        <div class="quick-tags">
+          <button type="button" class="chip-btn" onclick="selectAndScrollSurah(1)">Fatihə (1)</button>
+          <button type="button" class="chip-btn" onclick="selectAndScrollSurah(2)">Bəqərə (2)</button>
+          <button type="button" class="chip-btn" onclick="selectAndScrollSurah(18)">Kəhf (18)</button>
+          <button type="button" class="chip-btn" onclick="selectAndScrollSurah(36)">Yasin (36)</button>
+          <button type="button" class="chip-btn" onclick="selectAndScrollSurah(67)">Mülk (67)</button>
+          <button type="button" class="chip-btn" onclick="selectAndScrollSurah(78)">Nəbə (78)</button>
+        </div>
+        <div class="toolbar-stack">
+          <div class="toolbar-row">
+            <span class="toolbar-caption">Görünüş rejimi</span>
+            <div class="mode-group">
+              <button type="button" class="mini-btn active" id="modeBothBtn" onclick="setDisplayMode('both')">Ərəbcə + Tərcümə</button>
+              <button type="button" class="mini-btn" id="modeArBtn" onclick="setDisplayMode('ar')">Yalnız Ərəbcə</button>
+              <button type="button" class="mini-btn" id="modeTrBtn" onclick="setDisplayMode('tr')">Yalnız Tərcümə</button>
+            </div>
+          </div>
+          <div class="toolbar-row">
+            <span class="toolbar-caption">Şrift ölçüsü</span>
+            <div class="mode-group">
+              <button type="button" class="mini-btn" onclick="changeArabicSize(-0.2)">Ərəb A-</button>
+              <button type="button" class="mini-btn" onclick="changeArabicSize(0.2)">Ərəb A+</button>
+              <button type="button" class="mini-btn" onclick="changeTranslationSize(-0.08)">Tərcümə A-</button>
+              <button type="button" class="mini-btn" onclick="changeTranslationSize(0.08)">Tərcümə A+</button>
+            </div>
+          </div>
+        </div>
+        <div class="audio-status">
+          <span id="audioStatusText">Tilavət: Hazırdır (Mişari Rəşid əl-Afasi)</span>
+          <div class="mode-group">
+            <button type="button" class="mini-btn" id="playSurahBtn" onclick="toggleSurahAutoPlay()">▶ Surəni ardıcıl oxut</button>
+            <button type="button" class="mini-btn" id="stopAudioBtn" onclick="stopAudio()">⏹ Dayandır</button>
           </div>
         </div>
       </div>
-      <div class="audio-status">
-        <span id="audioStatusText">Tilavət: Hazırdır (Mişari Rəşid əl-Afasi)</span>
-        <div class="mode-group">
-          <button type="button" class="mini-btn" id="playSurahBtn" onclick="toggleSurahAutoPlay()">▶ Surəni ardıcıl oxut</button>
-          <button type="button" class="mini-btn" id="stopAudioBtn" onclick="stopAudio()">⏹ Dayandır</button>
-        </div>
+
+      <div id="tab-tecvid" class="hidden">
+        <iframe id="tecvidFrame" data-src="./tecvid.html" loading="lazy" class="embed-frame" title="Təcvid bölməsi"></iframe>
+      </div>
+
+      <div id="tab-xetm" class="hidden">
+        <iframe id="xetmFrame" data-src="./xetm.html" loading="lazy" class="embed-frame" title="Xətm lövhəsi"></iframe>
       </div>
     </main>
 
@@ -215,13 +238,11 @@
         <button type="button" class="mini-btn" id="nextSurahBtn" onclick="stepSurah(1)">Növbəti surə →</button>
       </div>
     </section>
-
-    <section class="card">
+    <section class="card" id="surahGridSection">
       <div class="section-heading">Quran Surələri (1–114)</div>
       <div id="surahCardsGrid" class="surah-cards-grid"></div>
     </section>
   </div>
-
   <audio id="quranAudioPlayer" preload="none"></audio>
   <script>
     const API_BASE = "https://api.alquran.cloud/v1";
@@ -256,6 +277,32 @@
     const normalizeAzSearch = (t) => String(t||"").toLowerCase().replace(/ə/g,"e").replace(/ğ/g,"g").replace(/ı/g,"i").replace(/ö/g,"o").replace(/ş/g,"s").replace(/ü/g,"u").replace(/ç/g,"c").replace(/['’`-]/g,"").trim();
     const escapeHtml = (m) => String(m||"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
     const getReciterName = (c) => RECITER_CONFIG[c]?.label || c;
+
+    function switchQuranTab(tab) {
+      const valid = ["tilavet", "tecvid", "xetm"].includes(tab) ? tab : "tilavet";
+      if (valid !== "tilavet") stopAudio();
+      ["tilavet", "tecvid", "xetm"].forEach(name => {
+        document.getElementById(`tab-${name}`)?.classList.toggle("hidden", name !== valid);
+      });
+      document.getElementById("readerSection")?.classList.toggle("hidden", valid !== "tilavet");
+      document.getElementById("surahGridSection")?.classList.toggle("hidden", valid !== "tilavet");
+      document.querySelectorAll(".quran-subnav .mini-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === valid);
+      });
+      if (valid === "tecvid") {
+        const f = document.getElementById("tecvidFrame");
+        if (f && !f.src && f.dataset.src) f.src = f.dataset.src;
+      } else if (valid === "xetm") {
+        const f = document.getElementById("xetmFrame");
+        if (f && !f.src && f.dataset.src) f.src = f.dataset.src;
+      }
+      const url = new URL(location.href);
+      if (valid === "tilavet") url.searchParams.delete("tab");
+      else url.searchParams.set("tab", valid);
+      history.replaceState(null, "", url);
+    }
+    window.switchQuranTab = switchQuranTab;
+
     function loadSavedPos() { try { const p = JSON.parse(localStorage.getItem(POS_STORAGE_KEY)||"null"); if (p?.surah>=1 && p.surah<=114) return { surah:+p.surah, ayah:+p.ayah||1, surahName:String(p.surahName||"") }; } catch {} return null; }
     function savePosition(surah, ayah, surahName) { savedPos = { surah:+surah, ayah:+ayah, surahName }; try { localStorage.setItem(POS_STORAGE_KEY, JSON.stringify(savedPos)); } catch {} renderResumeBar(); highlightSavedAyah(); }
     function clearSavedPosition() { savedPos = null; try { localStorage.removeItem(POS_STORAGE_KEY); } catch {} renderResumeBar(); highlightSavedAyah(); }
@@ -326,6 +373,8 @@
     window.stopAudio=stopAudio;
     loadPrefs();populateStaticSelects();renderSurahTiles();renderResumeBar();loadSurahMeta();
     if(savedPos)loadSurah(savedPos.surah,savedPos.ayah);else loadSurah(1,null);
+    const initialTab = new URLSearchParams(location.search).get("tab") || location.hash.replace("#", "") || "tilavet";
+    switchQuranTab(initialTab);
   </script>
 </body>
 </html>
