@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rəsulullah Məscidi — Təcvid Qaydaları</title>
+  <title>Rəsulullah Məscidi — Təcvid Paneli (Dərs, Test və İdarəçi)</title>
   <link rel="icon" type="image/x-icon" href="./favicon.ico" />
   <meta name="theme-color" content="#081510" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -20,6 +20,8 @@
       --text: #f3f7f4;
       --muted: #a6bdb2;
       --ok: #7ee0b3;
+      --bad: #f29b9b;
+      --body-size: 17px;
       --quran-font: "Scheherazade New", "Traditional Arabic", serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -29,629 +31,322 @@
       color: var(--text);
       min-height: 100vh;
       padding: 20px 14px 56px;
-      font-size: 17px;
-      line-height: 1.62;
+      font-size: var(--body-size);
+      line-height: 1.6;
     }
-    .container { width: 100%; max-width: 1180px; margin: 0 auto; }
+    .container { width: 100%; max-width: 1160px; margin: 0 auto; }
     .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
     }
-    .pill-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(235, 208, 162, 0.14);
-      color: var(--gold);
-      border: 1px solid var(--border);
-      padding: 8px 15px;
-      border-radius: 999px;
-      font-size: 0.94rem;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
+    .top-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill-btn, .mini-btn {
+      background: var(--card-2); color: var(--gold); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 13px; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
     }
-    .pill-btn:hover { background: rgba(235, 208, 162, 0.25); border-color: var(--gold); }
+    .pill-btn { border-radius: 999px; background: rgba(235, 208, 162, 0.14); }
+    .pill-btn:hover, .mini-btn:hover, .mini-btn.active {
+      background: rgba(235, 208, 162, 0.24); border-color: var(--gold);
+    }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px 18px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-      margin-bottom: 18px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 22px 18px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); margin-bottom: 18px;
     }
     .badge {
-      text-align: center;
-      font-size: 0.9rem;
-      letter-spacing: 2.2px;
-      color: var(--gold);
-      text-transform: uppercase;
-      margin-bottom: 4px;
-      font-weight: 700;
+      text-align: center; font-size: 0.9rem; letter-spacing: 2.2px;
+      color: var(--gold); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;
     }
-    .subtitle {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.96rem;
-      margin-bottom: 16px;
+    .subtitle { text-align: center; color: var(--muted); font-size: 0.95rem; margin-bottom: 16px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .panel-box {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 14px;
     }
-    .progress-strip {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 15px;
-      margin-bottom: 14px;
-      font-size: 0.93rem;
+    .controls-row {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
     }
-    .progress-bar-wrap {
-      flex: 1;
-      min-width: 180px;
-      height: 8px;
-      background: #091812;
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--border);
+    .input-field, select {
+      background: #091812; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; font-size: 0.95rem; font-family: inherit;
     }
-    .progress-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--gold-soft), var(--ok));
-      transition: width 0.25s ease;
+    .lesson-card {
+      background: #0b1c15; border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; margin-bottom: 10px;
     }
-    .toolbar {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 10px;
-      margin-bottom: 12px;
-      align-items: center;
+    .letters {
+      direction: rtl; text-align: right; font-family: var(--quran-font);
+      font-size: 1.5rem; color: #fffaf0; margin: 8px 0;
     }
-    .search-input {
-      width: 100%;
-      background: #091812;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 0.96rem;
-      font-family: inherit;
+    .ex { color: var(--gold); font-size: 0.92rem; margin-top: 6px; }
+    .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+    .opt-btn {
+      text-align: left; background: #0b1c15; color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; cursor: pointer;
     }
-    .search-input:focus { outline: none; border-color: var(--gold); }
-    .filter-group { display: flex; gap: 7px; flex-wrap: wrap; }
-    .mini-btn {
-      background: var(--card-2);
-      color: var(--gold);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .mini-btn:hover, .mini-btn.active {
-      background: rgba(235, 208, 162, 0.2);
-      border-color: var(--gold);
-    }
-    .chapter-nav {
-      display: flex;
-      gap: 7px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-    .chapter-block { margin-bottom: 22px; }
-    .chapter-block:last-child { margin-bottom: 0; }
-    .chapter-heading {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding-bottom: 8px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-    .chapter-title { color: var(--gold); font-size: 1.15rem; font-weight: 700; }
-    .chapter-sub { color: var(--muted); font-size: 0.88rem; }
-    .rules-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-    .rule-card {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 15px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .rule-card.done { border-color: rgba(126, 224, 179, 0.65); }
-    .rule-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-    .rule-title { color: var(--gold); font-weight: 700; font-size: 1.03rem; }
-    .rule-meta-tags { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .rule-tag {
-      font-size: 0.76rem;
-      color: var(--gold);
-      background: rgba(235, 208, 162, 0.14);
-      border: 1px solid rgba(235, 208, 162, 0.3);
-      border-radius: 999px;
-      padding: 2px 9px;
-      white-space: nowrap;
-    }
-    .rule-letters {
-      direction: rtl;
-      text-align: right;
-      font-family: var(--quran-font);
-      font-size: 1.5rem;
-      color: #fffaf0;
-      background: #0b1c15;
-      border: 1px solid rgba(40, 82, 65, 0.75);
-      border-radius: 10px;
-      padding: 6px 12px;
-    }
-    .rule-desc { color: var(--text); font-size: 0.93rem; }
-    .rule-ex {
-      background: rgba(8, 21, 16, 0.55);
-      border-left: 3px solid var(--gold-soft);
-      padding: 7px 10px;
-      border-radius: 0 8px 8px 0;
-      color: var(--gold);
-      font-size: 0.9rem;
-    }
-    .rule-tip { color: var(--muted); font-size: 0.85rem; }
-    .rule-foot {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-top: auto;
-      padding-top: 4px;
-    }
-    .check-btn {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 11px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .check-btn.done {
-      color: var(--ok);
-      border-color: var(--ok);
-      background: rgba(126, 224, 179, 0.12);
-    }
-    .empty-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      text-align: center;
-      color: var(--muted);
-    }
-    @media (max-width: 780px) {
-      .toolbar, .rules-grid { grid-template-columns: 1fr; }
-    }
+    .opt-btn.ok { border-color: var(--ok); color: var(--ok); background: rgba(126, 224, 179, 0.14); }
+    .opt-btn.bad { border-color: var(--bad); color: var(--bad); background: rgba(242, 155, 155, 0.14); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid rgba(40, 82, 65, 0.7); text-align: left; font-size: 0.9rem; }
+    th { background: #091812; color: var(--gold); }
+    .tag-ok { color: var(--ok); font-weight: 700; }
+    .tag-bad { color: var(--bad); font-weight: 700; }
+    .hidden { display: none !important; }
+    @media (max-width: 720px) { .opts { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="top-bar">
-      <a class="pill-btn" href="./quran.html">← Quran otağı</a>
-      <a class="pill-btn" href="./xetm.html">📖 Xətm lövhəsi</a>
+      <div class="top-group">
+        <a class="pill-btn" href="./quran.html">← Quran otağı</a>
+        <a class="pill-btn" href="./xetm.html">📖 Xətm lövhəsi</a>
+      </div>
+      <div class="top-group">
+        <button type="button" class="pill-btn" onclick="changeFont(-1.5)">Mətn A-</button>
+        <button type="button" class="pill-btn" onclick="changeFont(1.5)">Mətn A+</button>
+      </div>
     </div>
 
     <main class="card">
-      <div class="badge">✦ Təcvid Bələdçisi (Tam Kurs) ✦</div>
-      <p class="subtitle">Məxrəcdən vəqfə qədər əsas təcvid qaydaları, hərflər, nümunələr və oxunuş qeydləri</p>
+      <div class="badge">✦ Təcvid Paneli ✦</div>
+      <p class="subtitle">Dərsə nəzarət sizdədir, test cavabları isə idarəçi jurnalında toplanır</p>
 
-      <div class="progress-strip">
-        <div>Mənimsənilən qaydalar: <strong id="progressText" style="color:var(--gold);">0 / 0</strong></div>
-        <div class="progress-bar-wrap"><div id="progressFill" class="progress-bar-fill"></div></div>
-        <button type="button" class="mini-btn" onclick="resetProgress()">Sıfırla</button>
+      <div class="tabs">
+        <button type="button" class="mini-btn active" id="tabLesson" onclick="switchTab('lesson')">📘 Dərs</button>
+        <button type="button" class="mini-btn" id="tabQuiz" onclick="switchTab('quiz')">📝 Test</button>
+        <button type="button" class="mini-btn" id="tabAdmin" onclick="switchTab('admin')">🛡️ İdarəçi (Cavablar)</button>
       </div>
 
-      <div class="toolbar">
-        <input
-          type="text"
-          id="ruleSearch"
-          class="search-input"
-          placeholder="Qayda, hərf və ya nümunə axtarın (məs: idğam, iqlab, mədd, qəlqələ, ra, vəqf)..."
-          oninput="renderAll()"
-        />
-        <div class="filter-group" id="catGroup">
-          <button type="button" class="mini-btn active" data-cat="all" onclick="setCat('all')">Hamısı</button>
-          <button type="button" class="mini-btn" data-cat="intro" onclick="setCat('intro')">Əsaslar</button>
-          <button type="button" class="mini-btn" data-cat="nun" onclick="setCat('nun')">Nun / Tənvin</button>
-          <button type="button" class="mini-btn" data-cat="mim" onclick="setCat('mim')">Mim sakinə</button>
-          <button type="button" class="mini-btn" data-cat="madd" onclick="setCat('madd')">Mədd / Ğunnə</button>
-          <button type="button" class="mini-btn" data-cat="letters" onclick="setCat('letters')">Hərf hökmləri</button>
-          <button type="button" class="mini-btn" data-cat="stop" onclick="setCat('stop')">Vəqf / İbtida</button>
+      <!-- DƏRS PANELİ -->
+      <section id="panelLesson" class="panel-box">
+        <div class="controls-row">
+          <div class="top-group">
+            <select id="lessonSelect" onchange="setLesson(Number(this.value))"></select>
+            <button type="button" class="mini-btn" onclick="stepLesson(-1)">← Əvvəlki</button>
+            <button type="button" class="mini-btn" onclick="stepLesson(1)">Növbəti →</button>
+          </div>
+          <button type="button" class="mini-btn" id="lockBtn" onclick="toggleLock()">🔓 Sərbəst</button>
         </div>
-      </div>
+        <div id="lessonBody"></div>
+      </section>
 
-      <div id="chapterNav" class="chapter-nav"></div>
-      <div id="chaptersContainer"></div>
+      <!-- TEST PANELİ -->
+      <section id="panelQuiz" class="panel-box hidden">
+        <div class="controls-row">
+          <div class="top-group">
+            <input type="text" id="studentName" class="input-field" placeholder="İştirakçının adı / soyadı" />
+            <span id="quizMeta" style="color:var(--muted);">Sual 1 / 4</span>
+          </div>
+          <span id="quizScore" style="color:var(--gold);font-weight:700;">Xal: 0</span>
+        </div>
+        <div id="quizQuestion" style="color:var(--gold);font-weight:700;margin-bottom:8px;"></div>
+        <div id="quizOpts" class="opts"></div>
+        <div id="quizNote" class="ex"></div>
+        <div class="controls-row" style="margin-top:12px;">
+          <button type="button" class="mini-btn" onclick="resetQuiz()">↻ Yenidən başlat</button>
+          <button type="button" class="mini-btn" id="nextQBtn" onclick="nextQuestion()">Növbəti sual →</button>
+        </div>
+      </section>
+
+      <!-- İDARƏÇİ PANELİ -->
+      <section id="panelAdmin" class="panel-box hidden">
+        <div class="controls-row">
+          <div>
+            <strong style="color:var(--gold);">İştirakçıların cavabları</strong>
+            <div id="syncNote" style="font-size:0.85rem;color:var(--muted);"></div>
+          </div>
+          <div class="top-group">
+            <input type="password" id="adminCode" class="input-field" placeholder="İdarəçi kodu (1234)" style="width:170px;" />
+            <button type="button" class="mini-btn" onclick="unlockAdmin()">Aç</button>
+            <button type="button" class="mini-btn" onclick="exportCsv()">CSV yüklə</button>
+            <button type="button" class="mini-btn" onclick="clearLogs()">Təmizlə</button>
+          </div>
+        </div>
+        <div id="adminLockedBox" class="lesson-card">İdarəçi jurnalını görmək üçün kodu daxil edin (nümunə: <code>1234</code>).</div>
+        <div id="adminTableWrap" class="table-wrap hidden">
+          <table>
+            <thead>
+              <tr>
+                <th>Vaxt</th>
+                <th>İştirakçı</th>
+                <th>Sual</th>
+                <th>Seçdiyi cavab</th>
+                <th>Nəticə</th>
+              </tr>
+            </thead>
+            <tbody id="adminRows"></tbody>
+          </table>
+        </div>
+      </section>
     </main>
   </div>
 
   <script>
-    const STORAGE_KEY = "resulullah_tecvid_done_v1";
+    // Öz backend/Supabase endpoint-iniz varsa bura yazın; boş qalsa yerli jurnal işləyir.
+    const SAVE_ENDPOINT = "";
+    const ADMIN_PIN = "1234";
+    const LOG_KEY = "resulullah_tecvid_responses_v1";
 
-    const CHAPTERS = [
+    const LESSONS = [
       {
-        id: "ch-1",
-        cat: "intro",
-        title: "1. Giriş və Məxrəclər",
-        sub: "Hərflərin çıxış nöqtələri və təməl anlayışlar",
-        rules: [
-          {
-            id: "r-makharij",
-            level: "Əsas",
-            title: "Məxrəc (Hərflərin çıxış yerləri)",
-            letters: "الجوف • الحلق • اللسان • الشفتان • الخيشوم",
-            desc: "Ərəb hərfləri 5 əsas məxrəcdən çıxır: boşluq (mədd), boğaz, dil, dodaqlar və burun boşluğu (ğunnə).",
-            ex: "Nümunə: حَ، عَ، قَ، مَ",
-            tip: "Hər hərfi qonşu hərflə qarışdırmadan öz məxrəcindən çıxarın."
-          },
-          {
-            id: "r-harakat",
-            level: "Əsas",
-            title: "Hərəkə və Sükun intizamı",
-            letters: "ـَـ  ـِـ  ـُـ  ـْـ",
-            desc: "Fəthə, kəsrə və zəmmə tam açıq/aydın tələffüz olunmalı, sükunlu hərflər isə uzadılmadan kəsilməlidir.",
-            ex: "Nümunə: كَتَبَ • يَقْرَأُ",
-            tip: "Qısa hərəkəni mədd kimi uzatmayın (məs: «lə» yerinə «laa» deməyin)."
-          },
-          {
-            id: "r-tafkheem",
-            level: "Əsas",
-            title: "İstila (Qalın) və İstifal (İncə) hərflər",
-            letters: "خ ص ض غ ط ق ظ",
-            desc: "İstila hərfləri dil kökünün qalxması ilə qalın (təfxim), qalan hərflərin əksəriyyəti incə (tərqiq) oxunur.",
-            ex: "Nümunə: الصَّالِحَاتِ • قَالَ",
-            tip: "Qalın hərfin yanındakı incə hərfi qalınlaşdırmamağa diqqət edin."
-          }
+        title: "1. Sükunlu Nun və Tənvin",
+        items: [
+          { name: "İzhar", letters: "ء هـ ع ح غ خ", desc: "Boğaz hərfləri qarşısında aydın oxunur.", ex: "مَنْ آمَنَ" },
+          { name: "İqlab", letters: "ب", desc: "Sükunlu nundan sonra ب gəldikdə mim səsinə çevrilir.", ex: "مِنْ بَعْدِ" }
         ]
       },
       {
-        id: "ch-2",
-        cat: "nun",
-        title: "2. Sükunlu Nun və Tənvin Hökmləri",
-        sub: "نْ və ٌ ٍ ً əlamətlərinin 4 əsas halı",
-        rules: [
-          {
-            id: "r-izhar",
-            level: "Orta",
-            title: "İzhar (Aydın oxuma)",
-            letters: "ء هـ ع ح غ خ",
-            desc: "Sükunlu nun və ya tənvindən sonra 6 boğaz hərfi gəldikdə nun burun səsi uzadılmadan aydın tələffüz edilir.",
-            ex: "Nümunə: مَنْ آمَنَ • عَذَابٌ أَلِيمٌ",
-            tip: "İzhar zamanı ğunnə saxlanılmır."
-          },
-          {
-            id: "r-idgham-ghunna",
-            level: "Orta",
-            title: "İdğam məəl-ğunnə (Birləşdirmə + ğunnə)",
-            letters: "ي ن م و",
-            desc: "Sükunlu nun və ya tənvin (eyni sözdə istisnalar xaric) bu 4 hərfə qovuşdurulur və 2 hərəkə ğunnə edilir.",
-            ex: "Nümunə: مَن يَقُولُ • خَيْرًا يَرَ",
-            tip: "«دُنْيَا»، «بُنْيَانٌ»، «صِنْوَانٌ»، «قِنْوَانٌ» sözlərində izhar-ı mütləq olur."
-          },
-          {
-            id: "r-idgham-no-ghunna",
-            level: "Orta",
-            title: "İdğam bila-ğunnə (Ğunnəsiz birləşdirmə)",
-            letters: "ل ر",
-            desc: "Nun və ya tənvin ل və ر hərflərinə tam birləşdirilir, burun səsi saxlanılmır.",
-            ex: "Nümunə: مِنْ رَبِّهِمْ • هُدًى لِلْمُتَّقِينَ",
-            tip: "«مِنْ رَبِّهِمْ» oxunarkən «mir-rəbbihim» kimi axıcı keçin."
-          },
-          {
-            id: "r-iqlab",
-            level: "Orta",
-            title: "İqlab (Mima çevirmə)",
-            letters: "ب",
-            desc: "Sükunlu nun və ya tənvindən sonra ب gəldikdə nun ğunnəli mim səsinə çevrilir.",
-            ex: "Nümunə: مِنْ بَعْدِ • سَمِيعٌ بَصِيرٌ",
-            tip: "Dodaqları bərk sıxmadan, yüngül təmasla ğunnə saxlayın."
-          },
-          {
-            id: "r-ikhfa",
-            level: "Orta",
-            title: "İxfa (Gizli oxuma)",
-            letters: "ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك",
-            desc: "Qalan 15 hərfdən əvvəl nun nə tam izhar, nə də tam idğam olunur; ğunnə ilə gizli tələffüz edilir.",
-            ex: "Nümunə: كُنتُمْ • مَن ذَا",
-            tip: "Qalın hərflərdə ixfa qalın, incə hərflərdə incə səslənir."
-          }
-        ]
-      },
-      {
-        id: "ch-3",
-        cat: "mim",
-        title: "3. Mim Sakinə Hökmləri",
-        sub: "مْ hərfinin 3 halı",
-        rules: [
-          {
-            id: "r-mim-ikhfa",
-            level: "Orta",
-            title: "İxfa şəfəvi (Dodaq ixfası)",
-            letters: "ب",
-            desc: "Sükunlu mimdən sonra ب gələrsə dodaqların yüngül yaxınlaşması ilə ğunnəli oxunur.",
-            ex: "Nümunə: تَرْمِيهِم بِحِجَارَةٍ",
-            tip: "İqlab ilə qarışdırmayın; burada əsas hərf mim sakinədir."
-          },
-          {
-            id: "r-mim-idgham",
-            level: "Orta",
-            title: "İdğam misleyn səğir",
-            letters: "م",
-            desc: "Sükunlu mimdən sonra hərəkəli mim gəldikdə ikisi birləşib tək şəddəli mim kimi ğunnə ilə oxunur.",
-            ex: "Nümunə: لَهُم مَّا يَشَاءُونَ",
-            tip: "2 hərəkə ğunnəni qoruyun."
-          },
-          {
-            id: "r-mim-izhar",
-            level: "Əsas",
-            title: "İzhar şəfəvi",
-            letters: "ب və م-dən başqa 26 hərf",
-            desc: "Sükunlu mim aydın və səlis oxunur; xüsusilə و və ف qarşısında udulmamasına diqqət edin.",
-            ex: "Nümunə: هُمْ فِيهَا • عَلَيْهِمْ وَلَا",
-            tip: "«هُمْ فِيهَا» deyərkən «hum fiihaa» aydın eşidilməlidir."
-          }
-        ]
-      },
-      {
-        id: "ch-4",
-        cat: "madd",
-        title: "4. Ğunnə və Mədd (Uzatma) Qaydaları",
-        sub: "Burun səsi və uzatma müddətləri",
-        rules: [
-          {
-            id: "r-ghunna",
-            level: "Əsas",
-            title: "Ğunnə (Burun səsi)",
-            letters: "نّ • مّ",
-            desc: "Şəddəli nun və mim hərflərində təxminən 2 hərəkə müddətində ğunnə saxlanılır.",
-            ex: "Nümunə: إِنَّ • عَمَّ • النَّاسِ",
-            tip: "Hərəkə ölçüsü oxu sürətinə uyğun sabit qalmalıdır."
-          },
-          {
-            id: "r-madd-tabii",
-            level: "Əsas",
-            title: "Mədd-i təbii (Əsli uzatma)",
-            letters: "ا (ـَـ) • و (ـُـ) • ي (ـِـ)",
-            desc: "Həmzə və ya sükun olmadan təbii uzatma hərfləri 2 hərəkə uzadılır.",
-            ex: "Nümunə: قَالُوا • نُوحِيهَا",
-            tip: "Əlavə uzatmadan tam 2 hərəkə saxlayın."
-          },
-          {
-            id: "r-madd-muttasil",
-            level: "İrəli",
-            title: "Mədd-i muttəsil (Bitişik)",
-            letters: "ء (eyni sözdə)",
-            desc: "Mədd hərfindən dərhal sonra həmin sözdə həmzə gələrsə uzatma 4–5 hərəkə olur.",
-            ex: "Nümunə: جَاءَ • السَّمَاءِ • أُولَٰئِكَ",
-            tip: "Vacib mədd sayılır; dayanıldıqda son həmzədə dəqiqlik tələb edir."
-          },
-          {
-            id: "r-madd-munfasil",
-            level: "İrəli",
-            title: "Mədd-i münfəsil (Ayrı)",
-            letters: "ء (növbəti sözün əvvəlində)",
-            desc: "Birinci sözün sonunda mədd hərfi, ikinci sözün əvvəlində həmzə olduqda 2–5 hərəkə uzadılır.",
-            ex: "Nümunə: إِنَّا أَعْطَيْنَاكَ • فِي أَنفُسِكُمْ",
-            tip: "Dayanıldıqda mədd-i təbii (2 hərəkə) kimi oxunur."
-          },
-          {
-            id: "r-madd-lazim",
-            level: "İrəli",
-            title: "Mədd-i lazım",
-            letters: "ـّ / sükun-i lazım",
-            desc: "Mədd hərfindən sonra daimi sükun və ya şəddə gələrsə 6 hərəkə uzadılır.",
-            ex: "Nümunə: وَلَا الضَّالِّينَ • الْحَاقَّةُ",
-            tip: "Hərflərin vəqf/davam halında dəyişməyən ən uzun mədd növüdür."
-          }
-        ]
-      },
-      {
-        id: "ch-5",
-        cat: "letters",
-        title: "5. Xüsusi Hərf Hökmləri",
-        sub: "Qəlqələ, Ra, Lam-ul-Cəlalə",
-        rules: [
-          {
-            id: "r-qalqalah",
-            level: "Əsas",
-            title: "Qəlqələ",
-            letters: "ق ط ب ج د",
-            desc: "Sükunlu və ya dayanaraq oxunduqda yüngül əks-səda ilə tələffüz edilir (sığır/kəbir/əkbər dərəcələri).",
-            ex: "Nümunə: قُلْ • أَحَدٌ • وَتَبَّ",
-            tip: "Əks-sədaya hərəkə (fəthə/kəsrə/zəmmə) qatmayın."
-          },
-          {
-            id: "r-ra-rules",
-            level: "Orta",
-            title: "Ra (ر) hərfinin hökmü",
-            letters: "رَ • رُ • رِ • رْ",
-            desc: "Fəthəli və zəmməli ra qalın, kəsrəli ra incə oxunur; sükunlu ra əvvəlki hərəkəyə tabedir.",
-            ex: "Nümunə: رَبِّ • فِرْعَوْنَ • قَدِيرٌ",
-            tip: "Vəqf zamanı əvvəlki hərfin vəziyyətinə diqqət edin."
-          },
-          {
-            id: "r-lam-allah",
-            level: "Əsas",
-            title: "Allah ləfzində Lam (ل)",
-            letters: "اللَّهُ",
-            desc: "Əvvəlki hərəkə fəthə və ya zəmmədirsə qalın, kəsrədirsə incə oxunur.",
-            ex: "Nümunə: هُوَ اللَّهُ • بِسْمِ اللَّهِ",
-            tip: "«بِسْمِ اللَّهِ» ifadəsində lam incədir."
-          }
-        ]
-      },
-      {
-        id: "ch-6",
-        cat: "stop",
-        title: "6. Vəqf, İbtida və Xüsusi Nişanələr",
-        sub: "Dayanmaq, başlamaq və məna qorunması",
-        rules: [
-          {
-            id: "r-waqf-signs",
-            level: "Əsas",
-            title: "Vəqf əlamətləri",
-            letters: "مـ • لا • ج • صلي • قلي",
-            desc: "«مـ» lazım vəqf, «لا» dayanmamaq məsləhəti, «ج» caiz vəqf, «صلي» keçmək üstün, «قلي» dayanmaq üstündür.",
-            ex: "Nümunə: Ayə sonları və mushaf nişanələri",
-            tip: "Nəfəs bitdikdə mənanı pozmayan yerdə dayanın."
-          },
-          {
-            id: "r-saktah",
-            level: "İrəli",
-            title: "Səktə",
-            letters: "سَكتَة",
-            desc: "Nəfəs almadan səsi qısa müddətə kəsməkdir.",
-            ex: "Nümunə: كَلَّا ۖ بَلْ رَانَ • عِوَجًا",
-            tip: "Səktədə nəfəs yenilənmir."
-          },
-          {
-            id: "r-sajdah",
-            level: "Əsas",
-            title: "Tilavət səcdəsi",
-            letters: "۩",
-            desc: "Səcdə ayəsi oxunduqda və ya eşidildikdə uyğun qaydaya görə səcdə edilir.",
-            ex: "Nümunə: Əraf 206, Rəd 15, Nəhl 50",
-            tip: "Qiraət ardıcıllığını pozmadan qeyd edin."
-          }
+        title: "2. Qəlqələ və Mədd",
+        items: [
+          { name: "Qəlqələ", letters: "ق ط ب ج د", desc: "Sükunlu halda yüngül əks-səda ilə oxunur.", ex: "قُلْ هُوَ اللَّهُ أَحَدٌ" },
+          { name: "Mədd-i lazım", letters: "ـّ", desc: "Sükun-i lazım halında 6 hərəkə uzadılır.", ex: "وَلَا الضَّالِّينَ" }
         ]
       }
     ];
 
-    let activeCat = "all";
-    let doneIds = loadDone();
+    const QUESTIONS = [
+      { q: "«مِنْ بَعْدِ» ifadəsində hansı qayda var?", opts: ["İzhar", "İqlab", "Qəlqələ", "Mədd"], ans: 1 },
+      { q: "Qəlqələ hərfləri hansılardır?", opts: ["ق ط ب ج د", "ء هـ ع ح", "ل ر", "م ن"], ans: 0 },
+      { q: "Mədd-i lazım neçə hərəkə uzadılır?", opts: ["2", "4", "6", "1"], ans: 2 },
+      { q: "Boğaz hərflərindən biri hansıdır?", opts: ["ب", "ع", "ت", "س"], ans: 1 }
+    ];
 
-    function norm(s) {
-      return String(s || "")
-        .toLowerCase()
-        .replace(/ə/g, "e").replace(/ğ/g, "g").replace(/ı/g, "i")
-        .replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/ç/g, "c");
-    }
-    function loadDone() {
-      try {
-        const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-        return new Set(Array.isArray(arr) ? arr : []);
-      } catch { return new Set(); }
-    }
-    function saveDone() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...doneIds])); } catch {}
-    }
-    function toggleDone(id) {
-      if (doneIds.has(id)) doneIds.delete(id);
-      else doneIds.add(id);
-      saveDone();
-      renderAll();
-    }
-    function resetProgress() {
-      doneIds.clear();
-      saveDone();
-      renderAll();
-    }
-    function setCat(cat) {
-      activeCat = cat;
-      document.querySelectorAll("#catGroup .mini-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === cat));
-      renderAll();
-    }
-    function updateProgress() {
-      const total = CHAPTERS.reduce((acc, c) => acc + c.rules.length, 0);
-      const count = [...doneIds].filter(id => CHAPTERS.some(c => c.rules.some(r => r.id === id))).length;
-      document.getElementById("progressText").textContent = `${count} / ${total}`;
-      document.getElementById("progressFill").style.width = total ? `${Math.round((count / total) * 100)}%` : "0%";
-    }
-    function renderChapterNav(visibleChapters) {
-      const nav = document.getElementById("chapterNav");
-      nav.innerHTML = visibleChapters.map(c =>
-        `<a class="mini-btn" href="#${c.id}">${c.title}</a>`
-      ).join("");
-    }
-    function renderAll() {
-      const q = norm(document.getElementById("ruleSearch").value.trim());
-      const container = document.getElementById("chaptersContainer");
-      const visible = [];
+    let lessonIdx = 0, locked = false, qIdx = 0, score = 0, answered = false, adminOpen = false;
+    let fontPx = 17;
 
-      for (const ch of CHAPTERS) {
-        if (activeCat !== "all" && ch.cat !== activeCat) continue;
-        const rules = ch.rules.filter(r =>
-          !q ||
-          norm(r.title).includes(q) ||
-          norm(r.desc).includes(q) ||
-          norm(r.ex).includes(q) ||
-          norm(r.tip).includes(q) ||
-          norm(r.letters).includes(q)
-        );
-        if (rules.length) visible.push({ ...ch, rules });
-      }
-
-      renderChapterNav(visible);
-      updateProgress();
-
-      if (!visible.length) {
-        container.innerHTML = `<div class="empty-box">Axtarışa uyğun təcvid qaydası tapılmadı.</div>`;
-        return;
-      }
-
-      container.innerHTML = visible.map(ch => `
-        <section id="${ch.id}" class="chapter-block">
-          <div class="chapter-heading">
-            <h2 class="chapter-title">${ch.title}</h2>
-            <span class="chapter-sub">${ch.sub}</span>
-          </div>
-          <div class="rules-grid">
-            ${ch.rules.map(r => {
-              const isDone = doneIds.has(r.id);
-              return `
-                <article class="rule-card ${isDone ? "done" : ""}">
-                  <div class="rule-top">
-                    <div class="rule-title">${r.title}</div>
-                    <div class="rule-meta-tags">
-                      <span class="rule-tag">${r.level}</span>
-                    </div>
-                  </div>
-                  <div class="rule-letters">${r.letters}</div>
-                  <div class="rule-desc">${r.desc}</div>
-                  <div class="rule-ex">${r.ex}</div>
-                  <div class="rule-tip">Qeyd: ${r.tip}</div>
-                  <div class="rule-foot">
-                    <button type="button" class="check-btn ${isDone ? "done" : ""}" onclick="toggleDone('${r.id}')">
-                      ${isDone ? "✓ Öyrənildi" : "○ Öyrənildi kimi işarələ"}
-                    </button>
-                  </div>
-                </article>
-              `;
-            }).join("")}
-          </div>
-        </section>
+    function changeFont(d) {
+      fontPx = Math.min(26, Math.max(14, Number((fontPx + d).toFixed(1))));
+      document.documentElement.style.setProperty("--body-size", `${fontPx}px`);
+    }
+    function switchTab(tab) {
+      ["lesson", "quiz", "admin"].forEach(t => {
+        document.getElementById("panel" + t[0].toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tab);
+        document.getElementById("tab" + t[0].toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
+      });
+      if (tab === "admin" && adminOpen) renderAdmin();
+    }
+    function initLessons() {
+      const sel = document.getElementById("lessonSelect");
+      sel.innerHTML = LESSONS.map((l, i) => `<option value="${i}">${l.title}</option>`).join("");
+      renderLesson();
+    }
+    function setLesson(i) {
+      if (locked) return;
+      lessonIdx = Math.min(LESSONS.length - 1, Math.max(0, i));
+      renderLesson();
+    }
+    function stepLesson(d) { setLesson(lessonIdx + d); }
+    function toggleLock() {
+      locked = !locked;
+      document.getElementById("lockBtn").textContent = locked ? "🔒 Kilidli" : "🔓 Sərbəst";
+      document.getElementById("lessonSelect").disabled = locked;
+    }
+    function renderLesson() {
+      const l = LESSONS[lessonIdx];
+      document.getElementById("lessonSelect").value = String(lessonIdx);
+      document.getElementById("lessonBody").innerHTML = l.items.map(it => `
+        <div class="lesson-card">
+          <strong style="color:var(--gold);">${it.name}</strong>
+          <div class="letters">${it.letters}</div>
+          <div>${it.desc}</div>
+          <div class="ex">Nümunə: ${it.ex}</div>
+        </div>
       `).join("");
     }
+    function loadLogs() {
+      try { return JSON.parse(localStorage.getItem(LOG_KEY) || "[]"); } catch { return []; }
+    }
+    function saveLog(entry) {
+      const logs = loadLogs();
+      logs.unshift(entry);
+      try { localStorage.setItem(LOG_KEY, JSON.stringify(logs)); } catch {}
+      if (SAVE_ENDPOINT) {
+        fetch(SAVE_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(entry)
+        }).catch(() => {});
+      }
+      if (adminOpen) renderAdmin();
+    }
+    function renderQuestion() {
+      answered = false;
+      const item = QUESTIONS[qIdx];
+      document.getElementById("quizMeta").textContent = `Sual ${qIdx + 1} / ${QUESTIONS.length}`;
+      document.getElementById("quizScore").textContent = `Xal: ${score}`;
+      document.getElementById("quizQuestion").textContent = item.q;
+      document.getElementById("quizNote").textContent = "";
+      document.getElementById("quizOpts").innerHTML = item.opts.map((o, i) =>
+        `<button type="button" class="opt-btn" onclick="chooseAns(${i})">${o}</button>`
+      ).join("");
+    }
+    function chooseAns(i) {
+      if (answered) return;
+      answered = true;
+      const item = QUESTIONS[qIdx];
+      const student = (document.getElementById("studentName").value || "Adsız iştirakçı").trim();
+      const ok = i === item.ans;
+      if (ok) score += 1;
+      document.getElementById("quizScore").textContent = `Xal: ${score}`;
+      document.querySelectorAll("#quizOpts .opt-btn").forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === item.ans) b.classList.add("ok");
+        else if (idx === i) b.classList.add("bad");
+      });
+      document.getElementById("quizNote").textContent = ok ? "✓ Doğrudur" : `✕ Səhvdir (Doğru: ${item.opts[item.ans]})`;
+      saveLog({
+        time: new Date().toLocaleString("az-AZ"),
+        student,
+        question: item.q,
+        answer: item.opts[i],
+        correct: ok
+      });
+    }
+    function nextQuestion() {
+      if (qIdx < QUESTIONS.length - 1) { qIdx += 1; renderQuestion(); }
+      else document.getElementById("quizNote").textContent = `Test bitdi: ${score} / ${QUESTIONS.length}`;
+    }
+    function resetQuiz() { qIdx = 0; score = 0; renderQuestion(); }
+    function unlockAdmin() {
+      if (document.getElementById("adminCode").value.trim() !== ADMIN_PIN) return;
+      adminOpen = true;
+      document.getElementById("adminLockedBox").classList.add("hidden");
+      document.getElementById("adminTableWrap").classList.remove("hidden");
+      renderAdmin();
+    }
+    function renderAdmin() {
+      const logs = loadLogs();
+      document.getElementById("syncNote").textContent = SAVE_ENDPOINT
+        ? "Uzaq server qoşuludur"
+        : "Yerli rejim (yalnız bu brauzerdəki cavablar görünür)";
+      document.getElementById("adminRows").innerHTML = logs.length
+        ? logs.map(r => `
+            <tr>
+              <td>${r.time}</td>
+              <td>${r.student}</td>
+              <td>${r.question}</td>
+              <td>${r.answer}</td>
+              <td class="${r.correct ? "tag-ok" : "tag-bad"}">${r.correct ? "Doğru" : "Səhv"}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Hələ cavab yoxdur.</td></tr>`;
+    }
+    function exportCsv() {
+      const logs = loadLogs();
+      const rows = [["Vaxt", "Istirakci", "Sual", "Cavab", "Netice"], ...logs.map(r => [r.time, r.student, r.question, r.answer, r.correct ? "Dogru" : "Sehv"])];
+      const csv = rows.map(r => r.map(v => `"${String(v).replaceAll('"', '""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "tecvid-cavablar.csv";
+      a.click();
+    }
+    function clearLogs() { localStorage.removeItem(LOG_KEY); renderAdmin(); }
 
-    window.setCat = setCat;
-    window.toggleDone = toggleDone;
-    window.resetProgress = resetProgress;
-    renderAll();
+    initLessons();
+    renderQuestion();
   </script>
 </body>
 </html>
