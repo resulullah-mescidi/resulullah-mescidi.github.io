@@ -130,6 +130,7 @@
     th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
     th { color: var(--gold); font-size: 0.76rem; text-transform: uppercase; white-space: nowrap; }
     .date-cell { white-space: nowrap; }
+    .dup-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; font-size: 0.72rem; background: rgba(224, 101, 90, 0.2); color: #ffb8b2; border: 1px solid rgba(224, 101, 90, 0.45); }
     .closed-banner { background: rgba(158, 59, 51, 0.2); border: 1px solid rgba(255, 130, 118, 0.4); color: #ffd1cc; padding: 13px 15px; border-radius: 12px; text-align: center; margin-bottom: 14px; font-size: 0.98rem; }
     .new-round-banner { display: flex; align-items: center; justify-content: center; gap: 10px; background: rgba(46, 125, 91, 0.22); border: 1px solid #48b887; color: #c8f7e1; padding: 13px 15px; border-radius: 12px; text-align: center; margin-bottom: 14px; font-size: 0.98rem; }
     .new-round-banner.gold-mode { background: rgba(230, 195, 140, 0.16); border-color: #ffd875; color: #fff0c2; }
@@ -172,7 +173,7 @@
       <div id="adminPreviewBanner" class="preview-banner hidden">İdarəçi sınaq rejimi aktivdir.</div>
       <div class="info-box">
         <h2>Xoş gəlmisiniz!</h2>
-        <p>Yarışmada iştirak etmək üçün ad və soyadınızı tam daxil edin (təkcə ad yazmaq olmaz). Hər sual toplusunda bir adla yalnız bir dəfə iştirak etmək mümkündür.</p>
+        <p>Yarışmada iştirak etmək üçün ad və soyadınızı tam daxil edin (təkcə ad yazmaq olmaz). Hər sual toplusunda və gündə bir adla yalnız bir dəfə iştirak etmək mümkündür.</p>
       </div>
       <div class="stats-row">
         <div class="stat-box"><div class="stat-label">Sual sayı</div><div class="stat-val" id="homeQCount">1 Sual</div></div>
@@ -287,6 +288,10 @@
           <select id="filterParticipantDate" onchange="applyDailyFilter()"><option value="">Bütün tarixlər</option></select>
           <button type="button" class="btn-small" onclick="resetDailyFilter()">Təmizlə</button>
         </div>
+        <label class="check-row" style="margin-top:4px; margin-bottom:6px;">
+          <input type="checkbox" id="hideDuplicatesCheck" onchange="applyDailyFilter()" />
+          <span>Təkrarları gizlət (eyni ad/gün üzrə ən yüksək nəticə)</span>
+        </label>
         <div id="dailyFilterCount" class="filter-count"></div>
         <div class="table-wrap"><table><thead><tr><th>#</th><th>Ad və Soyad</th><th>Xal</th><th>Tarix</th><th>Giriş</th></tr></thead><tbody id="adminLeaderboardBody"></tbody></table></div>
       </div>
@@ -334,6 +339,9 @@
         .sort((a, b) => a.localeCompare(b, "az"))
         .join(" ");
     }
+    function sanitizeKeySegment(str) {
+      return String(str || "").replace(/[.#$[\]/]/g, "_").replace(/\s+/g, "_");
+    }
     function escapeHtml(str) {
       return String(str).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
     }
@@ -357,6 +365,10 @@
         return `${d}.${m}.${y}${time ? ` ${time.slice(0, 5)}` : ""}`;
       }
       return clean;
+    }
+    function getDayKeyFromDate(rawDate) {
+      const formatted = formatDisplayDate(rawDate);
+      return formatted.slice(0, 10);
     }
     function getScoreTimestamp(item) {
       if (!item || typeof item !== "object") return 0;
@@ -519,10 +531,7 @@
       return null;
     }
     function stopAdminIdleTimer() {
-      if (adminIdleTimer) {
-        clearTimeout(adminIdleTimer);
-        adminIdleTimer = null;
-      }
+      if (adminIdleTimer) { clearTimeout(adminIdleTimer); adminIdleTimer = null; }
     }
     function resetAdminIdleTimer() {
       stopAdminIdleTimer();
@@ -611,12 +620,6 @@
       const url = await buildDbUrl(path, useAuthToken);
       const res = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
       if (!res.ok) throw new Error(`DB write ${res.status}`);
-      return await res.json();
-    }
-    async function dbPost(path, data, useAuthToken = false) {
-      const url = await buildDbUrl(path, useAuthToken);
-      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
-      if (!res.ok) throw new Error(`DB post ${res.status}`);
       return await res.json();
     }
     async function dbDelete(path, useAuthToken = false) {
@@ -751,15 +754,17 @@
     }
     async function hasAlreadyPlayedCurrentRound(playerName, quizId) {
       const targetKey = normalizePlayerKey(playerName);
-      if (!targetKey || !quizId) return false;
+      if (!targetKey) return false;
+      const todayKey = getLocalDateKey(new Date());
       try {
         const data = await dbGet("scores", false);
         if (!data || typeof data !== "object") return false;
-        return Object.values(data).some(item =>
-          item &&
-          normalizePlayerKey(item.name) === targetKey &&
-          String(item.quizId || "tur_aktiv_001") === String(quizId)
-        );
+        return Object.values(data).some(item => {
+          if (!item || normalizePlayerKey(item.name) !== targetKey) return false;
+          const sameRound = String(item.quizId || "tur_aktiv_001") === String(quizId || "tur_aktiv_001");
+          const sameDay = getDayKeyFromDate(item.date) === todayKey;
+          return sameRound || sameDay;
+        });
       } catch {
         return false;
       }
@@ -775,7 +780,7 @@
       }
       const alreadyPlayed = await hasAlreadyPlayedCurrentRound(name, config.quizId);
       if (alreadyPlayed) {
-        errEl.textContent = "Bu ad və soyadla cari sual toplusunda artıq iştirak edilib.";
+        errEl.textContent = "Bu ad və soyadla cari sual toplusunda və ya bu gün artıq iştirak edilib.";
         errEl.classList.remove("hidden");
         return;
       }
@@ -871,10 +876,19 @@
         note.classList.remove("hidden");
         return;
       }
+      const normalizedKey = normalizePlayerKey(name);
+      const entryKey = sanitizeKeySegment(`${config.quizId}_${dateStr}_${normalizedKey}`);
+      const alreadyExists = await hasAlreadyPlayedCurrentRound(name, config.quizId);
+      if (alreadyExists) {
+        note.className = "msg-err";
+        note.textContent = "Bu ad və gün/tur üçün artıq nəticə qeydə alınıb, təkrar qeyd əlavə edilmədi.";
+        note.classList.remove("hidden");
+        return;
+      }
       try {
-        await dbPost("scores", {
+        await dbPut(`scores/${entryKey}`, {
           name,
-          normalizedName: normalizePlayerKey(name),
+          normalizedName: normalizedKey,
           quizId: config.quizId,
           score: quizScore,
           total,
@@ -1028,15 +1042,33 @@
     function applyDailyFilter() {
       const q = cleanSpaces(document.getElementById("searchParticipantName").value).toLowerCase();
       const d = document.getElementById("filterParticipantDate").value;
-      const filtered = sortScoresNewestFirst(
+      const hideDuplicates = Boolean(document.getElementById("hideDuplicatesCheck")?.checked);
+      const countByNameDay = new Map();
+      latestAdminScores.forEach(item => {
+        const key = `${normalizePlayerKey(item.name)}__${getDayKeyFromDate(item.date)}`;
+        countByNameDay.set(key, (countByNameDay.get(key) || 0) + 1);
+      });
+      let filtered = sortScoresNewestFirst(
         latestAdminScores.filter(item => {
           const nameMatch = !q || String(item.name || "").toLowerCase().includes(q);
-          const formatted = formatDisplayDate(item.date);
-          const itemDay = formatted.slice(0, 10);
+          const itemDay = getDayKeyFromDate(item.date);
           const dateMatch = !d || itemDay === d;
           return nameMatch && dateMatch;
         })
       );
+      if (hideDuplicates) {
+        const bestByKey = new Map();
+        filtered.forEach(item => {
+          const key = `${normalizePlayerKey(item.name)}__${getDayKeyFromDate(item.date)}`;
+          const prev = bestByKey.get(key);
+          const scoreVal = Number(item.score) || 0;
+          const prevScore = prev ? (Number(prev.score) || 0) : -1;
+          if (!prev || scoreVal > prevScore || (scoreVal === prevScore && getScoreTimestamp(item) > getScoreTimestamp(prev))) {
+            bestByKey.set(key, item);
+          }
+        });
+        filtered = sortScoresNewestFirst([...bestByKey.values()]);
+      }
       document.getElementById("dailyFilterCount").textContent = `Göstərilir: ${filtered.length} / ${latestAdminScores.length}`;
       const tbody = document.getElementById("adminLeaderboardBody");
       tbody.innerHTML = filtered.length
@@ -1048,13 +1080,17 @@
               ? new Date(ts).toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" })
               : "";
             const dateLabel = `${escapeHtml(formatted)}${timePart ? ` <span style="color:#b9a892;">${timePart}</span>` : ""}`;
-            return `<tr><td>${i + 1}</td><td>${escapeHtml(item.name || "")}</td><td>${item.score}/${item.total}</td><td class="date-cell">${dateLabel}</td><td><button class="btn-small" onclick="allowReentry('${escapeHtml(item._key)}')">Sil</button></td></tr>`;
+            const dupKey = `${normalizePlayerKey(item.name)}__${getDayKeyFromDate(item.date)}`;
+            const isDup = !hideDuplicates && (countByNameDay.get(dupKey) || 0) > 1;
+            return `<tr><td>${i + 1}</td><td>${escapeHtml(item.name || "")}${isDup ? `<span class="dup-tag">Təkrar</span>` : ""}</td><td>${item.score}/${item.total}</td><td class="date-cell">${dateLabel}</td><td><button class="btn-small" onclick="allowReentry('${escapeHtml(item._key)}')">Sil</button></td></tr>`;
           }).join("")
         : `<tr><td colspan="5">Nəticə yoxdur</td></tr>`;
     }
     function resetDailyFilter() {
       document.getElementById("searchParticipantName").value = "";
       document.getElementById("filterParticipantDate").value = "";
+      const dupCheck = document.getElementById("hideDuplicatesCheck");
+      if (dupCheck) dupCheck.checked = false;
       applyDailyFilter();
     }
     async function renderAdminLeaderboards() {
@@ -1170,3 +1206,4 @@
   </script>
 </body>
 </html>
+```[cite: 12]
