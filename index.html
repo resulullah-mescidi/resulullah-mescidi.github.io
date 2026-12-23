@@ -26,19 +26,19 @@
       background: radial-gradient(circle at top, #241b0f 0%, var(--bg) 72%);
       color: var(--text);
       min-height: 100vh;
-      padding: 20px 14px 40px;
-      font-size: 17px;
-      line-height: 1.55;
+      padding: 14px 12px 24px;
+      font-size: 15px;
+      line-height: 1.45;
     }
     .container {
       width: 100%;
-      max-width: 560px;
+      max-width: 520px;
       margin: 0 auto;
     }
     .menu-list {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
     }
     .menu-card {
       display: flex;
@@ -49,48 +49,74 @@
       text-decoration: none;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 26px 20px;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      border-radius: 16px;
+      padding: 16px 14px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
       transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
     }
     .menu-card:hover {
       background: var(--card-hover);
       border-color: var(--gold);
-      transform: translateY(-2px);
+      transform: translateY(-1px);
     }
     .menu-icon {
-      font-size: 2.3rem;
-      line-height: 1.15;
-      margin-bottom: 10px;
+      font-size: 1.65rem;
+      line-height: 1.1;
+      margin-bottom: 6px;
     }
     .menu-title {
       color: var(--gold);
-      font-size: 1.55rem;
+      font-size: 1.18rem;
       font-weight: 700;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
     .menu-sub {
       color: var(--muted);
-      font-size: 1.05rem;
+      font-size: 0.9rem;
     }
     .site-footer {
       text-align: center;
-      margin-top: 26px;
-      padding: 18px 10px 8px;
+      margin-top: 16px;
+      padding: 12px 8px 4px;
       border-top: 1px solid rgba(235, 208, 162, 0.16);
       color: var(--muted);
-      font-size: 0.96rem;
-      line-height: 1.75;
+      font-size: 0.85rem;
+      line-height: 1.6;
     }
     .site-footer .address-line {
       color: var(--gold-soft);
-      font-size: 1.06rem;
+      font-size: 0.92rem;
       margin-bottom: 2px;
     }
     .site-footer span {
       color: var(--gold);
       font-weight: 600;
+    }
+    @media (max-width: 600px) {
+      body {
+        padding: 10px 10px 20px;
+      }
+      .menu-list {
+        gap: 8px;
+      }
+      .menu-card {
+        padding: 13px 12px;
+        border-radius: 14px;
+      }
+      .menu-icon {
+        font-size: 1.45rem;
+        margin-bottom: 4px;
+      }
+      .menu-title {
+        font-size: 1.08rem;
+      }
+      .menu-sub {
+        font-size: 0.84rem;
+      }
+      .site-footer {
+        margin-top: 12px;
+        font-size: 0.8rem;
+      }
     }
   </style>
 </head>
