@@ -173,7 +173,7 @@
       <div id="adminPreviewBanner" class="preview-banner hidden">İdarəçi sınaq rejimi aktivdir.</div>
       <div class="info-box">
         <h2>Xoş gəlmisiniz!</h2>
-        <p>Yarışmada iştirak etmək üçün ad və soyadınızı tam daxil edin (təkcə ad yazmaq olmaz). Hər sual toplusunda və gündə bir adla yalnız bir dəfə iştirak etmək mümkündür.</p>
+        <p>Yarışmada iştirak etmək üçün ad və soyadınızı tam daxil edin (təkcə ad yazmaq olmaz). Hər sual toplusunda bir adla yalnız bir dəfə iştirak etmək mümkündür; yeni suallar açıldıqda yenidən qoşula bilərsiniz.</p>
       </div>
       <div class="stats-row">
         <div class="stat-box"><div class="stat-label">Sual sayı</div><div class="stat-val" id="homeQCount">1 Sual</div></div>
@@ -290,7 +290,7 @@
         </div>
         <label class="check-row" style="margin-top:4px; margin-bottom:6px;">
           <input type="checkbox" id="hideDuplicatesCheck" onchange="applyDailyFilter()" />
-          <span>Təkrarları gizlət (eyni ad/gün üzrə ən yüksək nəticə)</span>
+          <span>Təkrarları gizlət (eyni tur üzrə ən yüksək nəticə)</span>
         </label>
         <div id="dailyFilterCount" class="filter-count"></div>
         <div class="table-wrap"><table><thead><tr><th>#</th><th>Ad və Soyad</th><th>Xal</th><th>Tarix</th><th>Giriş</th></tr></thead><tbody id="adminLeaderboardBody"></tbody></table></div>
@@ -754,17 +754,16 @@
     }
     async function hasAlreadyPlayedCurrentRound(playerName, quizId) {
       const targetKey = normalizePlayerKey(playerName);
-      if (!targetKey) return false;
-      const todayKey = getLocalDateKey(new Date());
+      const targetQuizId = String(quizId || "tur_aktiv_001");
+      if (!targetKey || !targetQuizId) return false;
       try {
         const data = await dbGet("scores", false);
         if (!data || typeof data !== "object") return false;
-        return Object.values(data).some(item => {
-          if (!item || normalizePlayerKey(item.name) !== targetKey) return false;
-          const sameRound = String(item.quizId || "tur_aktiv_001") === String(quizId || "tur_aktiv_001");
-          const sameDay = getDayKeyFromDate(item.date) === todayKey;
-          return sameRound || sameDay;
-        });
+        return Object.values(data).some(item =>
+          item &&
+          normalizePlayerKey(item.name) === targetKey &&
+          String(item.quizId || "tur_aktiv_001") === targetQuizId
+        );
       } catch {
         return false;
       }
@@ -780,7 +779,7 @@
       }
       const alreadyPlayed = await hasAlreadyPlayedCurrentRound(name, config.quizId);
       if (alreadyPlayed) {
-        errEl.textContent = "Bu ad və soyadla cari sual toplusunda və ya bu gün artıq iştirak edilib.";
+        errEl.textContent = "Bu ad və soyadla cari suallara artıq cavab verilib. Yeni suallar açıldıqda yenidən iştirak edə bilərsiniz.";
         errEl.classList.remove("hidden");
         return;
       }
@@ -877,11 +876,11 @@
         return;
       }
       const normalizedKey = normalizePlayerKey(name);
-      const entryKey = sanitizeKeySegment(`${config.quizId}_${dateStr}_${normalizedKey}`);
+      const entryKey = sanitizeKeySegment(`${config.quizId}_${normalizedKey}`);
       const alreadyExists = await hasAlreadyPlayedCurrentRound(name, config.quizId);
       if (alreadyExists) {
         note.className = "msg-err";
-        note.textContent = "Bu ad və gün/tur üçün artıq nəticə qeydə alınıb, təkrar qeyd əlavə edilmədi.";
+        note.textContent = "Bu suallara artıq cavab verilib, təkrar nəticə bazaya yazılmadı.";
         note.classList.remove("hidden");
         return;
       }
@@ -1043,10 +1042,10 @@
       const q = cleanSpaces(document.getElementById("searchParticipantName").value).toLowerCase();
       const d = document.getElementById("filterParticipantDate").value;
       const hideDuplicates = Boolean(document.getElementById("hideDuplicatesCheck")?.checked);
-      const countByNameDay = new Map();
+      const countByNameQuiz = new Map();
       latestAdminScores.forEach(item => {
-        const key = `${normalizePlayerKey(item.name)}__${getDayKeyFromDate(item.date)}`;
-        countByNameDay.set(key, (countByNameDay.get(key) || 0) + 1);
+        const key = `${normalizePlayerKey(item.name)}__${String(item.quizId || "tur_aktiv_001")}`;
+        countByNameQuiz.set(key, (countByNameQuiz.get(key) || 0) + 1);
       });
       let filtered = sortScoresNewestFirst(
         latestAdminScores.filter(item => {
@@ -1059,7 +1058,7 @@
       if (hideDuplicates) {
         const bestByKey = new Map();
         filtered.forEach(item => {
-          const key = `${normalizePlayerKey(item.name)}__${getDayKeyFromDate(item.date)}`;
+          const key = `${normalizePlayerKey(item.name)}__${String(item.quizId || "tur_aktiv_001")}`;
           const prev = bestByKey.get(key);
           const scoreVal = Number(item.score) || 0;
           const prevScore = prev ? (Number(prev.score) || 0) : -1;
@@ -1080,8 +1079,8 @@
               ? new Date(ts).toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" })
               : "";
             const dateLabel = `${escapeHtml(formatted)}${timePart ? ` <span style="color:#b9a892;">${timePart}</span>` : ""}`;
-            const dupKey = `${normalizePlayerKey(item.name)}__${getDayKeyFromDate(item.date)}`;
-            const isDup = !hideDuplicates && (countByNameDay.get(dupKey) || 0) > 1;
+            const dupKey = `${normalizePlayerKey(item.name)}__${String(item.quizId || "tur_aktiv_001")}`;
+            const isDup = !hideDuplicates && (countByNameQuiz.get(dupKey) || 0) > 1;
             return `<tr><td>${i + 1}</td><td>${escapeHtml(item.name || "")}${isDup ? `<span class="dup-tag">Təkrar</span>` : ""}</td><td>${item.score}/${item.total}</td><td class="date-cell">${dateLabel}</td><td><button class="btn-small" onclick="allowReentry('${escapeHtml(item._key)}')">Sil</button></td></tr>`;
           }).join("")
         : `<tr><td colspan="5">Nəticə yoxdur</td></tr>`;
@@ -1206,4 +1205,3 @@
   </script>
 </body>
 </html>
-```[cite: 12]
