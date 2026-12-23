@@ -165,7 +165,6 @@
         <button type="button" class="pill-btn" id="navTajweedBtn" onclick="showMainView('tajweed')">📘 Təcvid bölməsi</button>
       </div>
     </div>
-
     <div id="quranView">
       <main class="card">
         <div class="badge">✦ Qurani-Kərim ✦</div>
@@ -245,7 +244,6 @@
           </div>
         </div>
       </main>
-
       <section id="readerSection" class="card">
         <div id="surahBanner" class="surah-banner">
           <div class="surah-title-az" id="surahTitleAz">Yüklənir...</div>
@@ -259,7 +257,6 @@
           <button type="button" class="mini-btn" id="nextSurahBtn" onclick="stepSurah(1)">Növbəti surə →</button>
         </div>
       </section>
-
       <section class="card">
         <div class="section-heading">Quran Surələri (1–114)</div>
         <div id="surahCardsGrid" class="surah-cards-grid"></div>
@@ -315,7 +312,7 @@
         <div class="tajweed-header">
           <div>
             <div class="badge" style="text-align:left;">✦ İdarəçi Paneli (Cavablar və Reytinq) ✦</div>
-            <div id="syncNote" class="subtitle" style="text-align:left;margin:0;">Supabase Auth tələb olunur</div>
+            <div id="syncNote" class="subtitle" style="text-align:left;margin:0;">Supabase Auth (Email + Şifrə)</div>
           </div>
           <div class="mode-group">
             <button type="button" class="mini-btn hidden" id="refreshAdminBtn">Yenilə</button>
@@ -324,22 +321,19 @@
             <button type="button" class="mini-btn" id="clearLocalBtn">Yerlini təmizlə</button>
           </div>
         </div>
-
         <div id="adminAuthStatus" class="tajweed-card">
           <div style="margin-bottom:10px;">
             Yalnız <strong>rasululla2014@gmail.com</strong> ünvanı ilə təsdiqlənmiş idarəçi cavabları görə və idarə edə bilər.
           </div>
           <div class="mode-group" style="margin-bottom:8px;">
             <input type="email" id="adminEmailInput" class="input-field" style="max-width:280px;" value="rasululla2014@gmail.com" />
-            <button type="button" class="mini-btn" id="sendOtpBtn">Emailə kod/link göndər</button>
           </div>
           <div class="mode-group">
-            <input type="text" id="otpCodeInput" class="input-field" style="max-width:280px;" placeholder="Emailə gələn 6 rəqəmli kod" />
-            <button type="button" class="mini-btn" id="verifyOtpBtn">Kodla daxil ol</button>
+            <input type="password" id="adminPasswordInput" class="input-field" style="max-width:280px;" placeholder="İdarəçi şifrəsi" />
+            <button type="button" class="mini-btn" id="passwordLoginBtn">Şifrə ilə daxil ol</button>
           </div>
           <div id="authFeedback" class="tajweed-example"></div>
         </div>
-
         <div id="adminContent" class="hidden">
           <div class="table-wrap">
             <table>
@@ -361,9 +355,7 @@
       </div>
     </section>
   </div>
-
   <audio id="quranAudioPlayer" preload="none"></audio>
-
   <script>
     const API_BASE = "https://api.alquran.cloud/v1";
     const POS_STORAGE_KEY = "resulullah_quran_last_pos_v1";
@@ -409,17 +401,14 @@
     const JUZ_START_POINTS = { 1:[1,1],2:[2,142],3:[2,253],4:[3,93],5:[4,24],6:[4,148],7:[5,82],8:[6,111],9:[7,88],10:[8,41],11:[9,93],12:[11,6],13:[12,53],14:[15,1],15:[17,1],16:[18,75],17:[21,1],18:[23,1],19:[25,21],20:[27,56],21:[29,46],22:[33,31],23:[36,28],24:[39,32],25:[41,47],26:[46,1],27:[51,31],28:[58,1],29:[67,1],30:[78,1] };
     const SURAH_NAMES_AZ = ["Fatihə","Bəqərə","Ali-İmran","Nisa","Maidə","Ənam","Əraf","Ənfal","Tövbə","Yunus","Hud","Yusuf","Rəd","İbrahim","Hicr","Nəhl","İsra","Kəhf","Məryəm","Taha","Ənbiya","Həcc","Muminun","Nur","Furqan","Şüəra","Nəml","Qəsəs","Ənkəbut","Rum","Loğman","Səcdə","Əhzab","Səba","Fatir","Yasin","Saffat","Sad","Zumər","Mumin","Fussilət","Şura","Zuxruf","Duxan","Casiyə","Əhqaf","Muhəmməd","Fəth","Hucurat","Qaf","Zariyat","Tur","Nəcm","Qəmər","Rəhman","Vaqiə","Hədid","Mücadilə","Həşr","Mumtəhinə","Səff","Cümə","Munafiqun","Təğabun","Təlaq","Təhrim","Mülk","Qələm","Haqqə","Məaric","Nuh","Cin","Muzzəmmil","Muddəssir","Qiyamət","İnsan","Mursəlat","Nəbə","Naziat","Əbəsə","Təkvir","İnfitar","Mutəffifin","İnşiqaq","Buruc","Tariq","Əla","Ğaşiyə","Fəcr","Bələd","Şəms","Leyl","Duha","İnşirah","Tin","Ələq","Qədr","Bəyyinə","Zilzal","Adiyat","Qariə","Təkasur","Əsr","Huməzə","Fil","Qureyş","Maun","Kövsər","Kafirun","Nəsr","Məsəd","İxlas","Fələq","Nas"];
     const SURAH_NAMES_AR = ["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
-
     let surahCounts = Array(114).fill(null), currentSurahNum = 1, currentAyahItems = [], displayMode = "both", arabicRemSize = 1.95, trRemSize = 1.02, selectedReciter = "ar.alafasy";
     let savedPos = loadSavedPos();
     const audioPlayer = document.getElementById("quranAudioPlayer");
     let playingAyahNum = null, autoPlaySurah = false, audioCandidates = [], candidateIdx = 0, playToken = 0, tajweedCategory = "all";
     let qIdx = 0, qScore = 0, qAnswered = false, cachedLogs = [];
-
     const normalizeAzSearch = (t) => String(t||"").toLowerCase().replace(/ə/g,"e").replace(/ğ/g,"g").replace(/ı/g,"i").replace(/ö/g,"o").replace(/ş/g,"s").replace(/ü/g,"u").replace(/ç/g,"c").replace(/['’`-]/g,"").trim();
     const escapeHtml = (m) => String(m||"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
     const getReciterName = (c) => RECITER_CONFIG[c]?.label || c;
-
     function showMainView(view) {
       const isTajweed = view === "tajweed";
       document.getElementById("quranView").classList.toggle("hidden", isTajweed);
@@ -446,7 +435,6 @@
           <div class="tajweed-example">${escapeHtml(r.example)}</div>
         </article>`).join("") : `<div class="status-box" style="grid-column:1/-1;">Axtarışa uyğun dərs tapılmadı.</div>`;
     }
-
     function loadSavedPos() { try { const p = JSON.parse(localStorage.getItem(POS_STORAGE_KEY)||"null"); if (p?.surah>=1 && p.surah<=114) return { surah:+p.surah, ayah:+p.ayah||1, surahName:String(p.surahName||"") }; } catch {} return null; }
     function savePosition(surah, ayah, surahName) { savedPos = { surah:+surah, ayah:+ayah, surahName }; try { localStorage.setItem(POS_STORAGE_KEY, JSON.stringify(savedPos)); } catch {} renderResumeBar(); highlightSavedAyah(); }
     function clearSavedPosition() { savedPos = null; try { localStorage.removeItem(POS_STORAGE_KEY); } catch {} renderResumeBar(); highlightSavedAyah(); }
@@ -514,8 +502,6 @@
     function onJuzSelectChange(){const st=JUZ_START_POINTS[+document.getElementById("juzSelect").value];if(st){loadSurah(st[0],st[1]);document.getElementById("readerSection")?.scrollIntoView({behavior:"smooth"});}}
     function stepSurah(d){const n=currentSurahNum+d;if(n>=1&&n<=114){loadSurah(n,null);window.scrollTo({top:0,behavior:"smooth"});}}
     function jumpToSavedPosition(){if(savedPos)loadSurah(savedPos.surah,savedPos.ayah);}
-
-    // Quiz
     function renderQuiz(){
       qAnswered=false;const it=QUIZ_QUESTIONS[qIdx];
       document.getElementById("quizMeta").textContent=`Sual ${qIdx+1} / ${QUIZ_QUESTIONS.length}`;
@@ -540,7 +526,6 @@
     document.getElementById("resetQuizBtn").addEventListener("click",()=>{qIdx=0;qScore=0;renderQuiz();});
     document.getElementById("nextQBtn").addEventListener("click",()=>{if(qIdx<QUIZ_QUESTIONS.length-1){qIdx++;renderQuiz();}else document.getElementById("quizNote").textContent=`Test bitdi: ${qScore} / ${QUIZ_QUESTIONS.length}`;});
     document.getElementById("clearLocalBtn").addEventListener("click",()=>{localStorage.removeItem(LOCAL_LOG_KEY);alert("Yerli ehtiyat nüsxə təmizləndi.");});
-
     window.showMainView=showMainView;window.setTajweedCategory=setTajweedCategory;window.renderTajweedRules=renderTajweedRules;
     window.setDisplayMode=setDisplayMode;window.changeArabicSize=changeArabicSize;window.changeTranslationSize=changeTranslationSize;
     window.onReciterChange=onReciterChange;window.onSurahSelectChange=onSurahSelectChange;window.onJuzSelectChange=onJuzSelectChange;
@@ -560,11 +545,9 @@
       tb.querySelectorAll(".del-row-btn").forEach(b=>b.addEventListener("click",()=>window.__tecvidDelete?.(b.dataset.id)));
     };
     document.getElementById("exportCsvBtn").addEventListener("click",()=>{const rows=[["Vaxt","Istirakci","Sual","Cavab","Netice"],...cachedLogs.map(r=>[r.time_label||r.created_at||"",r.student,r.question,r.answer,r.correct?"Dogru":"Sehv"])];const csv=rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));a.download="tecvid-cavablar.csv";a.click();});
-
     loadPrefs();populateStaticSelects();renderSurahTiles();renderTajweedRules();renderQuiz();renderResumeBar();loadSurahMeta();
     if(savedPos)loadSurah(savedPos.surah,savedPos.ayah);else loadSurah(1,null);
   </script>
-
   <script type="module">
     import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
     const SUPABASE_URL = "https://yotivndwbimjjzrrppuz.supabase.co";
@@ -593,25 +576,22 @@
       document.getElementById("adminAuthStatus").classList.toggle("hidden", isAdmin);
       document.getElementById("adminContent").classList.toggle("hidden", !isAdmin);
       ["refreshAdminBtn","exportCsvBtn","signOutBtn"].forEach(id => document.getElementById(id).classList.toggle("hidden", !isAdmin));
-      document.getElementById("syncNote").textContent = isAdmin ? `Daxil olundu: ${session.user.email}` : "Supabase Auth tələb olunur";
+      document.getElementById("syncNote").textContent = isAdmin ? `Daxil olundu: ${session.user.email}` : "Supabase Auth (Email + Şifrə)";
       if (isAdmin) await loadAdmin();
     }
     window.__tecvidCheckAuth = checkAuth;
-    document.getElementById("sendOtpBtn").addEventListener("click", async () => {
+
+    document.getElementById("passwordLoginBtn").addEventListener("click", async () => {
       const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
+      const password = document.getElementById("adminPasswordInput").value;
       const fb = document.getElementById("authFeedback");
       if (email !== ADMIN_EMAIL) { fb.textContent = "Bu email idarəçi deyil."; return; }
-      const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.href } });
-      fb.textContent = error ? `Xəta: ${error.message}` : "Emailə kod/link göndərildi.";
-    });
-    document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
-      const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
-      const token = document.getElementById("otpCodeInput").value.trim();
-      const fb = document.getElementById("authFeedback");
-      const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
-      fb.textContent = error ? `Təsdiq xətası: ${error.message}` : "Uğurla daxil oldunuz.";
+      if (!password) { fb.textContent = "Şifrəni daxil edin."; return; }
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      fb.textContent = error ? `Giriş xətası: ${error.message}` : "Uğurla daxil oldunuz.";
       if (!error) await checkAuth();
     });
+
     document.getElementById("refreshAdminBtn").addEventListener("click", loadAdmin);
     document.getElementById("signOutBtn").addEventListener("click", async () => { await supabase.auth.signOut(); await checkAuth(); });
     supabase.auth.onAuthStateChange(() => checkAuth());
