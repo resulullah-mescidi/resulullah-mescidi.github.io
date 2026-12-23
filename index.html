@@ -3,18 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rəsulullah Məscidi — Əsas Menyu</title>
-  <meta name="theme-color" content="#0d0a06" />
+  <title>Rəsulullah Məscidi</title>
+  <link rel="icon" type="image/x-icon" href="./favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1b140f" />
   <style>
     :root {
-      --bg: #0d0a06;
-      --card: #1a140c;
-      --card-hover: #241c11;
-      --border: #3d2e1a;
+      --bg: #110d0a;
+      --card: #1b140f;
+      --card-2: #241b14;
+      --border: #463425;
       --gold: #ebd0a2;
-      --gold-soft: #c9a76e;
-      --text: #f6f2ea;
-      --muted: #b8aa94;
+      --gold-soft: #cfa76b;
+      --text: #f7efe2;
+      --muted: #c2b099;
     }
     * {
       box-sizing: border-box;
@@ -23,136 +28,740 @@
     }
     body {
       font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-      background: radial-gradient(circle at top, #241b0f 0%, var(--bg) 72%);
+      background: radial-gradient(circle at top, #291c13 0%, var(--bg) 68%);
       color: var(--text);
       min-height: 100vh;
-      padding: 14px 12px 24px;
-      font-size: 15px;
-      line-height: 1.45;
+      padding: 24px 14px 48px;
+      font-size: 17px;
+      line-height: 1.55;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .container {
       width: 100%;
-      max-width: 520px;
+      max-width: 760px;
       margin: 0 auto;
     }
-    .menu-list {
+    .top-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+      min-height: 32px;
+    }
+    .fullscreen-btn {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(235, 208, 162, 0.12);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .fullscreen-btn:hover {
+      background: rgba(235, 208, 162, 0.22);
+      border-color: var(--gold-soft);
+    }
+    .jummah-banner {
+      background: linear-gradient(135deg, rgba(235, 208, 162, 0.14), rgba(36, 27, 20, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+    .jummah-badge {
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      margin-bottom: 4px;
+    }
+    .jummah-title {
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .jummah-text {
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+    .occasion-banner {
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .occasion-banner.eid {
+      background: linear-gradient(135deg, rgba(255, 216, 117, 0.22), rgba(36, 27, 20, 0.96));
+      border: 1px solid #ffd875;
+      color: #fff3cc;
+      animation: occasionLedEid 1.9s ease-in-out infinite;
+    }
+    .occasion-banner.martyrdom {
+      background: linear-gradient(135deg, rgba(207, 167, 107, 0.12), rgba(24, 18, 14, 0.98));
+      border: 1px solid rgba(235, 208, 162, 0.48);
+      color: #ece0cb;
+      animation: occasionLedSolemn 2.6s ease-in-out infinite;
+    }
+    @keyframes occasionLedEid {
+      0%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 0 0 rgba(255, 216, 117, 0.55), 0 12px 26px rgba(0, 0, 0, 0.35);
+      }
+      50% {
+        opacity: 0.72;
+        box-shadow: 0 0 18px 4px rgba(255, 216, 117, 0.25), 0 12px 26px rgba(0, 0, 0, 0.35);
+      }
+    }
+    @keyframes occasionLedSolemn {
+      0%, 100% {
+        opacity: 0.96;
+        box-shadow: 0 0 10px 1px rgba(235, 208, 162, 0.18), 0 12px 26px rgba(0, 0, 0, 0.4);
+      }
+      50% {
+        opacity: 0.62;
+        box-shadow: 0 0 16px 3px rgba(235, 208, 162, 0.06), 0 12px 26px rgba(0, 0, 0, 0.4);
+      }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
+    }
+    .hero-header {
+      text-align: center;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(235, 208, 162, 0.16);
+    }
+    .hero-title {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0;
+    }
+    .hero-flag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      overflow: hidden;
+      line-height: 1;
+      box-shadow: 0 0 0 1px rgba(235, 208, 162, 0.35), 0 4px 12px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+    }
+    .hero-flag svg {
+      display: block;
+      width: 36px;
+      height: 24px;
+    }
+    .section-subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin: 4px 0 14px;
+    }
+    .quick-status-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .status-window {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      justify-content: space-between;
+      gap: 8px;
+      text-decoration: none;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 13px;
+      color: var(--gold);
+      min-width: 0;
+      transition: 0.2s ease;
     }
-    .menu-card {
+    .status-window:hover {
+      background: rgba(235, 208, 162, 0.12);
+      border-color: var(--gold-soft);
+      transform: translateY(-1px);
+    }
+    .status-window-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .status-window-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--gold-soft);
+      text-transform: uppercase;
+    }
+    .status-chip-cta {
+      flex-shrink: 0;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(235, 208, 162, 0.14);
+      border: 1px solid rgba(235, 208, 162, 0.35);
+      border-radius: 999px;
+      padding: 2px 8px;
+      line-height: 1.25;
+    }
+    .status-window-value {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .menu-btn {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
       text-decoration: none;
-      background: var(--card);
+      background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px 14px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
-      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      border-radius: 15px;
+      padding: 18px 16px;
+      color: var(--gold);
+      transition: 0.2s ease;
+      min-height: 112px;
     }
-    .menu-card:hover {
-      background: var(--card-hover);
-      border-color: var(--gold);
-      transform: translateY(-1px);
+    .menu-btn:hover {
+      background: rgba(235, 208, 162, 0.12);
+      border-color: var(--gold-soft);
+      transform: translateY(-2px);
+    }
+    .menu-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 2px 9px;
+      line-height: 1.25;
+      background: rgba(235, 208, 162, 0.2);
+      color: var(--gold);
+      border: 1px solid rgba(235, 208, 162, 0.5);
+    }
+    .menu-badge.urgent {
+      background: rgba(224, 101, 90, 0.22);
+      color: #ffb8b2;
+      border-color: rgba(224, 101, 90, 0.55);
     }
     .menu-icon {
-      font-size: 1.65rem;
-      line-height: 1.1;
-      margin-bottom: 6px;
+      font-size: 1.55rem;
+      line-height: 1.2;
+      margin-bottom: 7px;
     }
-    .menu-title {
-      color: var(--gold);
-      font-size: 1.18rem;
+    .menu-label {
+      font-size: 1.12rem;
       font-weight: 700;
-      margin-bottom: 2px;
+      color: var(--gold);
+      margin-bottom: 4px;
     }
     .menu-sub {
-      color: var(--muted);
       font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.42;
     }
     .site-footer {
       text-align: center;
-      margin-top: 16px;
-      padding: 12px 8px 4px;
+      margin-top: 22px;
+      padding-top: 16px;
       border-top: 1px solid rgba(235, 208, 162, 0.16);
-      color: var(--muted);
-      font-size: 0.85rem;
-      line-height: 1.6;
     }
-    .site-footer .address-line {
+    .address-line {
       color: var(--gold-soft);
-      font-size: 0.92rem;
-      margin-bottom: 2px;
+      font-size: 0.98rem;
+      line-height: 1.5;
     }
-    .site-footer span {
+    .author-line {
+      color: var(--text);
+      font-size: 0.94rem;
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+    .author-line span {
       color: var(--gold);
       font-weight: 600;
     }
-    @media (max-width: 600px) {
+    .copyright-line {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 6px;
+      letter-spacing: 0.3px;
+    }
+    .hidden {
+      display: none !important;
+    }
+    @media (min-width: 900px) {
       body {
-        padding: 10px 10px 20px;
+        padding: 24px 36px 40px;
       }
-      .menu-list {
-        gap: 8px;
+      .container {
+        max-width: 1360px;
       }
-      .menu-card {
-        padding: 13px 12px;
-        border-radius: 14px;
+      .fullscreen-btn {
+        display: inline-flex;
       }
-      .menu-icon {
-        font-size: 1.45rem;
-        margin-bottom: 4px;
+      .card {
+        padding: 32px 34px;
       }
-      .menu-title {
-        font-size: 1.08rem;
+      .hero-title {
+        font-size: 2.1rem;
+        letter-spacing: 3px;
       }
-      .menu-sub {
-        font-size: 0.84rem;
+      .hero-flag svg {
+        width: 44px;
+        height: 30px;
       }
-      .site-footer {
-        margin-top: 12px;
-        font-size: 0.8rem;
+      .address-line {
+        font-size: 1.04rem;
+      }
+      .menu-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+      .menu-btn {
+        min-height: 138px;
+        padding: 24px 20px;
+      }
+    }
+    @media (max-width: 680px) {
+      .quick-status-strip {
+        grid-template-columns: 1fr;
+        gap: 9px;
+      }
+      .status-window {
+        padding: 11px 14px;
+      }
+      .status-window-value {
+        font-size: 1rem;
+      }
+    }
+    @media (max-width: 560px) {
+      body {
+        padding: 16px 12px 40px;
+      }
+      .top-actions {
+        display: none;
+      }
+      .card {
+        padding: 22px 16px;
+      }
+      .hero-title {
+        font-size: 1.38rem;
+        letter-spacing: 1.2px;
+      }
+      .hero-flag svg {
+        width: 30px;
+        height: 20px;
+      }
+      .menu-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .menu-btn {
+        min-height: 98px;
+        padding: 15px 14px;
       }
     }
   </style>
 </head>
 <body>
-  <main class="container">
-    <nav class="menu-list" aria-label="Əsas menyu">
-      <a class="menu-card" href="./xutbe.html">
-        <div class="menu-icon" aria-hidden="true">🕌</div>
-        <div class="menu-title">Cümə xütbəsi</div>
-        <div class="menu-sub">Həftəlik xütbənin xülasəsi</div>
-      </a>
-
-      <a class="menu-card" href="./meclisler.html">
-        <div class="menu-icon" aria-hidden="true">📅</div>
-        <div class="menu-title">Məclislər</div>
-        <div class="menu-sub">Məclislər cədvəli</div>
-      </a>
-
-      <a class="menu-card" href="./elanlar.html">
-        <div class="menu-icon" aria-hidden="true">📢</div>
-        <div class="menu-title">Elanlar</div>
-        <div class="menu-sub">Elanlar lövhəsi</div>
-      </a>
-
-      <a class="menu-card" href="./maarif.html">
-        <div class="menu-icon" aria-hidden="true">🎓</div>
-        <div class="menu-title">Maarif ocağı</div>
-        <div class="menu-sub">Bilik yarışması</div>
-      </a>
-    </nav>
-
-    <footer class="site-footer">
-      <p class="address-line">Ünvan: Abşeron rayonu, Güzdək qəsəbəsi</p>
-      <p>Sayt tərtibatçısı: <span>Hacı Mirkazım Mirfazil oğlu Kazımlı</span></p>
-      <p>© 2026 Rəsulullah Məscidi. Müəllif hüquqları qorunur.</p>
-    </footer>
-  </main>
+  <div class="container">
+    <div class="top-actions">
+      <button type="button" class="fullscreen-btn" id="fullscreenBtn" onclick="toggleFullscreen()">⛶ Tam ekran</button>
+    </div>
+    <main class="card">
+      <header class="hero-header">
+        <h1 class="hero-title">
+          <span class="hero-flag" aria-label="Azərbaycan bayrağı" title="Azərbaycan Respublikasının Dövlət Bayrağı">
+            <svg viewBox="0 0 36 24" role="img" aria-hidden="true">
+              <rect width="36" height="8" y="0" fill="#00B5E2" />
+              <rect width="36" height="8" y="8" fill="#EF3340" />
+              <rect width="36" height="8" y="16" fill="#509E2F" />
+              <circle cx="17.2" cy="12" r="4.1" fill="#FFFFFF" />
+              <circle cx="18.5" cy="12" r="3.3" fill="#EF3340" />
+              <polygon
+                fill="#FFFFFF"
+                points="23.2,9.8 23.7,11.1 25,11.1 23.9,11.9 24.3,13.2 23.2,12.4 22.1,13.2 22.5,11.9 21.4,11.1 22.7,11.1"
+              />
+            </svg>
+          </span>
+          <span>RƏSULULLAH MƏSCİDİ</span>
+        </h1>
+      </header>
+      <div id="occasionBanner" class="occasion-banner eid hidden" role="status" aria-live="polite">
+        <div class="jummah-badge" id="occasionBadge">✦ Xüsusi Gün ✦</div>
+        <div class="jummah-title" id="occasionTitle"></div>
+        <p class="jummah-text" id="occasionText"></p>
+      </div>
+      <div id="jummahGreetingBanner" class="jummah-banner hidden">
+        <div class="jummah-badge">✦ Mübarək Cümə Günü ✦</div>
+        <div class="jummah-title">Cüməniz mübarək olsun!</div>
+        <p class="jummah-text">Uca Allah ibadətlərinizi, dualarınızı və xeyirli əməllərinizi qəbul etsin, ailənizə bərəkət, qəlblərinizə aramlıq versin.</p>
+      </div>
+      <div class="quick-status-strip" aria-label="Namaz vaxtları və təqvim pəncərələri">
+        <a class="status-window" id="stripNextPrayer" href="./namaz-teqvim.html" title="Namaz vaxtları pəncərəsini aç">
+          <div class="status-window-head">
+            <span class="status-window-title">🕰️ Namaz vaxtları</span>
+            <span class="status-chip-cta">Aç ›</span>
+          </div>
+          <div class="status-window-value" id="stripNextPrayerText">Yüklənir...</div>
+        </a>
+        <a class="status-window" id="stripGregorian" href="./teqvim.html?tab=gregorian#gregorian" title="Miladi təqvimi pəncərəsini aç">
+          <div class="status-window-head">
+            <span class="status-window-title">📅 Miladi təqvimi</span>
+            <span class="status-chip-cta">Aç ›</span>
+          </div>
+          <div class="status-window-value" id="stripGregorianText">—</div>
+        </a>
+        <a class="status-window" id="stripHijri" href="./teqvim.html?tab=hijri#hijri" title="Hicri təqvimi pəncərəsini aç">
+          <div class="status-window-head">
+            <span class="status-window-title">🌙 Hicri təqvimi</span>
+            <span class="status-chip-cta">Aç ›</span>
+          </div>
+          <div class="status-window-value" id="stripHijriText">—</div>
+        </a>
+      </div>
+      <p class="section-subtitle">Bölmə seçin</p>
+      <nav class="menu-grid" aria-label="Əsas menyu">
+        <a class="menu-btn" href="./quran.html">
+          <span class="menu-icon">📖</span>
+          <span class="menu-label">Qurani-Kərim</span>
+          <span class="menu-sub">Surələr, cüzlər, tərcümə və audio tilavət</span>
+        </a>
+        <a class="menu-btn" href="./xutbe.html">
+          <span class="menu-icon">🕌</span>
+          <span class="menu-label">Cümə xütbəsi</span>
+          <span class="menu-sub">Həftəlik xütbənin xülasəsi</span>
+        </a>
+        <a class="menu-btn" href="./meclisler.html">
+          <span class="menu-icon">📅</span>
+          <span class="menu-label">Məclislər</span>
+          <span class="menu-sub">Məclislər cədvəli</span>
+        </a>
+        <a class="menu-btn" href="./elanlar.html" id="announcementsMenuBtn">
+          <span class="menu-badge hidden" id="newAnnouncementBadge">Yeni</span>
+          <span class="menu-icon">📢</span>
+          <span class="menu-label">Elanlar</span>
+          <span class="menu-sub">Elanlar lövhəsi</span>
+        </a>
+        <a class="menu-btn" href="./xetm.html">
+          <span class="menu-icon">📿</span>
+          <span class="menu-label">Xətm lövhəsi</span>
+          <span class="menu-sub">30 cüzlük Quran xətmi</span>
+        </a>
+        <a class="menu-btn" href="./maarif.html">
+          <span class="menu-icon">🎓</span>
+          <span class="menu-label">Maarif ocağı</span>
+          <span class="menu-sub">Bilik yarışması</span>
+        </a>
+      </nav>
+      <footer class="site-footer">
+        <p class="address-line">Ünvan: Abşeron rayonu, Güzdək qəsəbəsi</p>
+        <p class="author-line">Sayt tərtibatçısı: <span>Hacı Mirkazım Mirfazil oğlu Kazımlı</span></p>
+        <p class="copyright-line" id="copyrightLine">© 2026 Rəsulullah Məscidi. Müəllif hüquqları qorunur.</p>
+      </footer>
+    </main>
+  </div>
+  <script>
+    const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
+    const ANN_DB_URL = "https://resulullah-mescidi-default-rtdb.firebaseio.com";
+    const LOCAL_CAL_KEY = "resulullah_namaz_teqvim_v3";
+    const OCCASION_OVERRIDE_KEY = "resulullah_occasion_override_v1";
+    const ANN_CACHE_KEY = "resulullah_announcements_v2";
+    const SEEN_ANN_KEY = "resulullah_seen_announcement_id_v1";
+    (function syncCopyrightYear() {
+      const el = document.getElementById("copyrightLine");
+      if (!el) return;
+      const year = new Date().getFullYear();
+      const range = year > 2026 ? `2026–${year}` : "2026";
+      el.textContent = `© ${range} Rəsulullah Məscidi. Müəllif hüquqları qorunur.`;
+    })();
+    const DEC_2026_HIJRI = {
+      "12-01": "22 Cəmadiyülaxır 1448", "12-02": "23 Cəmadiyülaxır 1448", "12-03": "24 Cəmadiyülaxır 1448",
+      "12-04": "25 Cəmadiyülaxır 1448", "12-05": "26 Cəmadiyülaxır 1448", "12-06": "27 Cəmadiyülaxır 1448",
+      "12-07": "28 Cəmadiyülaxır 1448", "12-08": "29 Cəmadiyülaxır 1448", "12-09": "30 Cəmadiyülaxır 1448",
+      "12-10": "1 Rəcəb 1448", "12-11": "2 Rəcəb 1448", "12-12": "3 Rəcəb 1448",
+      "12-13": "4 Rəcəb 1448", "12-14": "5 Rəcəb 1448", "12-15": "6 Rəcəb 1448",
+      "12-16": "7 Rəcəb 1448", "12-17": "8 Rəcəb 1448", "12-18": "9 Rəcəb 1448",
+      "12-19": "10 Rəcəb 1448", "12-20": "11 Rəcəb 1448", "12-21": "12 Rəcəb 1448",
+      "12-22": "13 Rəcəb 1448", "12-23": "14 Rəcəb 1448", "12-24": "15 Rəcəb 1448",
+      "12-25": "16 Rəcəb 1448", "12-26": "17 Rəcəb 1448", "12-27": "18 Rəcəb 1448",
+      "12-28": "19 Rəcəb 1448", "12-29": "20 Rəcəb 1448", "12-30": "21 Rəcəb 1448",
+      "12-31": "22 Rəcəb 1448"
+    };
+    const HIJRI_OCCASIONS = {
+      "1-1": { type: "eid", badge: "✦ Mübarək Hicri İl ✦", title: "Yeni Hicri İliniz mübarək olsun!", text: "1 Məhərrəm — bərəkət və xeyir ili arzulayırıq." },
+      "1-10": { type: "martyrdom", badge: "✦ Aşura Günü ✦", title: "İmam Hüseynin (ə) şəhadət günü", text: "Salam olsun Hüseynə və onun vəfalı səhabələrinə." },
+      "2-20": { type: "martyrdom", badge: "✦ Ərbəin ✦", title: "İmam Hüseynin (ə) Ərbəini", text: "Ərbəin ziyarəti və ehsanlarınız qəbul olsun." },
+      "2-28": { type: "martyrdom", badge: "✦ Ehtiram Günü ✦", title: "Həzrət Rəsulullahın (s) vəfatı və İmam Həsənin (ə) şəhadəti", text: "Allahın salamı və rəhməti olsun onlara." },
+      "3-17": { type: "eid", badge: "✦ Mübarək Mövlud ✦", title: "Rəsulullahın (s) və İmam Sadiqin (ə) mövludu", text: "Bu mübarək gün münasibətilə sizi təbrik edirik." },
+      "6-3": { type: "martyrdom", badge: "✦ Ehtiram Günü ✦", title: "Xanım Zəhranın (s.ə) şəhadət günü", text: "Salam olsun Fatiməyi-Zəhraya (s.ə)." },
+      "7-13": { type: "eid", badge: "✦ Mübarək Mövlud ✦", title: "İmam Əlinin (ə) mövludu", text: "Mövludunuz mübarək olsun!" },
+      "7-27": { type: "eid", badge: "✦ Mübarək Bayram ✦", title: "Məbəs Bayramı", text: "Peyğəmbərlik missiyasının başlanğıcı münasibətilə təbrik edirik." },
+      "8-15": { type: "eid", badge: "✦ Mübarək Mövlud ✦", title: "İmam Zamanın (əc) mövludu", text: "Zühurunun tezləşməsi duası ilə təbrik edirik." },
+      "9-1": { type: "eid", badge: "✦ Mübarək Ay ✦", title: "Mübarək Ramazan ayı başladı", text: "Oruc və dualarınız qəbul olsun." },
+      "10-1": { type: "eid", badge: "✦ Mübarək Bayram ✦", title: "Ramazan Bayramınız mübarək!", text: "İbadət və xeyirxahlıqlarınız qəbul olsun." },
+      "12-10": { type: "eid", badge: "✦ Mübarək Bayram ✦", title: "Qurban Bayramınız mübarək!", text: "Qurbanlarınız və dualarınız qəbul olsun." },
+      "12-18": { type: "eid", badge: "✦ Mübarək Bayram ✦", title: "Qədir-Xum Bayramı", text: "Vilayət bayramınız mübarək olsun!" }
+    };
+    let hijriOffset = 0;
+    try {
+      const localCal = JSON.parse(localStorage.getItem(LOCAL_CAL_KEY) || "null");
+      if (localCal && typeof localCal.hijriOffset === "number") hijriOffset = localCal.hijriOffset;
+    } catch {}
+    function getHijriParts(now) {
+      const target = new Date(now.getTime() + hijriOffset * 86400000);
+      const mmdd = `${String(target.getMonth() + 1).padStart(2, "0")}-${String(target.getDate()).padStart(2, "0")}`;
+      const months = [
+        "Məhərrəm", "Səfər", "Rəbiüləvvəl", "Rəbiülaxır",
+        "Cəmadiyüləvvəl", "Cəmadiyüs-sani", "Rəcəb", "Şaban",
+        "Ramazan", "Şəvval", "Zilqədə", "Zilhiccə"
+      ];
+      if (target.getFullYear() === 2026 && DEC_2026_HIJRI[mmdd]) {
+        const text = DEC_2026_HIJRI[mmdd];
+        const parts = text.split(" ");
+        const day = Number(parts[0]);
+        const year = Number(parts[parts.length - 1]);
+        const monthName = parts.slice(1, -1).join(" ");
+        const month = months.findIndex(m => m === monthName) + 1;
+        return { day, month, year, text };
+      }
+      try {
+        const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
+          day: "numeric",
+          month: "numeric",
+          year: "numeric"
+        }).formatToParts(target);
+        const day = Number(parts.find(p => p.type === "day")?.value);
+        const month = Number(parts.find(p => p.type === "month")?.value);
+        const year = Number(parts.find(p => p.type === "year")?.value);
+        if (day && month && year && months[month - 1]) {
+          return { day, month, year, text: `${day} ${months[month - 1]} ${year}` };
+        }
+      } catch {}
+      return null;
+    }
+    function renderOccasionBanner() {
+      const banner = document.getElementById("occasionBanner");
+      const badgeEl = document.getElementById("occasionBadge");
+      const titleEl = document.getElementById("occasionTitle");
+      const textEl = document.getElementById("occasionText");
+      const jummahBanner = document.getElementById("jummahGreetingBanner");
+      if (!banner || !badgeEl || !titleEl || !textEl) return;
+      let override = null;
+      try {
+        override = JSON.parse(localStorage.getItem(OCCASION_OVERRIDE_KEY) || "null");
+      } catch {}
+      let activeOccasion = null;
+      if (override && override.mode === "off") {
+        activeOccasion = null;
+      } else if (override && (override.mode === "eid" || override.mode === "martyrdom") && override.title) {
+        activeOccasion = {
+          type: override.mode,
+          badge: override.badge || (override.mode === "eid" ? "✦ Mübarək Gün ✦" : "✦ Ehtiram Günü ✦"),
+          title: override.title,
+          text: override.text || ""
+        };
+      } else {
+        const h = getHijriParts(new Date());
+        if (h) {
+          activeOccasion = HIJRI_OCCASIONS[`${h.month}-${h.day}`] || null;
+        }
+      }
+      if (!activeOccasion) {
+        banner.classList.add("hidden");
+        return;
+      }
+      banner.classList.remove("eid", "martyrdom", "hidden");
+      banner.classList.add(activeOccasion.type === "martyrdom" ? "martyrdom" : "eid");
+      badgeEl.textContent = activeOccasion.badge;
+      titleEl.textContent = activeOccasion.title;
+      textEl.textContent = activeOccasion.text;
+      if (jummahBanner && new Date().getDay() === 5 && activeOccasion.type === "eid") {
+        jummahBanner.classList.add("hidden");
+      }
+    }
+    (function initAutoJummahGreeting() {
+      const banner = document.getElementById("jummahGreetingBanner");
+      if (!banner) return;
+      const isFriday = new Date().getDay() === 5;
+      banner.classList.toggle("hidden", !isFriday);
+      renderOccasionBanner();
+    })();
+    function updateFullscreenBtn() {
+      const btn = document.getElementById("fullscreenBtn");
+      if (!btn) return;
+      btn.textContent = document.fullscreenElement ? "✕ Çıxış" : "⛶ Tam ekran";
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+    document.addEventListener("fullscreenchange", updateFullscreenBtn);
+    function normalizeAnnouncementList(data) {
+      if (!data) return [];
+      const arr = Array.isArray(data) ? data : (typeof data === "object" ? Object.values(data) : []);
+      return arr.filter(item => item && typeof item === "object" && (item.id || item.title || item.body));
+    }
+    function renderAnnouncementBadge(list) {
+      const badge = document.getElementById("newAnnouncementBadge");
+      if (!badge) return;
+      const latest = list[0];
+      if (!latest || !latest.id) {
+        badge.classList.add("hidden");
+        badge.classList.remove("urgent");
+        return;
+      }
+      let seenId = "";
+      try {
+        seenId = localStorage.getItem(SEEN_ANN_KEY) || "";
+      } catch {}
+      const isUnread = String(latest.id) !== String(seenId);
+      badge.textContent = latest.urgent ? "Vacib" : "Yeni";
+      badge.classList.toggle("urgent", Boolean(latest.urgent));
+      badge.classList.toggle("hidden", !isUnread);
+    }
+    (function initAnnouncementBadge() {
+      let cached = [];
+      try {
+        cached = normalizeAnnouncementList(JSON.parse(localStorage.getItem(ANN_CACHE_KEY) || "[]"));
+      } catch {}
+      renderAnnouncementBadge(cached);
+      fetch(`${ANN_DB_URL}/announcements.json?_t=${Date.now()}`, { cache: "no-store" })
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (data === null) return;
+          const list = normalizeAnnouncementList(data);
+          try {
+            localStorage.setItem(ANN_CACHE_KEY, JSON.stringify(list));
+          } catch {}
+          renderAnnouncementBadge(list);
+        })
+        .catch(() => {});
+      window.addEventListener("storage", (e) => {
+        if (e.key === SEEN_ANN_KEY || e.key === ANN_CACHE_KEY) {
+          let list = [];
+          try {
+            list = normalizeAnnouncementList(JSON.parse(localStorage.getItem(ANN_CACHE_KEY) || "[]"));
+          } catch {}
+          renderAnnouncementBadge(list);
+        }
+      });
+    })();
+    (function initQuickStatusStrip() {
+      const REGION_KEY = "resulullah_region_v1";
+      const HIDE_ASR_ISHA_KEY = "resulullah_hide_asr_isha_v1";
+      const LOCAL_SCHEDULE_KEY = "resulullah_monthly_schedule_v1";
+      const FALLBACK_ABSH = {
+        "12-19": { fajr: "06:32", dhuhr: "12:38", asr: "15:36", maghrib: "17:33", isha: "18:38" },
+        "12-20": { fajr: "06:32", dhuhr: "12:38", asr: "15:36", maghrib: "17:33", isha: "18:38" },
+        "12-21": { fajr: "06:33", dhuhr: "12:38", asr: "15:37", maghrib: "17:33", isha: "18:39" },
+        "12-22": { fajr: "06:33", dhuhr: "12:39", asr: "15:37", maghrib: "17:34", isha: "18:40" },
+        "12-31": { fajr: "06:36", dhuhr: "12:43", asr: "15:43", maghrib: "17:39", isha: "18:45" }
+      };
+      let scheduleCache = null;
+      try {
+        const localSch = JSON.parse(localStorage.getItem(LOCAL_SCHEDULE_KEY) || "null");
+        if (localSch && typeof localSch === "object") scheduleCache = localSch;
+      } catch {}
+      function parseHm(hm) {
+        const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || "").trim());
+        return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+      }
+      function renderStrip() {
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, "0");
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const mmdd = `${mm}-${dd}`;
+        const region = localStorage.getItem(REGION_KEY) || "absheron";
+        const hideAsrIsha = localStorage.getItem(HIDE_ASR_ISHA_KEY) === "1";
+        const regMap = scheduleCache?.[region] || FALLBACK_ABSH;
+        const times = regMap[mmdd] || FALLBACK_ABSH[mmdd] || FALLBACK_ABSH["12-22"];
+        const prayers = [
+          { name: "Sübh", time: times?.fajr, active: true },
+          { name: "Zöhr", time: times?.dhuhr, active: true },
+          { name: "Əsr", time: times?.asr, active: !hideAsrIsha },
+          { name: "Məğrib", time: times?.maghrib, active: true },
+          { name: "İşa", time: times?.isha, active: !hideAsrIsha }
+        ].filter(p => p.active && parseHm(p.time) !== null);
+        const nowMins = now.getHours() * 60 + now.getMinutes();
+        const next = prayers.find(p => parseHm(p.time) > nowMins) || prayers[0];
+        const nextEl = document.getElementById("stripNextPrayerText");
+        const gregEl = document.getElementById("stripGregorianText");
+        const hijriEl = document.getElementById("stripHijriText");
+        if (nextEl && next) {
+          nextEl.textContent = `${next.name} · ${next.time}`;
+        }
+        if (gregEl) {
+          gregEl.textContent = `${dd}.${mm}.${now.getFullYear()}`;
+        }
+        const h = getHijriParts(now);
+        if (hijriEl) {
+          hijriEl.textContent = h?.text || "Hicri təqvim";
+        }
+      }
+      renderStrip();
+      setInterval(renderStrip, 30000);
+      fetch(`${DB_URL}/namazTeqvimi/schedule.json`, { cache: "no-store" })
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (data && typeof data === "object") {
+            scheduleCache = data;
+            renderStrip();
+          }
+        })
+        .catch(() => {});
+      fetch(`${DB_URL}/namazTeqvimi/calendarMeta.json`, { cache: "no-store" })
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (data && typeof data.hijriOffset === "number") {
+            hijriOffset = data.hijriOffset;
+            renderStrip();
+            renderOccasionBanner();
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
 </body>
 </html>
