@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rəsulullah Məscidi — Təcvid Bölməsi</title>
+  <title>Rəsulullah Məscidi — Təcvid Dərsləri, Test və İdarəçi</title>
   <link rel="icon" type="image/x-icon" href="./favicon.ico" />
   <meta name="theme-color" content="#081510" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,7 +16,6 @@
       --card-2: #163328;
       --border: #285241;
       --gold: #ebd0a2;
-      --gold-soft: #c9a76e;
       --text: #f3f7f4;
       --muted: #a6bdb2;
       --ok: #7ee0b3;
@@ -30,7 +29,7 @@
       background: radial-gradient(circle at top, #15382b 0%, var(--bg) 68%);
       color: var(--text);
       min-height: 100vh;
-      padding: 20px 14px 64px;
+      padding: 18px 14px 64px;
       font-size: var(--body-size);
       line-height: 1.6;
     }
@@ -51,33 +50,22 @@
     }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 22px 18px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); margin-bottom: 18px;
+      padding: 20px 18px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); margin-bottom: 18px;
     }
     .section-head {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: flex-start;
       gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
     }
-    .badge {
-      font-size: 1rem; letter-spacing: 1.8px;
-      color: var(--gold); text-transform: uppercase; font-weight: 700;
-    }
-    .subtitle { color: var(--muted); font-size: 0.94rem; margin-bottom: 14px; }
-    .filter-bar {
-      display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px;
-    }
+    .badge { font-size: 1rem; letter-spacing: 1.6px; color: var(--gold); text-transform: uppercase; font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 0.94rem; margin-top: 4px; }
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
     .input-field {
       background: #091812; color: var(--text); border: 1px solid var(--border);
       border-radius: 10px; padding: 9px 12px; font-size: 0.95rem; font-family: inherit;
     }
-    .rules-grid {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
-    }
-    .rule-card {
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 15px;
-    }
-    .rule-top {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;
-    }
+    .rules-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .rule-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 15px; }
+    .rule-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
     .rule-tag {
       font-size: 0.78rem; color: var(--gold); background: rgba(235, 208, 162, 0.12);
       border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; white-space: nowrap;
@@ -95,15 +83,14 @@
     .opt-btn.ok { border-color: var(--ok); color: var(--ok); background: rgba(126, 224, 179, 0.14); }
     .opt-btn.bad { border-color: var(--bad); color: var(--bad); background: rgba(242, 155, 155, 0.14); }
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; margin-top: 10px; }
-    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
     th, td { padding: 10px 12px; border-bottom: 1px solid rgba(40, 82, 65, 0.7); text-align: left; font-size: 0.9rem; }
     th { background: #091812; color: var(--gold); }
     .tag-ok { color: var(--ok); font-weight: 700; }
     .tag-bad { color: var(--bad); font-weight: 700; }
+    .danger-btn { border-color: var(--bad); color: var(--bad); background: rgba(242, 155, 155, 0.08); }
     .hidden { display: none !important; }
-    @media (max-width: 780px) {
-      .rules-grid, .opts { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 780px) { .rules-grid, .opts { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -115,7 +102,7 @@
       </div>
       <div class="top-group">
         <a class="pill-btn" href="./quran.html">Qurani-Kərim</a>
-        <a class="pill-btn" href="#rulesSection">📘 Təcvid bölməsi</a>
+        <a class="pill-btn" href="#lessonsSection">📘 Dərslər</a>
         <a class="pill-btn" href="#quizSection">📝 Test</a>
         <a class="pill-btn" href="#adminSection">🛡️ İdarəçi</a>
         <button type="button" class="pill-btn" id="fontMinusBtn">A-</button>
@@ -123,23 +110,24 @@
       </div>
     </div>
 
-    <!-- 1. TƏCVİD BÖLMƏSİ (KARTLAR) -->
-    <section id="rulesSection" class="card">
+    <!-- 1. TƏCVİD DƏRSLƏRİ (ƏVVƏLDƏN AXIRA) -->
+    <section id="lessonsSection" class="card">
       <div class="section-head">
         <div>
-          <div class="badge">✦ Təcvid Bölməsi ✦</div>
-          <p class="subtitle">Əsas təcvid qaydaları, hərflər və qısa nümunələr</p>
+          <div class="badge">✦ Təcvid Dərsləri (Tam Kurs) ✦</div>
+          <p class="subtitle">Məxaricdən vəqfə qədər əsas təcvid dərsləri, filtr və axtarış</p>
         </div>
         <a class="pill-btn" href="./quran.html">← Qurani-Kərimə qayıt</a>
       </div>
       <div class="filter-bar">
-        <input type="text" id="ruleSearch" class="input-field" style="flex:1;min-width:240px;"
-               placeholder="Qayda axtarın (məs: idğam, iqlab, i̇xfa, qəlqələ, vəqf)..." />
+        <input type="text" id="ruleSearch" class="input-field" style="flex:1;min-width:220px;"
+               placeholder="Dərs və ya qayda axtarın (məxaric, idğam, mədd, ra, vəqf)..." />
         <button type="button" class="mini-btn active" data-cat="all">Hamısı</button>
+        <button type="button" class="mini-btn" data-cat="mexaric">Məxaric</button>
         <button type="button" class="mini-btn" data-cat="nun">Nun / Tənvin</button>
         <button type="button" class="mini-btn" data-cat="mim">Mim sakinə</button>
         <button type="button" class="mini-btn" data-cat="medd">Mədd / Ğünnə</button>
-        <button type="button" class="mini-btn" data-cat="qelqele">Qəlqələ / Vəqf</button>
+        <button type="button" class="mini-btn" data-cat="qelqele">Qəlqələ / Ra / Vəqf</button>
       </div>
       <div id="rulesGrid" class="rules-grid"></div>
     </section>
@@ -149,13 +137,13 @@
       <div class="section-head">
         <div>
           <div class="badge">✦ Təcvid Testi ✦</div>
-          <p class="subtitle">Ad və soyadınızı yazın, cavabınız avtomatik bazaya qeyd olunsun</p>
+          <p class="subtitle">Ad və soyadınızı yazın, cavabınız bazaya qeyd olunsun</p>
         </div>
         <span id="quizScore" style="color:var(--gold);font-weight:700;">Xal: 0</span>
       </div>
       <div class="filter-bar">
-        <input type="text" id="studentName" class="input-field" style="min-width:260px;" placeholder="Ad və soyad (məcburi)" required />
-        <span id="quizMeta" style="color:var(--muted);">Sual 1 / 4</span>
+        <input type="text" id="studentName" class="input-field" style="min-width:250px;" placeholder="Ad və soyad (məcburi)" required />
+        <span id="quizMeta" style="color:var(--muted);">Sual 1 / 6</span>
       </div>
       <div id="quizQuestion" style="color:var(--gold);font-weight:700;margin-bottom:8px;"></div>
       <div id="quizOpts" class="opts"></div>
@@ -166,12 +154,12 @@
       </div>
     </section>
 
-    <!-- 3. İDARƏÇİ PANELİ -->
+    <!-- 3. İDARƏÇİ VƏ İDARƏETMƏ PANELİ -->
     <section id="adminSection" class="card">
       <div class="section-head">
         <div>
-          <div class="badge">✦ İdarəçi Paneli (Cavablar və Reytinq) ✦</div>
-          <div id="syncNote" class="subtitle" style="margin:0;">Supabase Auth tələb olunur</div>
+          <div class="badge">✦ İdarəçi İdarəetmə Paneli ✦</div>
+          <div id="syncNote" class="subtitle">Supabase Auth tələb olunur</div>
         </div>
         <div class="top-group">
           <button type="button" class="mini-btn hidden" id="refreshAdminBtn">Yenilə</button>
@@ -183,7 +171,7 @@
 
       <div id="adminAuthStatus" class="rule-card">
         <div style="margin-bottom:10px;">
-          Yalnız <strong>rasululla2014@gmail.com</strong> ünvanı ilə təsdiqlənmiş idarəçi cavabları görə bilər.
+          Yalnız <strong>rasululla2014@gmail.com</strong> ünvanı ilə təsdiqlənmiş idarəçi cavabları görə və idarə edə bilər.
         </div>
         <div class="filter-bar">
           <input type="email" id="adminEmailInput" class="input-field" value="rasululla2014@gmail.com" style="width:250px;" />
@@ -220,6 +208,7 @@
                 <th>Sual</th>
                 <th>Seçdiyi cavab</th>
                 <th>Nəticə</th>
+                <th>İdarə</th>
               </tr>
             </thead>
             <tbody id="adminRows"></tbody>
@@ -240,43 +229,43 @@
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const RULES = [
-      { cat: "nun", tag: "Nun / Tənvin", name: "İzhar (Aydın oxuma)", letters: "ء هـ ع ح غ خ",
-        desc: "Sükunlu nun və ya tənvindən sonra boğaz hərfləri gəldikdə nun burun səsi uzadılmadan aydın tələffüz edilir.", ex: "مَنْ آمَنَ" },
-      { cat: "nun", tag: "Nun / Tənvin", name: "İdğam (Birləşdirmə)", letters: "ي ر م ل و ن",
-        desc: "Sükunlu nun və ya tənvin növbəti hərfə qovuşdurulur. ي ن م و hərflərində ğünnəli, ل və ر hərflərində ğünnəsiz olur.", ex: "مَن يَقُولُ • مِن رَّبِّهِمْ" },
-      { cat: "nun", tag: "Nun / Tənvin", name: "İqlab (Mima çevirmə)", letters: "ب",
+      { cat: "mexaric", tag: "Məxaric", name: "1. Məxaricül-huruf (Hərflərin çıxışı)", letters: "الجوف • الحلق • اللسان • الشفتان • الخيشوم",
+        desc: "Ərəb hərflərinin 5 əsas çıxış nöqtəsi var: boşluq (mədd), boğaz, dil, dodaqlar və burun boşluğu (ğünnə).", ex: "قُلْ • بِسْمِ" },
+      { cat: "nun", tag: "Nun / Tənvin", name: "2. İzhar (Aydın oxuma)", letters: "ء هـ ع ح غ خ",
+        desc: "Sükunlu nun və ya tənvindən sonra boğaz hərfləri gəldikdə burun səsi uzadılmadan aydın oxunur.", ex: "مَنْ آمَنَ" },
+      { cat: "nun", tag: "Nun / Tənvin", name: "3. İdğam (Birləşdirmə)", letters: "ي ر م ل و ن",
+        desc: "ي ن م و hərflərində ğünnəli (məal-ğunnə), ل və ر hərflərində ğünnəsiz (bila-ğunnə) birləşir.", ex: "مَن يَقُولُ • مِن رَّبِّهِمْ" },
+      { cat: "nun", tag: "Nun / Tənvin", name: "4. İqlab (Mima çevirmə)", letters: "ب",
         desc: "Sükunlu nun və ya tənvindən sonra ب gəldikdə səs ğünnəli mim səsinə çevrilir.", ex: "مِنْ بَعْدِ" },
-      { cat: "nun", tag: "Nun / Tənvin", name: "İxfa (Gizli oxuma)", letters: "ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك",
-        desc: "Nun nə tam izhar, nə də tam idğam olunur; burun səsi (ğünnə) ilə gizli şəkildə oxunur.", ex: "مِنشُمٌ / كُنتُمُ" },
-      { cat: "mim", tag: "Mim sakinə", name: "İxfa şəfəvi & İdğam misleyn", letters: "ب • م",
-        desc: "Sükunlu mimdən sonra ب gələrsə dodaqların yüngül yaxınlaşması ilə i̇xfa, م gələrsə ğünnəli birləşmə olur.", ex: "تَرْمِيهِم بِحِجَارَةٍ" },
-      { cat: "mim", tag: "Mim sakinə", name: "İzhar şəfəvi", letters: "ب və م-dən başqa hərflər",
-        desc: "Sükunlu mim öz aydın səsi ilə oxunur, xüsusilə و və ف qarşısında diqqətli saxlanılır.", ex: "هُمْ فِيهَا" },
-      { cat: "medd", tag: "Mədd / Ğünnə", name: "Mədd-i lazım", letters: "ـّ",
-        desc: "Sükun-i lazım halında 6 hərəkə uzadılır.", ex: "وَلَا الضَّالِّينَ" },
-      { cat: "qelqele", tag: "Qəlqələ / Vəqf", name: "Qəlqələ hərfləri", letters: "ق ط ب ج د",
-        desc: "Sükunlu vəziyyətdə yüngül əks-səda ilə oxunur.", ex: "قُلْ هُوَ اللَّهُ أَحَدٌ" }
+      { cat: "nun", tag: "Nun / Tənvin", name: "5. İxfa (Gizli oxuma)", letters: "ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك",
+        desc: "Nun nə tam izhar, nə də tam idğam olunur; ğünnə ilə gizli şəkildə tələffüz edilir.", ex: "كُنتُمْ • مِّن شَرِّ" },
+      { cat: "mim", tag: "Mim sakinə", name: "6. İxfa şəfəvi, İdğam misleyn və İzhar şəfəvi", letters: "ب • م • سائر الحروف",
+        desc: "ب qarşısında dodaq ixrası, م qarşısında ğünnəli idğam, digər hərflərdə aydın izhar şəfəvi olur.", ex: "تَرْمِيهِم بِحِجَارَةٍ • هُمْ فِيهَا" },
+      { cat: "medd", tag: "Mədd / Ğünnə", name: "7. Mədd növləri və Ğünnə", letters: "ا و ي • نّ مّ",
+        desc: "Təbii mədd 2 hərəkə, müttəsil/münfəsil 4–5 hərəkə, mədd-i lazım 6 hərəkə uzadılır; şəddəli ن və م-də ğünnə vacibdir.", ex: "وَلَا الضَّالِّينَ • إِنَّ" },
+      { cat: "qelqele", tag: "Qəlqələ / Ra / Vəqf", name: "8. Qəlqələ, Ra-nın hökmləri və Vəqf", letters: "ق ط ب ج د • ر • ۗ ۖ ۚ",
+        desc: "Qəlqələ sükunda əks-səda verir; Ra fəthə/zəmmədə qalın, kəsrədə incə oxunur; vəqf əlamətləri dayanma/keçmə qaydasını göstərir.", ex: "قُلْ هُوَ اللَّهُ أَحَدٌ" }
     ];
 
     const QUESTIONS = [
       { q: "«مِنْ بَعْدِ» ifadəsində hansı qayda var?", opts: ["İzhar", "İqlab", "Qəlqələ", "Mədd"], ans: 1 },
       { q: "Qəlqələ hərfləri hansılardır?", opts: ["ق ط ب ج د", "ء هـ ع ح", "ل ر", "م ن"], ans: 0 },
       { q: "Mədd-i lazım neçə hərəkə uzadılır?", opts: ["2", "4", "6", "1"], ans: 2 },
-      { q: "Boğaz hərflərindən biri hansıdır?", opts: ["ب", "ع", "ت", "س"], ans: 1 }
+      { q: "Boğaz hərflərindən biri hansıdır?", opts: ["ب", "ع", "ت", "س"], ans: 1 },
+      { q: "İdğam bila-ğünnə hansı hərflərdə olur?", opts: ["ي و", "ل ر", "م ن", "ب ف"], ans: 1 },
+      { q: "Məxaricül-huruf neçə əsas sahəni əhatə edir?", opts: ["3", "4", "5", "7"], ans: 2 }
     ];
 
     let activeCat = "all", qIdx = 0, score = 0, answered = false, fontPx = 17, cachedLogs = [];
 
-    function escapeHtml(str = "") {
-      return String(str)
-        .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
-    }
+    const escapeHtml = (str = "") => String(str)
+      .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 
-    function changeFont(d) {
+    const changeFont = (d) => {
       fontPx = Math.min(26, Math.max(14, Number((fontPx + d).toFixed(1))));
       document.documentElement.style.setProperty("--body-size", `${fontPx}px`);
-    }
+    };
 
     function renderRules() {
       const term = document.getElementById("ruleSearch").value.trim().toLowerCase();
@@ -297,7 +286,7 @@
               <div class="ex">Nümunə: ${escapeHtml(r.ex)}</div>
             </article>
           `).join("")
-        : `<div class="rule-card" style="grid-column:1/-1;color:var(--muted);">Axtarışa uyğun qayda tapılmadı.</div>`;
+        : `<div class="rule-card" style="grid-column:1/-1;color:var(--muted);">Axtarışa uyğun dərs tapılmadı.</div>`;
     }
 
     function saveLocalLog(entry) {
@@ -360,16 +349,9 @@
     async function sendOtpLogin() {
       const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
       const feedback = document.getElementById("authFeedback");
-      if (email !== ADMIN_EMAIL.toLowerCase()) {
-        feedback.textContent = "Bu email idarəçi kimi qeydiyyatda deyil.";
-        return;
-      }
-      const { error } = await supabase.auth.signInWithOtp({
-        email, options: { emailRedirectTo: window.location.href }
-      });
-      feedback.textContent = error
-        ? `Xəta: ${error.message}`
-        : `Giriş linki/kodu ${email} ünvanına göndərildi. Spam qovluğunu da yoxlayın.`;
+      if (email !== ADMIN_EMAIL.toLowerCase()) { feedback.textContent = "Bu email idarəçi kimi qeydiyyatda deyil."; return; }
+      const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.href } });
+      feedback.textContent = error ? `Xəta: ${error.message}` : `Giriş linki/kodu ${email} ünvanına göndərildi.`;
     }
 
     async function verifyOtpLogin() {
@@ -388,21 +370,16 @@
       const authBox = document.getElementById("adminAuthStatus");
       const content = document.getElementById("adminContent");
       const btns = ["refreshAdminBtn", "exportCsvBtn", "signOutBtn"].map((id) => document.getElementById(id));
-
       const { data: { session } } = await supabase.auth.getSession();
       const isAdmin = Boolean(session && (session.user?.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase());
-
       if (!isAdmin) {
         syncNote.textContent = session ? `Bu hesab idarəçi deyil (${session.user.email})` : "Supabase Auth tələb olunur";
-        authBox.classList.remove("hidden");
-        content.classList.add("hidden");
+        authBox.classList.remove("hidden"); content.classList.add("hidden");
         btns.forEach((b) => b.classList.add("hidden"));
         return;
       }
-
       syncNote.textContent = `Daxil olundu: ${session.user.email}`;
-      authBox.classList.add("hidden");
-      content.classList.remove("hidden");
+      authBox.classList.add("hidden"); content.classList.remove("hidden");
       btns.forEach((b) => b.classList.remove("hidden"));
       await loadAdminData();
     }
@@ -412,6 +389,13 @@
       if (error) { document.getElementById("syncNote").textContent = `Oxuma xətası: ${error.message}`; return; }
       cachedLogs = data || [];
       renderTables(cachedLogs);
+    }
+
+    async function deleteResponseRow(id) {
+      if (!id || !confirm("Bu cavabı silmək istəyirsiniz?")) return;
+      const { error } = await supabase.from("tecvid_responses").delete().eq("id", id);
+      if (error) { alert(`Silinmə xətası: ${error.message}`); return; }
+      await loadAdminData();
     }
 
     function buildLeaderboard(logs) {
@@ -442,14 +426,20 @@
             </tr>`).join("")
         : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Hələ reytinq yoxdur.</td></tr>`;
 
-      document.getElementById("adminRows").innerHTML = logs.length
+      const tbody = document.getElementById("adminRows");
+      tbody.innerHTML = logs.length
         ? logs.map((r) => `
             <tr>
               <td>${escapeHtml(r.time_label || r.created_at || "")}</td><td>${escapeHtml(r.student)}</td>
               <td>${escapeHtml(r.question)}</td><td>${escapeHtml(r.answer)}</td>
               <td class="${r.correct ? "tag-ok" : "tag-bad"}">${r.correct ? "Doğru" : "Səhv"}</td>
+              <td><button type="button" class="mini-btn danger-btn del-row-btn" data-id="${escapeHtml(r.id || "")}">Sil</button></td>
             </tr>`).join("")
-        : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Hələ cavab yoxdur.</td></tr>`;
+        : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">Hələ cavab yoxdur.</td></tr>`;
+
+      tbody.querySelectorAll(".del-row-btn").forEach((btn) => {
+        btn.addEventListener("click", () => deleteResponseRow(btn.dataset.id));
+      });
     }
 
     function exportCsv() {
@@ -468,9 +458,7 @@
     document.querySelectorAll(".filter-bar .mini-btn[data-cat]").forEach((b) => {
       b.addEventListener("click", () => {
         document.querySelectorAll(".filter-bar .mini-btn[data-cat]").forEach((x) => x.classList.remove("active"));
-        b.classList.add("active");
-        activeCat = b.dataset.cat;
-        renderRules();
+        b.classList.add("active"); activeCat = b.dataset.cat; renderRules();
       });
     });
     document.getElementById("resetQuizBtn").addEventListener("click", () => { qIdx = 0; score = 0; renderQuestion(); });
@@ -486,9 +474,7 @@
     document.getElementById("clearLocalBtn").addEventListener("click", () => { localStorage.removeItem(LOCAL_LOG_KEY); alert("Yerli ehtiyat nüsxə təmizləndi."); });
 
     supabase.auth.onAuthStateChange(() => checkSessionAndLoad());
-    renderRules();
-    renderQuestion();
-    checkSessionAndLoad();
+    renderRules(); renderQuestion(); checkSessionAndLoad();
   </script>
 </body>
 </html>
