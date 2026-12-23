@@ -15,38 +15,24 @@
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #081510;
-      --card: #0f241c;
-      --card-2: #163328;
-      --border: #285241;
-      --gold: #ebd0a2;
-      --gold-soft: #c9a76e;
-      --text: #f3f7f4;
-      --muted: #a6bdb2;
-      --ok: #7ee0b3;
-      --bad: #f29b9b;
-      --arabic-size: 1.95rem;
-      --tr-size: 1.02rem;
+      --bg: #081510; --card: #0f241c; --card-2: #163328; --border: #285241;
+      --gold: #ebd0a2; --gold-soft: #c9a76e; --text: #f3f7f4; --muted: #a6bdb2;
+      --arabic-size: 1.95rem; --tr-size: 1.02rem;
       --quran-font: "Scheherazade New", "Amiri", "Traditional Arabic", serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
       background: radial-gradient(circle at top, #15382b 0%, var(--bg) 68%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 20px 14px 52px;
-      font-size: 17px;
-      line-height: 1.6;
+      color: var(--text); min-height: 100vh; padding: 20px 14px 52px; font-size: 17px; line-height: 1.6;
     }
     .container { width: 100%; max-width: 920px; margin: 0 auto; }
     .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
     .top-nav-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .pill-btn {
       display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(235, 208, 162, 0.14); color: var(--gold);
-      border: 1px solid var(--border); padding: 8px 15px; border-radius: 999px;
-      font-size: 0.94rem; font-weight: 600; text-decoration: none; cursor: pointer; transition: 0.2s;
+      background: rgba(235, 208, 162, 0.14); color: var(--gold); border: 1px solid var(--border);
+      padding: 8px 15px; border-radius: 999px; font-size: 0.94rem; font-weight: 600; text-decoration: none; cursor: pointer;
     }
     .pill-btn:hover, .pill-btn.active { background: rgba(235, 208, 162, 0.25); border-color: var(--gold); }
     .card {
@@ -66,7 +52,6 @@
       width: 100%; background: #091812; color: var(--text); border: 1px solid var(--border);
       border-radius: 12px; padding: 11px 13px; font-size: 0.96rem; font-family: inherit;
     }
-    select:focus, .input-field:focus { outline: none; border-color: var(--gold); }
     .quick-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
     .section-heading { font-size: 0.88rem; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; color: var(--gold-soft); margin-bottom: 10px; }
     .toolbar-stack { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid rgba(40, 82, 65, 0.7); }
@@ -75,7 +60,7 @@
     .mode-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .mini-btn {
       background: var(--card-2); color: var(--gold); border: 1px solid var(--border);
-      border-radius: 10px; padding: 9px 13px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: 0.2s; white-space: nowrap;
+      border-radius: 10px; padding: 9px 13px; font-size: 0.9rem; font-weight: 600; cursor: pointer; white-space: nowrap;
     }
     .mini-btn:hover, .mini-btn.active { background: rgba(235, 208, 162, 0.2); border-color: var(--gold); }
     .audio-status {
@@ -87,71 +72,41 @@
     .surah-tile {
       display: flex; flex-direction: column; justify-content: space-between; text-align: left;
       background: linear-gradient(160deg, rgba(22, 51, 40, 0.95), rgba(9, 24, 18, 0.98));
-      border: 1px solid var(--border); border-radius: 14px; padding: 12px 13px; color: var(--text); cursor: pointer; transition: 0.2s ease; min-height: 104px;
+      border: 1px solid var(--border); border-radius: 14px; padding: 12px 13px; color: var(--text); cursor: pointer; min-height: 104px;
     }
-    .surah-tile:hover { border-color: var(--gold); transform: translateY(-2px); }
-    .surah-tile.active { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(235, 208, 162, 0.45); }
+    .surah-tile:hover, .surah-tile.active { border-color: var(--gold); }
     .surah-tile-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
     .surah-tile-num { font-size: 0.78rem; font-weight: 700; color: var(--gold); background: rgba(235, 208, 162, 0.14); border-radius: 999px; padding: 2px 8px; }
     .surah-tile-ar { font-family: var(--quran-font); font-size: 1.2rem; color: var(--gold-soft); line-height: 1.2; }
     .surah-tile-name { font-size: 1rem; font-weight: 700; color: var(--gold); }
     .surah-tile-sub { font-size: 0.8rem; color: var(--muted); }
-    .tajweed-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-    .tajweed-toolbar { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-bottom: 14px; align-items: center; }
-    .tajweed-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .tajweed-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 15px 16px; margin-bottom: 12px; }
-    .tajweed-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
-    .tajweed-title { color: var(--gold); font-weight: 700; font-size: 1.02rem; }
-    .tajweed-tag { font-size: 0.78rem; color: var(--gold); background: rgba(235, 208, 162, 0.14); border: 1px solid rgba(235, 208, 162, 0.3); border-radius: 999px; padding: 2px 9px; }
-    .tajweed-letters { direction: rtl; text-align: right; font-family: var(--quran-font); font-size: 1.45rem; color: #fffaf0; margin-bottom: 6px; }
-    .tajweed-desc { color: var(--muted); font-size: 0.92rem; line-height: 1.55; margin-bottom: 6px; }
-    .tajweed-example { font-size: 0.9rem; color: var(--gold-soft); margin-top: 6px; }
-    .progress-wrap { width: 100%; height: 8px; background: #091812; border-radius: 999px; overflow: hidden; margin: 10px 0 14px; border: 1px solid var(--border); }
-    .progress-bar { height: 100%; background: var(--gold); width: 0%; transition: width 0.25s ease; }
-    .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
-    .opt-btn { text-align: left; background: #091812; color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; cursor: pointer; }
-    .opt-btn.ok { border-color: var(--ok); color: var(--ok); background: rgba(126, 224, 179, 0.14); }
-    .opt-btn.bad { border-color: var(--bad); color: var(--bad); background: rgba(242, 155, 155, 0.14); }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; margin-top: 10px; }
-    table { width: 100%; border-collapse: collapse; min-width: 680px; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid rgba(40, 82, 65, 0.7); text-align: left; font-size: 0.9rem; }
-    th { background: #091812; color: var(--gold); }
-    .tag-ok { color: var(--ok); font-weight: 700; }
-    .tag-bad { color: var(--bad); font-weight: 700; }
-    .danger-btn { border-color: var(--bad); color: var(--bad); background: rgba(242, 155, 155, 0.08); }
     .surah-banner { background: var(--card-2); border: 1px solid var(--border); border-radius: 15px; padding: 16px 18px; margin-bottom: 14px; text-align: center; }
     .surah-title-az { font-size: 1.32rem; font-weight: 700; color: var(--gold); margin-bottom: 4px; }
     .surah-title-ar { font-size: 1.7rem; color: var(--gold-soft); margin-bottom: 6px; font-family: var(--quran-font); }
     .surah-meta { font-size: 0.94rem; color: var(--muted); }
     .bismillah { text-align: center; font-size: 1.85rem; color: var(--gold); padding: 12px 10px 18px; font-family: var(--quran-font); }
     .ayah-list { display: flex; flex-direction: column; gap: 12px; }
-    .ayah-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; transition: 0.2s; }
-    .ayah-card.bookmarked { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(235, 208, 162, 0.35); }
+    .ayah-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+    .ayah-card.bookmarked { border-color: var(--gold); }
     .ayah-card.playing { background: rgba(46, 125, 91, 0.26); border-color: #7ee0b3; }
     .ayah-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
     .ayah-num { background: rgba(235, 208, 162, 0.14); color: var(--gold); border: 1px solid rgba(235, 208, 162, 0.35); border-radius: 999px; padding: 3px 11px; font-size: 0.88rem; font-weight: 700; }
     .ayah-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .chip-btn { background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; font-size: 0.86rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .chip-btn { background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; font-size: 0.86rem; font-weight: 600; cursor: pointer; }
     .chip-btn:hover, .chip-btn.saved, .chip-btn.playing { color: var(--gold); border-color: var(--gold); background: rgba(235, 208, 162, 0.16); }
-    .ayah-ar { direction: rtl; text-align: right; font-size: var(--arabic-size); line-height: 2.05; color: #fffaf0; margin-bottom: 10px; font-family: var(--quran-font); word-spacing: 2px; }
+    .ayah-ar { direction: rtl; text-align: right; font-size: var(--arabic-size); line-height: 2.05; color: #fffaf0; margin-bottom: 10px; font-family: var(--quran-font); }
     .ayah-tr { font-size: var(--tr-size); color: var(--text); line-height: 1.62; }
     .nav-pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
-    .status-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 18px; text-align: center; color: var(--muted); font-size: 1rem; }
+    .status-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 18px; text-align: center; color: var(--muted); }
     .hidden { display: none !important; }
     @media (min-width: 960px) {
       body { padding: 24px 32px 56px; }
       .container { max-width: 1380px; }
-      .card { padding: 26px 24px; }
       .surah-cards-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     }
     @media (max-width: 720px) {
-      .top-selectors-grid, .surah-ayah-grid, .tajweed-toolbar, .tajweed-grid, .opts { grid-template-columns: 1fr; }
+      .top-selectors-grid, .surah-ayah-grid { grid-template-columns: 1fr; }
       .surah-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .toolbar-row { flex-direction: column; align-items: stretch; }
-      .mode-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-      .mode-group .mini-btn:only-child { grid-column: 1 / -1; }
-      .audio-status { flex-direction: column; align-items: stretch; }
-      .audio-status .mode-group { grid-template-columns: 1fr 1fr; }
     }
   </style>
 </head>
@@ -163,204 +118,107 @@
         <a class="pill-btn" href="./xetm.html">📖 Xətm lövhəsi</a>
       </div>
       <div class="top-nav-group">
-        <button type="button" class="pill-btn active" id="navQuranBtn" onclick="showMainView('quran')">Qurani-Kərim</button>
-        <button type="button" class="pill-btn" id="navTajweedBtn" onclick="showMainView('tajweed')">📘 Təcvid bölməsi</button>
+        <a class="pill-btn active" href="./quran.html">Qurani-Kərim</a>
+        <a class="pill-btn" href="./tecvid.html">📘 Təcvid bölməsi</a>
       </div>
     </div>
 
-    <div id="quranView">
-      <main class="card">
-        <div class="badge">✦ Qurani-Kərim ✦</div>
-        <p class="subtitle">Qari, cüz, surə və ayə üzrə rahat oxu və tilavət otağı</p>
-        <div id="resumeBar" class="resume-bar hidden">
-          <div>Qaldığınız yer: <strong id="resumeLabel" style="color:var(--gold);">—</strong></div>
-          <div class="mode-group">
-            <button type="button" class="mini-btn" onclick="jumpToSavedPosition()">▶ Davam et</button>
-            <button type="button" class="mini-btn" onclick="clearSavedPosition()">✕ Təmizlə</button>
-          </div>
-        </div>
-        <div class="top-selectors-grid">
-          <div>
-            <label for="reciterSelect">Qari seçin</label>
-            <select id="reciterSelect" onchange="onReciterChange()">
-              <option value="ar.alafasy">Mişari Rəşid əl-Afasi</option>
-              <option value="ar.abdulbasitmurattal">Əbdülbasit Əbdüssəməd</option>
-              <option value="ar.abdurrahmaansudais">Əbdürrəhman əs-Sudeys</option>
-              <option value="everyayah.karimmansouri">Kərim Mənsuri</option>
-            </select>
-          </div>
-          <div>
-            <label for="juzSelect">Cüz seçin (1–30)</label>
-            <select id="juzSelect" onchange="onJuzSelectChange()"></select>
-          </div>
-          <div>
-            <label for="surahSelect">Surə seçin (1–114)</label>
-            <select id="surahSelect" onchange="onSurahSelectChange()"></select>
-          </div>
-        </div>
-        <div class="surah-ayah-grid">
-          <div>
-            <label for="surahSearchInput">Surə və ya ayə axtarışı</label>
-            <input type="text" id="surahSearchInput" class="input-field" placeholder="Məs: Yasin, 5:6, Maidə 6..." oninput="renderSurahTiles()" onkeydown="handleSurahSearchKeydown(event)" />
-          </div>
-          <div>
-            <label for="ayahJumpInput">Ayə №</label>
-            <input type="number" id="ayahJumpInput" class="input-field" min="1" placeholder="1" onkeydown="handleAyahJumpKeydown(event)" />
-          </div>
-          <div class="mode-group">
-            <button type="button" class="mini-btn" onclick="jumpToSurahAyah()">Keç</button>
-            <button type="button" class="mini-btn" onclick="clearSurahSearch()">Təmizlə</button>
-          </div>
-        </div>
-        <div class="quick-tags">
-          <button type="button" class="chip-btn" onclick="selectAndScrollSurah(1)">Fatihə (1)</button>
-          <button type="button" class="chip-btn" onclick="selectAndScrollSurah(2)">Bəqərə (2)</button>
-          <button type="button" class="chip-btn" onclick="selectAndScrollSurah(18)">Kəhf (18)</button>
-          <button type="button" class="chip-btn" onclick="selectAndScrollSurah(36)">Yasin (36)</button>
-          <button type="button" class="chip-btn" onclick="selectAndScrollSurah(67)">Mülk (67)</button>
-          <button type="button" class="chip-btn" onclick="selectAndScrollSurah(78)">Nəbə (78)</button>
-        </div>
-        <div class="toolbar-stack">
-          <div class="toolbar-row">
-            <span class="toolbar-caption">Görünüş rejimi</span>
-            <div class="mode-group">
-              <button type="button" class="mini-btn active" id="modeBothBtn" onclick="setDisplayMode('both')">Ərəbcə + Tərcümə</button>
-              <button type="button" class="mini-btn" id="modeArBtn" onclick="setDisplayMode('ar')">Yalnız Ərəbcə</button>
-              <button type="button" class="mini-btn" id="modeTrBtn" onclick="setDisplayMode('tr')">Yalnız Tərcümə</button>
-            </div>
-          </div>
-          <div class="toolbar-row">
-            <span class="toolbar-caption">Şrift ölçüsü</span>
-            <div class="mode-group">
-              <button type="button" class="mini-btn" onclick="changeArabicSize(-0.2)">Ərəb A-</button>
-              <button type="button" class="mini-btn" onclick="changeArabicSize(0.2)">Ərəb A+</button>
-              <button type="button" class="mini-btn" onclick="changeTranslationSize(-0.08)">Tərcümə A-</button>
-              <button type="button" class="mini-btn" onclick="changeTranslationSize(0.08)">Tərcümə A+</button>
-            </div>
-          </div>
-        </div>
-        <div class="audio-status">
-          <span id="audioStatusText">Tilavət: Hazırdır (Mişari Rəşid əl-Afasi)</span>
-          <div class="mode-group">
-            <button type="button" class="mini-btn" id="playSurahBtn" onclick="toggleSurahAutoPlay()">▶ Surəni ardıcıl oxut</button>
-            <button type="button" class="mini-btn" id="stopAudioBtn" onclick="stopAudio()">⏹ Dayandır</button>
-          </div>
-        </div>
-      </main>
-
-      <section id="readerSection" class="card">
-        <div id="surahBanner" class="surah-banner">
-          <div class="surah-title-az" id="surahTitleAz">Yüklənir...</div>
-          <div class="surah-title-ar" id="surahTitleAr"></div>
-          <div class="surah-meta" id="surahMeta"></div>
-        </div>
-        <div id="bismillahBox" class="bismillah hidden">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
-        <div id="ayahContainer" class="ayah-list"><div class="status-box">Ayələr yüklənir...</div></div>
-        <div class="nav-pager">
-          <button type="button" class="mini-btn" id="prevSurahBtn" onclick="stepSurah(-1)">← Əvvəlki surə</button>
-          <button type="button" class="mini-btn" id="nextSurahBtn" onclick="stepSurah(1)">Növbəti surə →</button>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="section-heading">Quran Surələri (1–114)</div>
-        <div id="surahCardsGrid" class="surah-cards-grid"></div>
-      </section>
-    </div>
-
-    <!-- TƏCVİD BÖLMƏSİ: DƏRSLƏR (1-dən sona) + TEST + İDARƏÇİ -->
-    <section id="tajweedSection" class="hidden" aria-label="Təcvid bölməsi">
-      <div class="card">
-        <div class="tajweed-header">
-          <div>
-            <div class="badge" style="text-align:left;">✦ Təcvid və Əlifba Kursu (1-ci Dərsdən Sona) ✦</div>
-            <p class="subtitle" style="text-align:left;margin-bottom:0;">Ərəb hərfləri → Təcvid qaydaları → Tətbiq mərhələsi + səsli oxunuş</p>
-          </div>
-          <div class="mode-group">
-            <button type="button" class="mini-btn" onclick="stopLessonAudio()">⏹ Səsi dayandır</button>
-            <button type="button" class="mini-btn" onclick="showMainView('quran')">← Qurani-Kərimə qayıt</button>
-          </div>
-        </div>
-        <div class="tajweed-toolbar">
-          <input type="text" id="tajweedSearchInput" class="input-field" placeholder="Dərs və ya qayda axtarın (1-ci dərs, hərəkələr, idğam, mədd, vəqf)..." oninput="renderTajweedRules()" />
-          <div class="mode-group" id="tajweedCatGroup">
-            <button type="button" class="mini-btn active" data-cat="all" onclick="setTajweedCategory('all')">Hamısı</button>
-            <button type="button" class="mini-btn" data-cat="alifba" onclick="setTajweedCategory('alifba')">1. Əlifba</button>
-            <button type="button" class="mini-btn" data-cat="tajweed" onclick="setTajweedCategory('tajweed')">2. Təcvid</button>
-            <button type="button" class="mini-btn" data-cat="practice" onclick="setTajweedCategory('practice')">3. Tətbiq</button>
-          </div>
-        </div>
-        <div id="tajweedCardsGrid" class="tajweed-grid"></div>
-      </div>
-
-      <div class="card" id="tajweedQuizCard">
-        <div class="tajweed-header">
-          <div>
-            <div class="badge" style="text-align:left;">✦ Təcvid Testi (Hər Ad-Soyad Üçün 1 Dəfə) ✦</div>
-            <p class="subtitle" style="text-align:left;margin-bottom:0;">Ad və soyadınızı tam yazın; hər sualın izahı ilə test tamamlanır</p>
-          </div>
-          <span id="quizScore" style="color:var(--gold);font-weight:700;">Xal: 0</span>
-        </div>
-        <div class="mode-group" style="margin-bottom:8px;">
-          <input type="text" id="studentName" class="input-field" style="max-width:320px;" placeholder="Ad və soyad (məs: Tofiq Həsənov)" />
-          <span id="quizMeta" style="color:var(--muted);">Sual 1 / 8</span>
-        </div>
-        <div class="progress-wrap"><div id="quizProgressBar" class="progress-bar"></div></div>
-        <div id="quizQuestion" style="color:var(--gold);font-weight:700;margin-bottom:8px;"></div>
-        <div id="quizOpts" class="opts"></div>
-        <div id="quizNote" class="tajweed-example"></div>
-        <div class="mode-group" style="margin-top:12px;">
-          <button type="button" class="mini-btn" id="nextQBtn">Növbəti sual →</button>
-          <button type="button" class="mini-btn" id="resetQuizBtn">↻ Yeni iştirakçı üçün sıfırla</button>
+    <main class="card">
+      <div class="badge">✦ Qurani-Kərim ✦</div>
+      <p class="subtitle">Qari, cüz, surə və ayə üzrə rahat oxu və tilavət otağı</p>
+      <div id="resumeBar" class="resume-bar hidden">
+        <div>Qaldığınız yer: <strong id="resumeLabel" style="color:var(--gold);">—</strong></div>
+        <div class="mode-group">
+          <button type="button" class="mini-btn" onclick="jumpToSavedPosition()">▶ Davam et</button>
+          <button type="button" class="mini-btn" onclick="clearSavedPosition()">✕ Təmizlə</button>
         </div>
       </div>
-
-      <div class="card" id="tajweedAdminCard">
-        <div class="tajweed-header">
-          <div>
-            <div class="badge" style="text-align:left;">✦ İdarəçi Paneli (Cavablar və Reytinq) ✦</div>
-            <div id="syncNote" class="subtitle" style="text-align:left;margin:0;">Supabase Auth (Email + Şifrə)</div>
-          </div>
+      <div class="top-selectors-grid">
+        <div>
+          <label for="reciterSelect">Qari seçin</label>
+          <select id="reciterSelect" onchange="onReciterChange()">
+            <option value="ar.alafasy">Mişari Rəşid əl-Afasi</option>
+            <option value="ar.abdulbasitmurattal">Əbdülbasit Əbdüssəməd</option>
+            <option value="ar.abdurrahmaansudais">Əbdürrəhman əs-Sudeys</option>
+            <option value="everyayah.karimmansouri">Kərim Mənsuri</option>
+          </select>
+        </div>
+        <div>
+          <label for="juzSelect">Cüz seçin (1–30)</label>
+          <select id="juzSelect" onchange="onJuzSelectChange()"></select>
+        </div>
+        <div>
+          <label for="surahSelect">Surə seçin (1–114)</label>
+          <select id="surahSelect" onchange="onSurahSelectChange()"></select>
+        </div>
+      </div>
+      <div class="surah-ayah-grid">
+        <div>
+          <label for="surahSearchInput">Surə və ya ayə axtarışı</label>
+          <input type="text" id="surahSearchInput" class="input-field" placeholder="Məs: Yasin, 5:6, Maidə 6..." oninput="renderSurahTiles()" onkeydown="handleSurahSearchKeydown(event)" />
+        </div>
+        <div>
+          <label for="ayahJumpInput">Ayə №</label>
+          <input type="number" id="ayahJumpInput" class="input-field" min="1" placeholder="1" onkeydown="handleAyahJumpKeydown(event)" />
+        </div>
+        <div class="mode-group">
+          <button type="button" class="mini-btn" onclick="jumpToSurahAyah()">Keç</button>
+          <button type="button" class="mini-btn" onclick="clearSurahSearch()">Təmizlə</button>
+        </div>
+      </div>
+      <div class="quick-tags">
+        <button type="button" class="chip-btn" onclick="selectAndScrollSurah(1)">Fatihə (1)</button>
+        <button type="button" class="chip-btn" onclick="selectAndScrollSurah(2)">Bəqərə (2)</button>
+        <button type="button" class="chip-btn" onclick="selectAndScrollSurah(18)">Kəhf (18)</button>
+        <button type="button" class="chip-btn" onclick="selectAndScrollSurah(36)">Yasin (36)</button>
+        <button type="button" class="chip-btn" onclick="selectAndScrollSurah(67)">Mülk (67)</button>
+        <button type="button" class="chip-btn" onclick="selectAndScrollSurah(78)">Nəbə (78)</button>
+      </div>
+      <div class="toolbar-stack">
+        <div class="toolbar-row">
+          <span class="toolbar-caption">Görünüş rejimi</span>
           <div class="mode-group">
-            <button type="button" class="mini-btn hidden" id="toggleSortBtn">Vaxt: Yeni → Köhnə</button>
-            <button type="button" class="mini-btn hidden" id="refreshAdminBtn">Yenilə</button>
-            <button type="button" class="mini-btn hidden" id="exportCsvBtn">CSV yüklə</button>
-            <button type="button" class="mini-btn hidden" id="signOutBtn">Çıxış</button>
-            <button type="button" class="mini-btn" id="clearLocalBtn">Yerlini təmizlə</button>
+            <button type="button" class="mini-btn active" id="modeBothBtn" onclick="setDisplayMode('both')">Ərəbcə + Tərcümə</button>
+            <button type="button" class="mini-btn" id="modeArBtn" onclick="setDisplayMode('ar')">Yalnız Ərəbcə</button>
+            <button type="button" class="mini-btn" id="modeTrBtn" onclick="setDisplayMode('tr')">Yalnız Tərcümə</button>
           </div>
         </div>
-        <div id="adminAuthStatus" class="tajweed-card">
-          <div style="margin-bottom:10px;">
-            Yalnız <strong>rasululla2014@gmail.com</strong> ünvanı ilə təsdiqlənmiş idarəçi cavabları görə və idarə edə bilər.
-          </div>
-          <div class="mode-group" style="margin-bottom:8px;">
-            <input type="email" id="adminEmailInput" class="input-field" style="max-width:280px;" value="rasululla2014@gmail.com" />
-          </div>
+        <div class="toolbar-row">
+          <span class="toolbar-caption">Şrift ölçüsü</span>
           <div class="mode-group">
-            <input type="password" id="adminPasswordInput" class="input-field" style="max-width:280px;" placeholder="İdarəçi şifrəsi" />
-            <button type="button" class="mini-btn" id="passwordLoginBtn">Şifrə ilə daxil ol</button>
-          </div>
-          <div id="authFeedback" class="tajweed-example"></div>
-        </div>
-        <div id="adminContent" class="hidden">
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Yer</th><th>İştirakçı</th><th>Doğru / Faiz</th><th>Bonus</th><th>Ümumi bal</th></tr>
-              </thead>
-              <tbody id="leaderboardRows"></tbody>
-            </table>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Vaxt</th><th>İştirakçı</th><th>Sual</th><th>Seçdiyi cavab</th><th>Nəticə</th><th>İdarə</th></tr>
-              </thead>
-              <tbody id="adminRows"></tbody>
-            </table>
+            <button type="button" class="mini-btn" onclick="changeArabicSize(-0.2)">Ərəb A-</button>
+            <button type="button" class="mini-btn" onclick="changeArabicSize(0.2)">Ərəb A+</button>
+            <button type="button" class="mini-btn" onclick="changeTranslationSize(-0.08)">Tərcümə A-</button>
+            <button type="button" class="mini-btn" onclick="changeTranslationSize(0.08)">Tərcümə A+</button>
           </div>
         </div>
       </div>
+      <div class="audio-status">
+        <span id="audioStatusText">Tilavət: Hazırdır (Mişari Rəşid əl-Afasi)</span>
+        <div class="mode-group">
+          <button type="button" class="mini-btn" id="playSurahBtn" onclick="toggleSurahAutoPlay()">▶ Surəni ardıcıl oxut</button>
+          <button type="button" class="mini-btn" id="stopAudioBtn" onclick="stopAudio()">⏹ Dayandır</button>
+        </div>
+      </div>
+    </main>
+
+    <section id="readerSection" class="card">
+      <div id="surahBanner" class="surah-banner">
+        <div class="surah-title-az" id="surahTitleAz">Yüklənir...</div>
+        <div class="surah-title-ar" id="surahTitleAr"></div>
+        <div class="surah-meta" id="surahMeta"></div>
+      </div>
+      <div id="bismillahBox" class="bismillah hidden">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+      <div id="ayahContainer" class="ayah-list"><div class="status-box">Ayələr yüklənir...</div></div>
+      <div class="nav-pager">
+        <button type="button" class="mini-btn" id="prevSurahBtn" onclick="stepSurah(-1)">← Əvvəlki surə</button>
+        <button type="button" class="mini-btn" id="nextSurahBtn" onclick="stepSurah(1)">Növbəti surə →</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-heading">Quran Surələri (1–114)</div>
+      <div id="surahCardsGrid" class="surah-cards-grid"></div>
     </section>
   </div>
 
@@ -369,37 +227,14 @@
     const API_BASE = "https://api.alquran.cloud/v1";
     const POS_STORAGE_KEY = "resulullah_quran_last_pos_v1";
     const PREF_STORAGE_KEY = "resulullah_quran_prefs_v1";
-    const LOCAL_LOG_KEY = "resulullah_tecvid_responses_v1";
-    const ATTEMPT_STORAGE_KEY = "resulullah_tecvid_completed_v1";
-    const TAJWEED_AUDIO_DIR = "../audio/tajweed";
-
     const CUSTOM_AYAH_TRANSLATIONS = {
       "5:6": "Ey iman gətirənlər, namaza durarkən (dəstəmazınız olmayanda) üzlərinizi və dirsəklərinizə qədər əllərinizi yuyun və başınıza və iki ayaqlarınızın üzərinə hər iki ayağınızın üstündəki qabarıq yerə kimi məsh edin. Əgər cənabətli olsanız yuyunun (qüsledin). Əgər xəstə və ya səfərdə ikən sizlərdən biri ayaqyolundan gəlmiş, yaxud qadınlarla yaxınlıq etmiş olsa və su tapmasanız, onda pak torpaq axtarın. (Hər iki əlinizin içini ona vurduqdan sonra) həmin torpaqdan üzünüzə və əllərinizə çəkin (təyəmmüm edin). Allah əsla sizə çətinlik yaratmaq istəmir, lakin sizi paklaşdırmaq və Öz nemətini sizə tamamlamaq istəyir (ki,) bəlkə şükür edəsiniz.",
       "5:55": "Həqiqətən, sizin başçınız və işlərinizin ağası yalnız Allah, Onun peyğəmbəri və iman gətirənlər - namaz qılıb rüku halında zəkat verən kəslərdir."
     };
-
     const RECITER_CONFIG = {
-      "ar.alafasy": {
-        label: "Mişari Rəşid əl-Afasi",
-        sources: (s, a, g) => [
-          { url: `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${g}.mp3`, label: "Afasi (128kbps)" },
-          { url: `https://cdn.islamic.network/quran/audio/64/ar.alafasy/${g}.mp3`, label: "Afasi (64kbps)" }
-        ]
-      },
-      "ar.abdulbasitmurattal": {
-        label: "Əbdülbasit Əbdüssəməd",
-        sources: (s, a, g) => [
-          { url: `https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/${g}.mp3`, label: "Əbdülbasit (192kbps)" },
-          { url: `https://cdn.islamic.network/quran/audio/128/ar.abdulbasitmurattal/${g}.mp3`, label: "Əbdülbasit (128kbps)" }
-        ]
-      },
-      "ar.abdurrahmaansudais": {
-        label: "Əbdürrəhman əs-Sudeys",
-        sources: (s, a, g) => [
-          { url: `https://cdn.islamic.network/quran/audio/192/ar.abdurrahmaansudais/${g}.mp3`, label: "Sudeys (192kbps)" },
-          { url: `https://cdn.islamic.network/quran/audio/128/ar.abdurrahmaansudais/${g}.mp3`, label: "Sudeys (128kbps)" }
-        ]
-      },
+      "ar.alafasy": { label: "Mişari Rəşid əl-Afasi", sources: (s, a, g) => [{ url: `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${g}.mp3`, label: "Afasi (128kbps)" }, { url: `https://cdn.islamic.network/quran/audio/64/ar.alafasy/${g}.mp3`, label: "Afasi (64kbps)" }] },
+      "ar.abdulbasitmurattal": { label: "Əbdülbasit Əbdüssəməd", sources: (s, a, g) => [{ url: `https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/${g}.mp3`, label: "Əbdülbasit (192kbps)" }, { url: `https://cdn.islamic.network/quran/audio/128/ar.abdulbasitmurattal/${g}.mp3`, label: "Əbdülbasit (128kbps)" }] },
+      "ar.abdurrahmaansudais": { label: "Əbdürrəhman əs-Sudeys", sources: (s, a, g) => [{ url: `https://cdn.islamic.network/quran/audio/192/ar.abdurrahmaansudais/${g}.mp3`, label: "Sudeys (192kbps)" }, { url: `https://cdn.islamic.network/quran/audio/128/ar.abdurrahmaansudais/${g}.mp3`, label: "Sudeys (128kbps)" }] },
       "everyayah.karimmansouri": {
         label: "Kərim Mənsuri",
         sources: (s, a, g) => {
@@ -407,111 +242,20 @@
           return [
             { url: `https://everyayah.com/data/Karim_Mansoori_40kbps/${ss}${aa}.mp3`, label: "Kərim Mənsuri (40kbps)" },
             { url: `https://download.quranicaudio.com/quran/karim_mansoori/${ss}${aa}.mp3`, label: "Kərim Mənsuri (QuranicAudio)" },
-            { url: `../audio/reciters/karim_mansouri/${ss}${aa}.mp3`, label: "Kərim Mənsuri (Lokal)" },
             { url: `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${g}.mp3`, label: "Ehtiyat səs — Afasi" }
           ];
         }
       }
     };
-
-    const COURSE_LESSONS = [
-      { id: "d01", cat: "alifba", tag: "1. Əlifba", title: "1-ci dərs: Ərəb hərfləri və yazış formaları", letters: "ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن و هـ ي", desc: "28 əsas hərf sözün əvvəlində, ortasında və sonunda birləşmə formasına görə dəyişir.", example: "Nümunə: كَـتَـبَ • بَـيْـت" },
-      { id: "d02", cat: "alifba", tag: "1. Əlifba", title: "2-ci dərs: Hərəkələr (Fəthə, Kəsrə, Zəmmə)", letters: "ـَ   ـِ   ـُ", desc: "Qısa saitlərdir: fəthə (a/ə), kəsrə (i), zəmmə (u/ü) səsini verir.", example: "Nümunə: كَتَبَ • بِهِ • قُلُوب" },
-      { id: "d03", cat: "alifba", tag: "1. Əlifba", title: "3-cü dərs: Sükun (Cəzm) və Şəddə", letters: "ـْ   ـّ", desc: "Sükun hərfin dayanmasını, şəddə qoşa (sakin + hərəkəli) oxunmasını bildirir.", example: "Nümunə: مِنْ • رَبَّنَا" },
-      { id: "d04", cat: "alifba", tag: "1. Əlifba", title: "4-cü dərs: Tənvin (ـً ـٍ ـٌ)", letters: "ـً   ـٍ   ـٌ", desc: "İsmin sonundakı qoşa hərəkələrdir; tələffüzdə sakin 'n' səsi əlavə olunur.", example: "Nümunə: كِتَابًا • عَلِيمٌ" },
-      { id: "d05", cat: "tajweed", tag: "2. Təcvid", title: "5-ci dərs: Məxaricül-huruf (5 sahə)", letters: "الجوف • الحلق • اللسان • الشفتان • الخيشوم", desc: "Boşluq, boğaz, dil, dodaqlar və xeyşum (burun boşluğu).", example: "Nümunə: قُلْ • بِسْمِ" },
-      { id: "d06", cat: "tajweed", tag: "2. Təcvid", title: "6-cı dərs: İzhar (Aydın oxuma)", letters: "ء هـ ع ح غ خ", desc: "Sakin nun və ya tənvindən sonra boğaz hərfi gələndə aydın oxunur.", example: "Nümunə: مَنْ آمَنَ" },
-      { id: "d07", cat: "tajweed", tag: "2. Təcvid", title: "7-ci dərs: İdğam (Ğünnəli və Ğünnəsiz)", letters: "ي ر م ل و ن", desc: "ي ن م و-da ğünnəli, ل və ر-də ğünnəsiz birləşmə olur.", example: "Nümunə: مَن يَقُولُ • مِنْ رَبِّهِمْ" },
-      { id: "d08", cat: "tajweed", tag: "2. Təcvid", title: "8-ci dərs: İqlab (Mima çevirmə)", letters: "ب", desc: "Sakin nun və ya tənvindən sonra ب gələndə ğünnəli mim səsinə çevrilir.", example: "Nümunə: مِنْ بَعْدِ" },
-      { id: "d09", cat: "tajweed", tag: "2. Təcvid", title: "9-cu dərs: İxfa (Gizli oxuma)", letters: "ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك", desc: "Ğünnə ilə gizli tələffüz qaydasıdır.", example: "Nümunə: كُنتُمْ • مِّن شَرِّ" },
-      { id: "d10", cat: "tajweed", tag: "2. Təcvid", title: "10-cu dərs: Mim sakinənin hökmləri", letters: "ب • م • سائر الحروف", desc: "ب-də ixfa şəfəvi, م-də idğam misleyn, qalanlarında izhar şəfəvi.", example: "Nümunə: تَرْمِيهِم بِحِجَارَةٍ" },
-      { id: "d11", cat: "tajweed", tag: "2. Təcvid", title: "11-ci dərs: Mədd növləri", letters: "ا و ي • مد متصل • منفصل • لازم", desc: "Təbii 2, müttəsil/münfəsil 4–5, lazım 6 hərəkə uzadılır.", example: "Nümunə: وَلَا الضَّالِّينَ" },
-      { id: "d12", cat: "tajweed", tag: "2. Təcvid", title: "12-ci dərs: Ğünnə (Şəddəli Nun və Mim)", letters: "نّ   مّ", desc: "Xeyşumdan 2 hərəkə burun səsi çıxarılır.", example: "Nümunə: إِنَّ • ثُمَّ" },
-      { id: "d13", cat: "tajweed", tag: "2. Təcvid", title: "13-cü dərs: Qəlqələ hərfləri", letters: "ق ط ب ج د", desc: "Sakin halda yüngül əks-səda verir.", example: "Nümunə: قُلْ هُوَ اللَّهُ أَحَدٌ" },
-      { id: "d14", cat: "tajweed", tag: "2. Təcvid", title: "14-cü dərs: Ra-nın hökmləri", letters: "رَ رُ رِ", desc: "Fəthə/zəmmədə qalın, kəsrədə incə oxunur.", example: "Nümunə: رَبِّ • فِرْعَوْن" },
-      { id: "d15", cat: "tajweed", tag: "2. Təcvid", title: "15-ci dərs: Vəqf və dayanma nişanələri", letters: "ۘ ۖ ۗ ۚ ۛ", desc: "Dayanma və davam etmə qaydaları.", example: "Nümunə: لَا رَيْبَ ۛ فِيهِ" },
-      { id: "d16", cat: "practice", tag: "3. Tətbiq", title: "16-cı dərs: Qısa surələrdə təcvid məşqi", letters: "الإخلاص • الفلق • الناس", desc: "Bütün qaydaların tilavətdə tətbiqi.", example: "Nümunə: قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ" }
-    ];
-
-    const QUIZ_QUESTIONS = [
-      { q: "1. «مِنْ بَعْدِ» ifadəsində hansı qayda var?", opts: ["İzhar", "İqlab", "Qəlqələ", "Mədd"], ans: 1, note: "Sakin nundan sonra 'ب' gəldiyi üçün iqlabdır." },
-      { q: "2. Qəlqələ hərfləri hansılardır?", opts: ["ق ط ب ج د", "ء هـ ع ح", "ل ر", "م ن"], ans: 0, note: "Qəlqələ hərfləri: ق ط ب ج د." },
-      { q: "3. Mədd-i lazım neçə hərəkə uzadılır?", opts: ["2", "4", "6", "1"], ans: 2, note: "Mədd-i lazım 6 hərəkə uzadılır." },
-      { q: "4. Boğaz hərflərindən biri hansıdır?", opts: ["ب", "ع", "ت", "س"], ans: 1, note: "'ع' orta boğaz məxrəcinə aiddir." },
-      { q: "5. İdğam bila-ğünnə hansı hərflərdə olur?", opts: ["ي و", "ل ر", "م ن", "ب ف"], ans: 1, note: "Ğünnəsiz idğam 'ل' və 'ر' hərflərindədir." },
-      { q: "6. Məxaricül-huruf neçə əsas sahəni əhatə edir?", opts: ["3", "4", "5", "7"], ans: 2, note: "5 əsas sahə: boşluq, boğaz, dil, dodaqlar, xeyşum." },
-      { q: "7. Şəddəli ن və م-də hansı qayda var?", opts: ["İzhar", "Ğünnə", "İqlab", "Səktə"], ans: 1, note: "Şəddəli nun və mimdə ğünnə (2 hərəkə) olur." },
-      { q: "8. Tənvin tələffüzdə hansı səsi verir?", opts: ["Sakin 'm'", "Sakin 'n'", "Uzun 'a'", "Sükunsuz 'l'"], ans: 1, note: "Tənvin oxunuşda sakin 'n' səsi ilə eşidilir." }
-    ];
-
     const JUZ_START_POINTS = { 1:[1,1],2:[2,142],3:[2,253],4:[3,93],5:[4,24],6:[4,148],7:[5,82],8:[6,111],9:[7,88],10:[8,41],11:[9,93],12:[11,6],13:[12,53],14:[15,1],15:[17,1],16:[18,75],17:[21,1],18:[23,1],19:[25,21],20:[27,56],21:[29,46],22:[33,31],23:[36,28],24:[39,32],25:[41,47],26:[46,1],27:[51,31],28:[58,1],29:[67,1],30:[78,1] };
     const SURAH_NAMES_AZ = ["Fatihə","Bəqərə","Ali-İmran","Nisa","Maidə","Ənam","Əraf","Ənfal","Tövbə","Yunus","Hud","Yusuf","Rəd","İbrahim","Hicr","Nəhl","İsra","Kəhf","Məryəm","Taha","Ənbiya","Həcc","Muminun","Nur","Furqan","Şüəra","Nəml","Qəsəs","Ənkəbut","Rum","Loğman","Səcdə","Əhzab","Səba","Fatir","Yasin","Saffat","Sad","Zumər","Mumin","Fussilət","Şura","Zuxruf","Duxan","Casiyə","Əhqaf","Muhəmməd","Fəth","Hucurat","Qaf","Zariyat","Tur","Nəcm","Qəmər","Rəhman","Vaqiə","Hədid","Mücadilə","Həşr","Mumtəhinə","Səff","Cümə","Munafiqun","Təğabun","Təlaq","Təhrim","Mülk","Qələm","Haqqə","Məaric","Nuh","Cin","Muzzəmmil","Muddəssir","Qiyamət","İnsan","Mursəlat","Nəbə","Naziat","Əbəsə","Təkvir","İnfitar","Mutəffifin","İnşiqaq","Buruc","Tariq","Əla","Ğaşiyə","Fəcr","Bələd","Şəms","Leyl","Duha","İnşirah","Tin","Ələq","Qədr","Bəyyinə","Zilzal","Adiyat","Qariə","Təkasur","Əsr","Huməzə","Fil","Qureyş","Maun","Kövsər","Kafirun","Nəsr","Məsəd","İxlas","Fələq","Nas"];
     const SURAH_NAMES_AR = ["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
-
-    let surahCounts = Array(114).fill(null), currentSurahNum = 1, currentAyahItems = [], displayMode = "both", arabicRemSize = 1.95, trRemSize = 1.02, selectedReciter = "ar.alafasy";
-    let savedPos = loadSavedPos();
+    let surahCounts = Array(114).fill(null), currentSurahNum = 1, currentAyahItems = [], displayMode = "both", arabicRemSize = 1.95, trRemSize = 1.02, selectedReciter = "ar.alafasy", savedPos = loadSavedPos();
     const audioPlayer = document.getElementById("quranAudioPlayer");
-    const lessonAudio = new Audio();
-    let playingAyahNum = null, autoPlaySurah = false, audioCandidates = [], candidateIdx = 0, playToken = 0, tajweedCategory = "all";
-    let qIdx = 0, qScore = 0, qAnswered = false, cachedLogs = [], adminSortDir = "desc";
-
+    let playingAyahNum = null, autoPlaySurah = false, audioCandidates = [], candidateIdx = 0, playToken = 0;
     const normalizeAzSearch = (t) => String(t||"").toLowerCase().replace(/ə/g,"e").replace(/ğ/g,"g").replace(/ı/g,"i").replace(/ö/g,"o").replace(/ş/g,"s").replace(/ü/g,"u").replace(/ç/g,"c").replace(/['’`-]/g,"").trim();
-    const normalizeStudent = (n) => String(n||"").trim().toLowerCase().replace(/\s+/g," ");
     const escapeHtml = (m) => String(m||"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
     const getReciterName = (c) => RECITER_CONFIG[c]?.label || c;
-
-    function showMainView(view) {
-      const isTajweed = view === "tajweed";
-      document.getElementById("quranView").classList.toggle("hidden", isTajweed);
-      document.getElementById("tajweedSection").classList.toggle("hidden", !isTajweed);
-      document.getElementById("navQuranBtn").classList.toggle("active", !isTajweed);
-      document.getElementById("navTajweedBtn").classList.toggle("active", isTajweed);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      if (isTajweed && window.__tecvidCheckAuth) window.__tecvidCheckAuth();
-    }
-
-    function setTajweedCategory(cat) {
-      tajweedCategory = cat;
-      document.querySelectorAll("#tajweedCatGroup .mini-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === cat));
-      renderTajweedRules();
-    }
-
-    function stopLessonAudio() {
-      lessonAudio.pause();
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    }
-
-    function playLessonAudio(lessonId, speechText) {
-      stopLessonAudio();
-      lessonAudio.src = `${TAJWEED_AUDIO_DIR}/${lessonId}.mp3`;
-      lessonAudio.play().catch(() => {
-        if ("speechSynthesis" in window) {
-          const u = new SpeechSynthesisUtterance(speechText);
-          u.lang = "az-AZ";
-          window.speechSynthesis.speak(u);
-        }
-      });
-    }
-
-    function renderTajweedRules() {
-      const q = normalizeAzSearch(document.getElementById("tajweedSearchInput")?.value || "");
-      const grid = document.getElementById("tajweedCardsGrid");
-      const filtered = COURSE_LESSONS.filter(r => (tajweedCategory === "all" || r.cat === tajweedCategory) && (!q || normalizeAzSearch(`${r.title} ${r.desc} ${r.example}`).includes(q)));
-      grid.innerHTML = filtered.length ? filtered.map(r => `
-        <article class="tajweed-card">
-          <div class="tajweed-card-top">
-            <div class="tajweed-title">${escapeHtml(r.title)}</div>
-            <div class="mode-group">
-              <span class="tajweed-tag">${escapeHtml(r.tag)}</span>
-              <button type="button" class="chip-btn" onclick="playLessonAudio('${r.id}','${escapeHtml(`${r.title}. ${r.desc}`)}')">🔊 Səsi dinlə</button>
-            </div>
-          </div>
-          <div class="tajweed-letters">${escapeHtml(r.letters)}</div>
-          <div class="tajweed-desc">${escapeHtml(r.desc)}</div>
-          <div class="tajweed-example">${escapeHtml(r.example)}</div>
-        </article>`).join("") : `<div class="status-box" style="grid-column:1/-1;">Dərs tapılmadı.</div>`;
-    }
-
     function loadSavedPos() { try { const p = JSON.parse(localStorage.getItem(POS_STORAGE_KEY)||"null"); if (p?.surah>=1 && p.surah<=114) return { surah:+p.surah, ayah:+p.ayah||1, surahName:String(p.surahName||"") }; } catch {} return null; }
     function savePosition(surah, ayah, surahName) { savedPos = { surah:+surah, ayah:+ayah, surahName }; try { localStorage.setItem(POS_STORAGE_KEY, JSON.stringify(savedPos)); } catch {} renderResumeBar(); highlightSavedAyah(); }
     function clearSavedPosition() { savedPos = null; try { localStorage.removeItem(POS_STORAGE_KEY); } catch {} renderResumeBar(); highlightSavedAyah(); }
@@ -528,15 +272,14 @@
       if (token!==playToken || playingAyahNum!==+ayahNum) return;
       const cand = audioCandidates[candidateIdx]; if (!cand) { setAudioStatus(`Səs faylı açılmadı (${getReciterName(selectedReciter)}).`); return stopAudio(); }
       audioPlayer.pause(); audioPlayer.src = cand.url; audioPlayer.load(); setAudioStatus(`Dinlənir (${cand.label}): ${currentSurahNum}:${ayahNum}`); highlightPlayingAyah();
-      audioPlayer.play().catch(() => { if (token!==playToken) return; candidateIdx++; if (candidateIdx<audioCandidates.length) tryPlayNextCandidate(ayahNum,token); else { setAudioStatus(`Səs faylı oxudula bilmədi (${getReciterName(selectedReciter)}).`); stopAudio(); } });
+      audioPlayer.play().catch(() => { if (token!==playToken) return; candidateIdx++; if (candidateIdx<audioCandidates.length) tryPlayNextCandidate(ayahNum,token); else { setAudioStatus("Səs faylı oxudula bilmədi."); stopAudio(); } });
     }
     function playAyahByNumber(ayahNum, isAuto=false) {
       const item = currentAyahItems.find(a => +a.numberInSurah===+ayahNum); if (!item?.globalNumber) return;
       if (!isAuto && playingAyahNum===+ayahNum && !audioPlayer.paused) return stopAudio();
       const token = ++playToken; playingAyahNum = +ayahNum; autoPlaySurah = Boolean(isAuto || autoPlaySurah);
       const cfg = RECITER_CONFIG[selectedReciter] || RECITER_CONFIG["ar.alafasy"];
-      audioCandidates = cfg.sources(currentSurahNum, ayahNum, item.globalNumber);
-      candidateIdx = 0;
+      audioCandidates = cfg.sources(currentSurahNum, ayahNum, item.globalNumber); candidateIdx = 0;
       if (autoPlaySurah) document.getElementById(`ayah-${currentSurahNum}-${ayahNum}`)?.scrollIntoView({ behavior:"smooth", block:"center" });
       tryPlayNextCandidate(ayahNum, token);
     }
@@ -579,171 +322,10 @@
     function onJuzSelectChange(){const st=JUZ_START_POINTS[+document.getElementById("juzSelect").value];if(st){loadSurah(st[0],st[1]);document.getElementById("readerSection")?.scrollIntoView({behavior:"smooth"});}}
     function stepSurah(d){const n=currentSurahNum+d;if(n>=1&&n<=114){loadSurah(n,null);window.scrollTo({top:0,behavior:"smooth"});}}
     function jumpToSavedPosition(){if(savedPos)loadSurah(savedPos.surah,savedPos.ayah);}
-
-    function hasCompletedLocally(student) {
-      const key = normalizeStudent(student);
-      if (!key) return false;
-      try { return (JSON.parse(localStorage.getItem(ATTEMPT_STORAGE_KEY)||"[]")).includes(key); } catch { return false; }
-    }
-    function markCompletedLocally(student) {
-      const key = normalizeStudent(student);
-      if (!key) return;
-      try {
-        const arr = JSON.parse(localStorage.getItem(ATTEMPT_STORAGE_KEY)||"[]");
-        if (!arr.includes(key)) { arr.push(key); localStorage.setItem(ATTEMPT_STORAGE_KEY, JSON.stringify(arr)); }
-      } catch {}
-    }
-
-    function renderQuiz(){
-      qAnswered=false;const it=QUIZ_QUESTIONS[qIdx];
-      document.getElementById("quizMeta").textContent=`Sual ${qIdx+1} / ${QUIZ_QUESTIONS.length}`;
-      document.getElementById("quizScore").textContent=`Xal: ${qScore}`;
-      document.getElementById("quizProgressBar").style.width=`${((qIdx)/QUIZ_QUESTIONS.length)*100}%`;
-      document.getElementById("quizQuestion").textContent=it.q;
-      document.getElementById("quizNote").textContent="";
-      const box=document.getElementById("quizOpts");
-      box.innerHTML=it.opts.map((o,i)=>`<button type="button" class="opt-btn" data-i="${i}">${escapeHtml(o)}</button>`).join("");
-      box.querySelectorAll(".opt-btn").forEach(b=>b.addEventListener("click",()=>chooseQuiz(+b.dataset.i)));
-    }
-
-    async function chooseQuiz(i){
-      if(qAnswered)return;
-      const inp=document.getElementById("studentName"),student=inp.value.trim();
-      if(!student||!student.includes(" ")){alert("Zəhmət olmasa, ad və soyadınızı tam daxil edin.");inp.focus();return;}
-      const it=QUIZ_QUESTIONS[qIdx];
-      if(qIdx===0 && hasCompletedLocally(student)){
-        alert("Bu ad və soyadla test artıq tamamlanıb. Hər iştirakçı yalnız 1 dəfə iştirak edə bilər.");
-        return;
-      }
-      qAnswered=true;const ok=i===it.ans;if(ok)qScore++;
-      document.getElementById("quizScore").textContent=`Xal: ${qScore}`;
-      document.getElementById("quizProgressBar").style.width=`${((qIdx+1)/QUIZ_QUESTIONS.length)*100}%`;
-      document.querySelectorAll("#quizOpts .opt-btn").forEach((b,idx)=>{b.disabled=true;if(idx===it.ans)b.classList.add("ok");else if(idx===i)b.classList.add("bad");});
-      document.getElementById("quizNote").textContent=(ok?"✓ Doğrudur — ":"✕ Səhvdir — ")+it.note;
-
-      const entry={created_at:new Date().toISOString(),time_label:new Date().toLocaleString("az-AZ"),student,student_norm:normalizeStudent(student),question:it.q,answer:it.opts[i],correct:ok};
-      try{const logs=JSON.parse(localStorage.getItem(LOCAL_LOG_KEY)||"[]");logs.unshift(entry);localStorage.setItem(LOCAL_LOG_KEY,JSON.stringify(logs));}catch{}
-      if(window.__tecvidInsert){
-        const res=await window.__tecvidInsert(entry);
-        if(res?.duplicate){
-          alert("Bu ad və soyadla bu sual artıq bazada qeyd olunub.");
-          return;
-        }
-      }
-      if(qIdx===QUIZ_QUESTIONS.length-1)markCompletedLocally(student);
-    }
-
-    document.getElementById("nextQBtn").addEventListener("click",()=>{
-      if(qIdx<QUIZ_QUESTIONS.length-1){qIdx++;renderQuiz();}
-      else{
-        const student=document.getElementById("studentName").value.trim();
-        if(student)markCompletedLocally(student);
-        document.getElementById("quizNote").textContent=`Test tamamlandı: ${qScore} / ${QUIZ_QUESTIONS.length} bal.`;
-      }
-    });
-    document.getElementById("resetQuizBtn").addEventListener("click",()=>{
-      qIdx=0;qScore=0;document.getElementById("studentName").value="";renderQuiz();
-    });
-    document.getElementById("clearLocalBtn").addEventListener("click",()=>{
-      localStorage.removeItem(LOCAL_LOG_KEY);localStorage.removeItem(ATTEMPT_STORAGE_KEY);
-      alert("Yerli ehtiyat nüsxə və giriş qeydi təmizləndi.");
-    });
-
-    function sortLogs(logs){
-      const arr=[...(logs||[])];
-      arr.sort((a,b)=>{
-        const ta=Date.parse(a.created_at||a.time_label||0)||0;
-        const tb=Date.parse(b.created_at||b.time_label||0)||0;
-        return adminSortDir==="desc"?tb-ta:ta-tb;
-      });
-      return arr;
-    }
-
-    window.__renderAdminTables=(logs)=>{
-      cachedLogs=sortLogs(logs||[]);
-      const map=new Map();
-      for(const r of cachedLogs){const n=(r.student||"Adsız").trim();if(!map.has(n))map.set(n,{student:n,correct:0,total:0});const it=map.get(n);it.total++;if(r.correct)it.correct++;}
-      const board=[...map.values()].map(p=>{const d=Math.max(QUIZ_QUESTIONS.length,p.total,1),pct=Math.round((p.correct/d)*100),bon=pct>=90?15:pct>=75?5:0;return{...p,pct,bon,pts:p.correct*10+bon};}).sort((a,b)=>b.pts-a.pts||b.pct-a.pct);
-      document.getElementById("leaderboardRows").innerHTML=board.length?board.map((r,i)=>`<tr><td>#${i+1}</td><td>${escapeHtml(r.student)}</td><td>${r.correct}/${QUIZ_QUESTIONS.length} (${r.pct}%)</td><td>+${r.bon}</td><td><strong style="color:var(--gold);">${r.pts}</strong></td></tr>`).join(""):`<tr><td colspan="5" style="text-align:center;color:var(--muted);">Hələ reytinq yoxdur.</td></tr>`;
-      const tb=document.getElementById("adminRows");
-      tb.innerHTML=cachedLogs.length?cachedLogs.map(r=>`<tr><td>${escapeHtml(r.time_label||r.created_at||"")}</td><td>${escapeHtml(r.student)}</td><td>${escapeHtml(r.question)}</td><td>${escapeHtml(r.answer)}</td><td class="${r.correct?"tag-ok":"tag-bad"}">${r.correct?"Doğru":"Səhv"}</td><td><button type="button" class="mini-btn danger-btn del-row-btn" data-id="${escapeHtml(r.id||"")}">Sil</button></td></tr>`).join(""):`<tr><td colspan="6" style="text-align:center;color:var(--muted);">Hələ cavab yoxdur.</td></tr>`;
-      tb.querySelectorAll(".del-row-btn").forEach(b=>b.addEventListener("click",()=>window.__tecvidDelete?.(b.dataset.id)));
-    };
-
-    document.getElementById("toggleSortBtn").addEventListener("click",()=>{
-      adminSortDir=adminSortDir==="desc"?"asc":"desc";
-      document.getElementById("toggleSortBtn").textContent=adminSortDir==="desc"?"Vaxt: Yeni → Köhnə":"Vaxt: Köhnə → Yeni";
-      window.__renderAdminTables(cachedLogs);
-    });
-    document.getElementById("exportCsvBtn").addEventListener("click",()=>{const rows=[["Vaxt","Istirakci","Sual","Cavab","Netice"],...cachedLogs.map(r=>[r.time_label||r.created_at||"",r.student,r.question,r.answer,r.correct?"Dogru":"Sehv"])];const csv=rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));a.download="tecvid-cavablar.csv";a.click();});
-
-    window.showMainView=showMainView;window.setTajweedCategory=setTajweedCategory;window.renderTajweedRules=renderTajweedRules;
-    window.playLessonAudio=playLessonAudio;window.stopLessonAudio=stopLessonAudio;
-    window.setDisplayMode=setDisplayMode;window.changeArabicSize=changeArabicSize;window.changeTranslationSize=changeTranslationSize;
-    window.onReciterChange=onReciterChange;window.onSurahSelectChange=onSurahSelectChange;window.onJuzSelectChange=onJuzSelectChange;
-    window.jumpToSurahAyah=jumpToSurahAyah;window.handleAyahJumpKeydown=handleAyahJumpKeydown;window.selectAndScrollSurah=selectAndScrollSurah;
-    window.clearSurahSearch=clearSurahSearch;window.renderSurahTiles=renderSurahTiles;window.handleSurahSearchKeydown=handleSurahSearchKeydown;
-    window.stepSurah=stepSurah;window.savePosition=savePosition;window.clearSavedPosition=clearSavedPosition;
-    window.jumpToSavedPosition=jumpToSavedPosition;window.playAyahByNumber=playAyahByNumber;
     window.toggleSurahAutoPlay=()=>{if(autoPlaySurah)return stopAudio();if(!currentAyahItems.length)return;autoPlaySurah=true;playAyahByNumber(playingAyahNum||currentAyahItems[0].numberInSurah,true);};
     window.stopAudio=stopAudio;
-
-    loadPrefs();populateStaticSelects();renderSurahTiles();renderTajweedRules();renderQuiz();renderResumeBar();loadSurahMeta();
+    loadPrefs();populateStaticSelects();renderSurahTiles();renderResumeBar();loadSurahMeta();
     if(savedPos)loadSurah(savedPos.surah,savedPos.ayah);else loadSurah(1,null);
-  </script>
-
-  <script type="module">
-    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-    const SUPABASE_URL = "https://yotivndwbimjjzrrppuz.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_AZdJanC6AC3Pn2ldL9R4AQ_1T6S2kbD";
-    const ADMIN_EMAIL = "rasululla2014@gmail.com";
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    window.__tecvidInsert = async (entry) => {
-      const { error } = await supabase.from("tecvid_responses").insert(entry);
-      if (error) {
-        if (error.code === "23505" || /duplicate|unique/i.test(error.message)) return { duplicate: true };
-        console.warn("Insert error:", error.message);
-      }
-      return { ok: !error };
-    };
-    window.__tecvidDelete = async (id) => {
-      if (!id || !confirm("Bu cavabı silmək istəyirsiniz?")) return;
-      const { error } = await supabase.from("tecvid_responses").delete().eq("id", id);
-      if (error) return alert(`Silinmə xətası: ${error.message}`);
-      await loadAdmin();
-    };
-    async function loadAdmin() {
-      const { data, error } = await supabase.from("tecvid_responses").select("*").order("created_at", { ascending: false });
-      if (error) { document.getElementById("syncNote").textContent = `Oxuma xətası: ${error.message}`; return; }
-      window.__renderAdminTables(data || []);
-    }
-    async function checkAuth() {
-      const { data: { session } } = await supabase.auth.getSession();
-      const isAdmin = Boolean(session && (session.user?.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase());
-      document.getElementById("adminAuthStatus").classList.toggle("hidden", isAdmin);
-      document.getElementById("adminContent").classList.toggle("hidden", !isAdmin);
-      ["toggleSortBtn","refreshAdminBtn","exportCsvBtn","signOutBtn"].forEach(id => document.getElementById(id).classList.toggle("hidden", !isAdmin));
-      document.getElementById("syncNote").textContent = isAdmin ? `Daxil olundu: ${session.user.email}` : "Supabase Auth (Email + Şifrə)";
-      if (isAdmin) await loadAdmin();
-    }
-    window.__tecvidCheckAuth = checkAuth;
-
-    document.getElementById("passwordLoginBtn").addEventListener("click", async () => {
-      const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
-      const password = document.getElementById("adminPasswordInput").value;
-      const fb = document.getElementById("authFeedback");
-      if (email !== ADMIN_EMAIL) { fb.textContent = "Bu email idarəçi deyil."; return; }
-      if (!password) { fb.textContent = "Şifrəni daxil edin."; return; }
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      fb.textContent = error ? `Giriş xətası: ${error.message}` : "Uğurla daxil oldunuz.";
-      if (!error) await checkAuth();
-    });
-
-    document.getElementById("refreshAdminBtn").addEventListener("click", loadAdmin);
-    document.getElementById("signOutBtn").addEventListener("click", async () => { await supabase.auth.signOut(); await checkAuth(); });
-    supabase.auth.onAuthStateChange(() => checkAuth());
-    checkAuth();
   </script>
 </body>
 </html>
