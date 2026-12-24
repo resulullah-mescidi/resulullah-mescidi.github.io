@@ -3,367 +3,649 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Xütbələr — Rəsulullah Məscidi</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Rəsulullah Məscidi — Cümə xütbəsi</title>
+  <link rel="icon" type="image/x-icon" href="./favicon.ico" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1b140f" />
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #162032;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #10b981;
-      --gold: #f59e0b;
-      --danger: #ef4444;
-      --border: rgba(255, 255, 255, 0.12);
+      --bg: #110d0a;
+      --card: #1b140f;
+      --card-2: #241b14;
+      --border: #3d2d20;
+      --gold: #e6c38c;
+      --gold-soft: #c9a266;
+      --text: #f7efe2;
+      --muted: #b9a892;
+      --xutbe-body-size: 1.02rem;
+      --arabic-base-size: 1.3rem;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at top, #271b12 0%, var(--bg) 65%);
       color: var(--text);
-      line-height: 1.7;
+      min-height: 100vh;
+      padding: 20px 14px 48px;
+      font-size: 17px;
+      line-height: 1.65;
     }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 72px; }
-    header {
-      display: flex; flex-wrap: wrap; gap: 12px;
-      align-items: center; justify-content: space-between;
-      margin-bottom: 22px;
+    .container { max-width: 860px; margin: 0 auto; }
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
     }
-    a.back {
-      color: var(--text); text-decoration: none;
-      border: 1px solid var(--border); padding: 8px 14px; border-radius: 10px;
+    .back-link, .admin-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--card-2); color: var(--gold); border: 1px solid var(--border);
+      padding: 8px 15px; border-radius: 999px; font-size: 0.94rem; font-weight: 600;
+      text-decoration: none; cursor: pointer; transition: 0.2s;
     }
-    .toolbar {
-      display: flex; flex-wrap: wrap; gap: 10px;
-      margin-bottom: 20px;
+    .back-link:hover, .admin-btn:hover {
+      border-color: var(--gold); background: rgba(230, 195, 140, 0.14);
     }
-    input, textarea, select, button {
-      font: inherit; border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card); color: var(--text);
-      padding: 10px 12px;
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 25px 21px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); margin-bottom: 18px;
     }
-    input.search { flex: 1 1 260px; }
-    button { cursor: pointer; }
-    button.primary {
-      background: var(--accent); color: #052e16;
-      font-weight: 600; border: none;
+    .badge {
+      text-align: center; font-size: 0.86rem; letter-spacing: 2px;
+      color: var(--gold-soft); text-transform: uppercase; margin-bottom: 6px;
     }
-    button.danger { background: var(--danger); color: #fff; border: none; }
-    .sermons { display: grid; gap: 18px; }
-    .sermon-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 20px;
+    h1 { text-align: center; font-size: 1.38rem; color: var(--gold); margin-bottom: 16px; }
+    h2 { font-size: 1.3rem; color: var(--gold); margin-bottom: 10px; }
+    .size-toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.94rem;
     }
-    .sermon-meta {
-      display: flex; flex-wrap: wrap; gap: 10px;
-      font-size: 0.875rem; color: var(--muted); margin-bottom: 8px;
+    .size-label { color: var(--gold); font-weight: 600; }
+    .size-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .size-btn {
+      background: var(--card); color: var(--gold); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 12px; font-size: 0.92rem; font-weight: 600; cursor: pointer;
     }
-    .sermon-title { margin: 0 0 10px; font-size: 1.35rem; }
-    .essence-box {
-      background: var(--card-2);
-      border-left: 4px solid var(--gold);
-      border-radius: 10px; padding: 12px 14px; margin-bottom: 14px;
+    .size-btn:hover { border-color: var(--gold); background: rgba(230, 195, 140, 0.14); }
+    .khutbah-list { display: flex; flex-direction: column; gap: 16px; }
+    .khutbah-item {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 20px 18px;
     }
-    .sermon-body { margin: 0 0 14px; }
-    .sub-grid {
-      display: grid; gap: 12px;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      margin-top: 12px;
+    .khutbah-top {
+      display: flex; justify-content: space-between; align-items: baseline;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 12px; padding-bottom: 8px;
+      border-bottom: 1px solid rgba(230, 195, 140, 0.14);
     }
-    .sub-box {
-      background: var(--card-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px 14px;
+    .khutbah-title { font-size: 1.24rem; font-weight: 700; color: var(--gold); text-align: left; direction: ltr; }
+    .khutbah-date { font-size: 0.92rem; color: var(--gold-soft); direction: ltr; }
+    .khutbah-body, .admin-entry-content {
+      font-size: var(--xutbe-body-size); color: var(--text); line-height: 1.65; text-align: left; direction: ltr;
     }
-    .sub-box h3 { margin: 0 0 6px; font-size: 0.95rem; color: var(--accent); }
-    .ar-inline {
-      font-family: "Amiri", "Scheherazade New", "Noto Naskh Arabic", serif;
-      font-size: 1.25em;
-      line-height: 2;
-      color: #fde68a;
-      unicode-bidi: isolate;
+    .az-para {
+      direction: ltr; unicode-bidi: isolate; text-align: left;
+      font-size: var(--xutbe-body-size); line-height: 1.65; margin: 8px 0; white-space: pre-line;
     }
-    audio { width: 100%; margin-top: 10px; }
-    .admin-panel {
-      margin-top: 32px; background: var(--card);
-      border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    .bilingual-qrafa {
+      background: rgba(230, 195, 140, 0.06); border: 1px solid rgba(230, 195, 140, 0.24);
+      border-radius: 12px; padding: 14px 16px; margin: 12px 0;
     }
-    .grid { display: grid; gap: 12px; }
-    .status { margin-top: 10px; font-size: 0.92rem; color: var(--muted); }
+    .arabic-box {
+      direction: rtl; unicode-bidi: isolate; text-align: center;
+      font-family: "Geeza Pro", "Al Nile", "Damascus", "Traditional Arabic", "Amiri", "Noto Naskh Arabic", serif;
+      font-size: calc(var(--arabic-base-size) * (var(--xutbe-body-size) / 1.02rem));
+      line-height: 1.75; color: #ffe7b8; padding-bottom: 10px; margin-bottom: 10px;
+      border-bottom: 1px dashed rgba(230, 195, 140, 0.25);
+    }
+    .qrafa-translation {
+      direction: ltr; unicode-bidi: isolate; text-align: left;
+      font-size: var(--xutbe-body-size); line-height: 1.62; color: var(--text); white-space: pre-line;
+    }
+    .advice-box {
+      margin-top: 20px; padding: 16px; border-radius: 12px;
+      background: rgba(230, 195, 140, 0.08); border: 1px solid rgba(230, 195, 140, 0.22);
+      border-left: 4px solid var(--gold); font-size: var(--xutbe-body-size);
+      color: #f3e5c8; line-height: 1.65; text-align: left; direction: ltr;
+    }
+    .advice-box strong {
+      color: var(--gold); font-size: 1.24rem; font-weight: 700; line-height: 1.3;
+      display: block; margin-bottom: 10px; padding-bottom: 8px;
+      border-bottom: 1px solid rgba(230, 195, 140, 0.16);
+    }
+    .empty-box {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 17px; text-align: center; color: var(--muted); font-size: 1.02rem;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    label { display: block; font-size: 0.98rem; color: var(--gold); margin-bottom: 5px; margin-top: 10px; }
+    input[type="text"], input[type="email"], input[type="password"], textarea {
+      width: 100%; background: #120d09; border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 12px 14px; font-size: 1.04rem; font-family: inherit;
+    }
+    input:focus, textarea:focus { outline: none; border-color: var(--gold); }
+    .btn-secondary {
+      background: var(--card-2); color: var(--gold); border: 1px solid var(--border);
+      padding: 11px 15px; border-radius: 10px; cursor: pointer; margin-top: 12px;
+      font-size: 0.96rem; font-weight: 600;
+    }
+    .btn-secondary:hover { border-color: var(--gold); }
+    .admin-status-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: #140f0b; border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px 13px; margin-bottom: 12px; font-size: 0.94rem;
+    }
+    .admin-entry {
+      background: #140f0b; border: 1px solid var(--border); border-radius: 12px;
+      padding: 15px; margin-top: 10px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .admin-entry-actions { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 8px; border-top: 1px dashed var(--border); }
+    .btn-small {
+      background: var(--card-2); color: var(--gold); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 12px; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-small-del {
+      background: rgba(158, 59, 51, 0.22); color: #ffb4ac; border: 1px solid rgba(255, 130, 118, 0.35);
+      border-radius: 8px; padding: 6px 12px; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+    }
+    .msg-err { color: #ff9c92; font-size: 0.96rem; margin-top: 8px; }
+    .msg-ok { color: #7ee0b3; font-size: 0.96rem; margin-top: 8px; }
+    .hidden { display: none !important; }
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+      .card { padding: 20px 15px; }
+      .khutbah-item { padding: 16px 14px; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div>
-        <h1 style="margin:0;">Cümə Xütbələri</h1>
-        <div style="color:var(--muted);font-size:0.95rem;">
-          Rəsulullah Məscidi — Mənəvi dəyərlərimizi qoruyaq
-        </div>
-      </div>
-      <a class="back" href="index.html">← Ana səhifə</a>
-    </header>
-
-    <div class="toolbar">
-      <input id="searchInput" class="search" type="search" placeholder="Başlıq, məğz, peyğəmbər və ya mövzu üzrə axtar..." />
-      <select id="topicFilter">
-        <option value="all">Bütün mövzular</option>
-        <option value="Mənəvi dəyərlərimizi qoruyaq">Mənəvi dəyərlərimizi qoruyaq</option>
-        <option value="Peyğəmbərlərin həyatı">Peyğəmbərlərin həyatı</option>
-        <option value="Həmmam xütbəsi">Həmmam xütbəsi</option>
-        <option value="Fiqh və əhkam">Fiqh və əhkam</option>
-      </select>
+  <div class="container">
+    <div class="top-bar">
+      <a class="back-link" href="./index.html">← Əsas menyu</a>
+      <button class="admin-btn" id="topAdminBtn" type="button" onclick="toggleAdminBox()">🔒 İdarəçi</button>
     </div>
-
-    <main id="sermonsList" class="sermons" aria-live="polite"></main>
-
-    <section class="admin-panel" id="adminSection">
-      <h2 style="margin-top:0;">İdarəçi paneli (Xütbə əlavə et)</h2>
-
-      <div id="authBox" class="grid">
-        <input id="adminEmail" type="email" value="rasulullah2014@gmail.com" placeholder="İdarəçi e-poçtu" />
-        <input id="adminPass" type="password" placeholder="Şifrə" />
-        <button type="button" class="primary" id="loginBtn">Daxil ol</button>
-      </div>
-
-      <form id="sermonForm" class="grid" style="display:none;">
-        <input id="sTitle" type="text" required placeholder="Xütbənin başlığı" />
-        <input id="sDate" type="date" required />
-        <select id="sTopic">
-          <option value="Mənəvi dəyərlərimizi qoruyaq">Mənəvi dəyərlərimizi qoruyaq</option>
-          <option value="Peyğəmbərlərin həyatı">Peyğəmbərlərin həyatı</option>
-          <option value="Həmmam xütbəsi">Həmmam xütbəsi</option>
-          <option value="Fiqh və əhkam">Fiqh və əhkam</option>
-        </select>
-        <textarea id="sEssence" rows="2" required placeholder="Əsas məğz (qısa xülasə)..."></textarea>
-        <textarea id="sBody" rows="6" required placeholder="Xütbənin əsas mətni (ərəb sitatları və **qalın** vurğular dəstəklənir)..."></textarea>
-        <input id="sHammam" type="text" placeholder="Həmmam xütbəsindən sifət / qeyd" />
-        <input id="sFiqh" type="text" placeholder="Fiqhi hökm / əhkam qeydi" />
-        <textarea id="sDua" rows="2" placeholder="Dua..."></textarea>
-        <input id="sAdvice" type="text" placeholder="Həftənin əməli tövsiyəsi" />
-        <input id="sAudio" type="text" placeholder="Audio yolu (məs: ../audio/xutbe1.mp3)" />
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="submit" class="primary">Dərc et</button>
-          <button type="button" id="logoutBtn">Çıxış</button>
+    <main class="card">
+      <div class="badge">✦ Cümə Xütbəsi ✦</div>
+      <h1>Həftəlik Cümə Xütbəsinin Xülasəsi</h1>
+      <div class="size-toolbar">
+        <span class="size-label">Mətn ölçüsü</span>
+        <div class="size-btns" role="group" aria-label="Xütbə mətn ölçüsü">
+          <button type="button" class="size-btn" onclick="changeXutbeFontSize(-0.08)">M-</button>
+          <button type="button" class="size-btn" onclick="resetXutbeFontSize()">Standart</button>
+          <button type="button" class="size-btn" onclick="changeXutbeFontSize(0.08)">M+</button>
         </div>
-      </form>
-
-      <div id="statusMsg" class="status"></div>
+      </div>
+      <div class="khutbah-list" id="khutbahList"></div>
+    </main>
+    <section id="adminBox" class="card hidden">
+      <h2>Xütbə Xülasəsi və Tövsiyə İdarəetməsi</h2>
+      <div id="loginStep">
+        <label for="adminEmailInput">İdarəçi E-poçtu</label>
+        <input type="email" id="adminEmailInput" value="rasulullah2014@gmail.com" autocomplete="username" />
+        <label for="adminPasswordInput">Şifrə</label>
+        <input type="password" id="adminPasswordInput" placeholder="Şifrənizi daxil edin" autocomplete="current-password" />
+        <div id="loginErr" class="msg-err hidden"></div>
+        <button class="btn-secondary" id="loginBtn" type="button" onclick="loginAdmin()">Daxil ol</button>
+      </div>
+      <div id="adminControls" class="hidden">
+        <div class="admin-status-bar">
+          <div>Daxil olundu: <strong id="loggedAdminEmail">rasulullah2014@gmail.com</strong></div>
+          <button type="button" class="btn-small-del" onclick="logoutAdmin()">Çıxış et</button>
+        </div>
+        <div class="form-row">
+          <div>
+            <label for="khutbahTitleInput">Xütbənin mövzusu / başlığı</label>
+            <input type="text" id="khutbahTitleInput" placeholder="Məsələn: Təqva və mərhəmət" />
+          </div>
+          <div>
+            <label for="khutbahDateInput">Tarix</label>
+            <input type="text" id="khutbahDateInput" placeholder="Məsələn: 11.12.2026" />
+          </div>
+        </div>
+        <label for="khutbahSummaryInput">Xütbənin xülasəsi</label>
+        <textarea id="khutbahSummaryInput" rows="5" placeholder="Xütbədə toxunulan əsas mövzuları və qısa xülasəni yazın..."></textarea>
+        <label for="khutbahAdviceInput">Həftənin əməli tövsiyəsi</label>
+        <textarea id="khutbahAdviceInput" rows="3" placeholder="Məsələn: Bu həftə ailə üzvləri və qonşularla xoş rəftara, ehtiyacı olana kiçik də olsa kömək etməyə diqqət ayıraq."></textarea>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-secondary" type="button" onclick="saveKhutbahItem()">➕ Yadda saxla</button>
+          <button class="btn-secondary" type="button" onclick="clearKhutbahForm()">Formu təmizlə</button>
+        </div>
+        <div id="adminKhutbahList"></div>
+        <div id="adminMsg" class="msg-ok hidden"></div>
+        <div id="adminErrMsg" class="msg-err hidden"></div>
+      </div>
     </section>
   </div>
-
   <script>
+    if ("caches" in window) {
+      caches.keys().then(keys => keys.forEach(k => caches.delete(k))).catch(() => {});
+    }
+    const FIREBASE_API_KEY = "AIzaSyALW0hM-ObvvcWdfTELDHusDWwbjX9t5bA";
+    const DB_URL = "https://resulullah-mescidi-default-rtdb.firebaseio.com";
     const ADMIN_EMAIL = "rasulullah2014@gmail.com";
-    const CACHE_KEY = "resulullah_xutbeler_cache_v1";
-    const DB_URL = "https://resulullah-mescidi-default-rtdb.firebaseio.com/xutbeler.json";
-
-    let sermons = [];
-    let authToken = sessionStorage.getItem("admin_id_token") || "";
-    let authEmail = (sessionStorage.getItem("admin_email") || "").toLowerCase();
-
-    function escapeHtml(value) {
-      return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function formatRichText(rawText) {
-      const safe = escapeHtml(rawText);
-      return safe
-        .replace(/([\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\s\u064B-\u065F\u0670]{4,})/g, (match) => {
-          const trimmed = match.trim();
-          return trimmed ? `<span class="ar-inline" dir="rtl" lang="ar">${trimmed}</span>` : match;
-        })
-        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-        .replace(/\n/g, "<br>");
-    }
-
-    function isSafeAudioUrl(url) {
-      if (!url) return false;
-      const trimmed = String(url).trim();
-      return /^(?:\.\.?\/|\/|https:\/\/)/i.test(trimmed);
-    }
-
-    function renderSermons() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const topic = document.getElementById("topicFilter").value;
-      const list = document.getElementById("sermonsList");
-      const isAdmin = Boolean(authToken && authEmail === ADMIN_EMAIL);
-
-      const filtered = sermons.filter((s) => {
-        const topicOk = topic === "all" || s.topic === topic;
-        const hay = `${s.title || ""} ${s.essence || ""} ${s.body || ""} ${s.topic || ""} ${s.advice || ""}`.toLowerCase();
-        return topicOk && (!q || hay.includes(q));
-      });
-
-      if (!filtered.length) {
-        list.innerHTML = `<div class="sermon-card">Axtarışa uyğun xütbə tapılmadı.</div>`;
-        return;
+    const LOCAL_KEY = "resulullah_xutbeler_v2";
+    const SESSION_KEY = "resulullah_xutbe_admin_session_v1";
+    const FONT_SIZE_KEY = "resulullah_xutbe_font_size_v1";
+    const defaultKhutbahs = [
+      {
+        id: "k_default_1",
+        title: "Həftəlik Cümə Xütbəsinin Xülasəsi",
+        date: "11.12.2026",
+        summary: "Bu həftənin xütbəsində təqva, əməlisalehlik, ailə və cəmiyyət daxilində qarşılıqlı hörmət və mərhəmət mövzularına toxunuldu.",
+        advice: "Bu həftə ailə daxilində mehriban ünsiyyətə, sözümüzə əməl etməyə və ehtiyacı olana mənəvi/maddi dəstək olmağa çalışaq.",
+        ts: 1765400000000
       }
+    ];
+    let adminSession = loadSession();
+    let khutbahList = structuredClone(defaultKhutbahs);
+    let editingId = null;
+    let xutbeBodyRem = 1.02;
 
-      list.innerHTML = filtered.map((s) => {
-        const idStr = String(s.id);
-        const audioHtml = isSafeAudioUrl(s.audio)
-          ? `<audio controls preload="none" src="${escapeHtml(s.audio)}"></audio>`
-          : "";
-
-        return `
-          <article class="sermon-card">
-            <div class="sermon-meta">
-              <span>${escapeHtml(s.topic || "Xütbə")}</span>
-              ${s.date ? `<span>${escapeHtml(s.date)}</span>` : ""}
-            </div>
-            <h2 class="sermon-title">${escapeHtml(s.title)}</h2>
-            ${s.essence ? `<div class="essence-box"><strong>Əsas məğz:</strong> ${formatRichText(s.essence)}</div>` : ""}
-            <div class="sermon-body">${formatRichText(s.body)}</div>
-
-            <div class="sub-grid">
-              ${s.hammam ? `<div class="sub-box"><h3>Həmmam xütbəsi</h3><div>${formatRichText(s.hammam)}</div></div>` : ""}
-              ${s.fiqh ? `<div class="sub-box"><h3>Fiqh və əhkam</h3><div>${formatRichText(s.fiqh)}</div></div>` : ""}
-              ${s.dua ? `<div class="sub-box"><h3>Dua</h3><div>${formatRichText(s.dua)}</div></div>` : ""}
-              ${s.advice ? `<div class="sub-box"><h3>Həftənin əməli tövsiyəsi</h3><div>${formatRichText(s.advice)}</div></div>` : ""}
-            </div>
-
-            ${audioHtml}
-
-            ${isAdmin ? `
-              <div style="margin-top:14px;">
-                <button type="button" class="danger" onclick="deleteSermon('${escapeHtml(idStr)}')">Sil</button>
-              </div>
-            ` : ""}
-          </article>
-        `;
-      }).join("");
+    function applyXutbeFontSize(val) {
+      xutbeBodyRem = Math.min(1.65, Math.max(0.85, Number(val.toFixed(2))));
+      document.documentElement.style.setProperty("--xutbe-body-size", `${xutbeBodyRem}rem`);
+      try { localStorage.setItem(FONT_SIZE_KEY, String(xutbeBodyRem)); } catch {}
     }
-
-    async function loadSermons() {
+    function changeXutbeFontSize(delta) { applyXutbeFontSize(xutbeBodyRem + delta); }
+    function resetXutbeFontSize() { applyXutbeFontSize(1.02); }
+    function loadXutbeFontSize() {
       try {
-        const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "[]");
-        if (Array.isArray(cached) && cached.length) {
-          sermons = cached;
-          renderSermons();
+        const num = Number(localStorage.getItem(FONT_SIZE_KEY));
+        if (num >= 0.85 && num <= 1.65) xutbeBodyRem = num;
+      } catch {}
+      document.documentElement.style.setProperty("--xutbe-body-size", `${xutbeBodyRem}rem`);
+    }
+    function loadSession() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.idToken || Date.now() >= Number(parsed.expiresAt || 0)) {
+          sessionStorage.removeItem(SESSION_KEY);
+          return null;
+        }
+        return parsed;
+      } catch { return null; }
+    }
+    function saveSession(data) {
+      const expiresIn = Number(data.expiresIn) || 3600;
+      const sess = {
+        idToken: data.idToken,
+        refreshToken: data.refreshToken || "",
+        email: data.email || ADMIN_EMAIL,
+        expiresAt: Date.now() + Math.max(60, expiresIn - 30) * 1000
+      };
+      adminSession = sess;
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(sess));
+    }
+    function clearSession() {
+      adminSession = null;
+      sessionStorage.removeItem(SESSION_KEY);
+    }
+    async function getValidIdToken(forceRefresh = false) {
+      if (!adminSession) return null;
+      if (!forceRefresh && Date.now() < Number(adminSession.expiresAt)) return adminSession.idToken;
+      if (!adminSession.refreshToken) { clearSession(); return null; }
+      try {
+        const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ grant_type: "refresh_token", refresh_token: adminSession.refreshToken })
+        });
+        if (!res.ok) { clearSession(); return null; }
+        const data = await res.json();
+        saveSession({ idToken: data.id_token, refreshToken: data.refresh_token, expiresIn: data.expires_in, email: adminSession.email });
+        return adminSession.idToken;
+      } catch { return null; }
+    }
+    function escapeHtml(str) {
+      return String(str || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+    function hasArabicChars(str) {
+      return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(str || "");
+    }
+    function splitTranslationAndCommentary(textBlock) {
+      const normalized = String(textBlock || "").replace(/\r\n?/g, "\n").trim();
+      if (!normalized) return { translation: "", commentary: "" };
+      if (/^tərcümə\s*:/i.test(normalized)) {
+        const openQuotes = ['"', '«', '„', '“', '”', "'"];
+        const closeQuotes = ['"', '»', '“', '”', "'"];
+        let inQuote = false, quoteChar = "", inParen = false, sawContent = false, splitIndex = -1;
+        const colonIdx = normalized.indexOf(":");
+        for (let i = colonIdx + 1; i < normalized.length; i++) {
+          const ch = normalized[i];
+          if (!sawContent && /\s/.test(ch)) continue;
+          if (!sawContent) {
+            sawContent = true;
+            if (openQuotes.includes(ch)) { inQuote = true; quoteChar = ch; continue; }
+          }
+          if (inQuote) {
+            if (closeQuotes.includes(ch) && (ch !== "'" || quoteChar === "'")) {
+              inQuote = false;
+              let j = i + 1;
+              while (j < normalized.length && normalized[j] === " ") j++;
+              if (normalized[j] === "(") {
+                const closeP = normalized.indexOf(")", j);
+                if (closeP !== -1) j = closeP + 1;
+              }
+              if (normalized[j] === ".") j++;
+              splitIndex = j;
+              break;
+            }
+            continue;
+          }
+          if (ch === "(") inParen = true;
+          else if (ch === ")") inParen = false;
+          if (!inParen && (ch === "." || ch === "!" || ch === "?" || ch === "\n")) {
+            let j = i + 1;
+            while (j < normalized.length && normalized[j] === " ") j++;
+            if (normalized[j] === "(") {
+              const closeP = normalized.indexOf(")", j);
+              if (closeP !== -1) { j = closeP + 1; if (normalized[j] === ".") j++; }
+            }
+            splitIndex = j;
+            break;
+          }
+        }
+        if (splitIndex > 0) {
+          return { translation: normalized.slice(0, splitIndex).trim(), commentary: normalized.slice(splitIndex).trim() };
+        }
+      }
+      const lines = normalized.split("\n");
+      const transLines = [], commentLines = [];
+      let inCommentary = false;
+      lines.forEach((line, idx) => {
+        const trimmed = line.trim();
+        if (!trimmed) {
+          if (transLines.length > 0 && idx < lines.length - 1) inCommentary = true;
+          return;
+        }
+        if (!inCommentary && transLines.length > 0 && /^(\d+[\.)]|[IVX]+\.)\s+/.test(trimmed)) inCommentary = true;
+        if (inCommentary) commentLines.push(trimmed);
+        else transLines.push(trimmed);
+      });
+      return { translation: transLines.join("\n").trim(), commentary: commentLines.join("\n").trim() };
+    }
+    function formatRichText(rawText) {
+      const normalized = String(rawText || "").replace(/\r\n?/g, "\n").trim();
+      if (!normalized) return "";
+      const pieces = normalized.split(/(«[^»]*»|[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+(?:\s+[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+)*)/g);
+      let html = "", pendingArabic = null;
+      function flushPendingArabic(rawAfterText = "") {
+        if (!pendingArabic) return;
+        const { translation, commentary } = splitTranslationAndCommentary(rawAfterText);
+        html += `
+          <div class="bilingual-qrafa">
+            <div class="arabic-box" dir="rtl" lang="ar">${escapeHtml(pendingArabic)}</div>
+            ${translation ? `<div class="qrafa-translation">${escapeHtml(translation)}</div>` : ""}
+          </div>
+        `;
+        if (commentary) html += `<div class="az-para">${escapeHtml(commentary)}</div>`;
+        pendingArabic = null;
+      }
+      pieces.forEach(part => {
+        const trimmed = (part || "").trim();
+        if (!trimmed) return;
+        if (hasArabicChars(trimmed)) {
+          if (pendingArabic) flushPendingArabic("");
+          pendingArabic = trimmed.replace(/^«+|»+$/g, "").trim();
+        } else if (pendingArabic) {
+          flushPendingArabic(part);
+        } else {
+          html += `<div class="az-para">${escapeHtml(trimmed)}</div>`;
+        }
+      });
+      if (pendingArabic) flushPendingArabic("");
+      return html;
+    }
+    function showLoginErr(text) {
+      const el = document.getElementById("loginErr");
+      el.textContent = text; el.classList.remove("hidden");
+    }
+    function clearLoginErr() { document.getElementById("loginErr").classList.add("hidden"); }
+    function showAdminMsg(text) {
+      document.getElementById("adminErrMsg").classList.add("hidden");
+      const okEl = document.getElementById("adminMsg");
+      okEl.textContent = text; okEl.classList.remove("hidden");
+    }
+    function showAdminErrMsg(text) {
+      document.getElementById("adminMsg").classList.add("hidden");
+      const errEl = document.getElementById("adminErrMsg");
+      errEl.textContent = text; errEl.classList.remove("hidden");
+    }
+    function normalizeList(raw) {
+      const arr = Array.isArray(raw)
+        ? raw
+        : (raw && typeof raw === "object" ? Object.entries(raw).map(([id, v]) => ({ id, ...(v || {}) })) : []);
+      return arr
+        .filter(x => x && (x.title || x.summary || x.advice))
+        .map((x, idx) => ({
+          id: String(x.id || ("k_" + idx)),
+          title: String(x.title || "Cümə Xütbəsinin Xülasəsi").trim(),
+          date: String(x.date || "").trim(),
+          summary: String(x.summary || "").trim(),
+          advice: String(x.advice || "").trim(),
+          ts: Number(x.ts) || (idx + 1)
+        }));
+    }
+    function sortNewestFirst(list) { return [...list].sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0)); }
+    function syncAuthUi() {
+      const isLogged = Boolean(adminSession && Date.now() < Number(adminSession.expiresAt));
+      document.getElementById("loginStep").classList.toggle("hidden", isLogged);
+      document.getElementById("adminControls").classList.toggle("hidden", !isLogged);
+      document.getElementById("topAdminBtn").textContent = isLogged ? "🔓 İdarəçi (Aktiv)" : "🔒 İdarəçi";
+      if (isLogged) {
+        document.getElementById("loggedAdminEmail").textContent = adminSession.email || ADMIN_EMAIL;
+        renderAdminList();
+      }
+    }
+    async function loadKhutbahs() {
+      try {
+        const res = await fetch(`${DB_URL}/xutbeler.json?_t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data !== null) {
+            khutbahList = normalizeList(data);
+            localStorage.setItem(LOCAL_KEY, JSON.stringify(khutbahList));
+            renderList();
+            return;
+          }
+          khutbahList = [];
+          localStorage.setItem(LOCAL_KEY, JSON.stringify(khutbahList));
+          renderList();
+          return;
         }
       } catch {}
-
       try {
-        const res = await fetch(DB_URL);
-        if (!res.ok) return;
-        const raw = await res.json();
-        if (!raw || typeof raw !== "object") {
-          sermons = [];
-        } else {
-          sermons = Object.entries(raw)
-            .map(([id, val]) => ({ id, ...val }))
-            .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+        const cached = localStorage.getItem(LOCAL_KEY);
+        if (cached) { khutbahList = normalizeList(JSON.parse(cached)); renderList(); return; }
+      } catch {}
+      khutbahList = structuredClone(defaultKhutbahs);
+      renderList();
+    }
+    async function saveKhutbahsToDb() {
+      let token = await getValidIdToken(false);
+      syncAuthUi();
+      try {
+        const authQuery = token ? `?auth=${encodeURIComponent(token)}` : "";
+        let res = await fetch(`${DB_URL}/xutbeler.json${authQuery}`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(khutbahList)
+        });
+        if (res.status === 401 && token) {
+          token = await getValidIdToken(true);
+          const retryQuery = token ? `?auth=${encodeURIComponent(token)}` : "";
+          res = await fetch(`${DB_URL}/xutbeler.json${retryQuery}`, {
+            method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(khutbahList)
+          });
         }
-        localStorage.setItem(CACHE_KEY, JSON.stringify(sermons));
-        renderSermons();
-      } catch {
-        document.getElementById("statusMsg").textContent = "Şəbəkə xətası: keşdəki xütbələr göstərilir.";
+        if (!res.ok) {
+          let fbErr = "";
+          try { const errJson = await res.json(); fbErr = errJson?.error ? ` (${errJson.error})` : ""; } catch {}
+          showAdminErrMsg(`Bazaya yazma zamanı xəta baş verdi [${res.status}]${fbErr}. Firebase qaydalarını yoxlayın.`);
+          return false;
+        }
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(khutbahList));
+        renderList();
+        renderAdminList();
+        return true;
+      } catch (e) {
+        showAdminErrMsg(`Şəbəkə və ya Firebase bağlantısında xəta baş verdi: ${e?.message || ""}`);
+        return false;
       }
     }
-
-    function updateAuthUI() {
-      const isAdmin = Boolean(authToken && authEmail === ADMIN_EMAIL);
-      document.getElementById("authBox").style.display = isAdmin ? "none" : "grid";
-      document.getElementById("sermonForm").style.display = isAdmin ? "grid" : "none";
-      renderSermons();
-    }
-
-    document.getElementById("searchInput").addEventListener("input", renderSermons);
-    document.getElementById("topicFilter").addEventListener("change", renderSermons);
-
-    document.getElementById("loginBtn").addEventListener("click", async () => {
-      const email = document.getElementById("adminEmail").value.trim().toLowerCase();
-      const password = document.getElementById("adminPass").value;
-      const status = document.getElementById("statusMsg");
-      if (email !== ADMIN_EMAIL) {
-        status.textContent = "Bu e-poçt idarəçi siyahısında deyil.";
+    function renderList() {
+      const container = document.getElementById("khutbahList");
+      container.innerHTML = "";
+      const ordered = sortNewestFirst(khutbahList);
+      if (!ordered.length) {
+        container.innerHTML = `<div class="empty-box">Hazırda əlavə olunmuş xütbə xülasəsi yoxdur.</div>`;
         return;
       }
-      const apiKey = window.FIREBASE_WEB_API_KEY || "";
-      if (!apiKey) {
-        status.textContent = "Firebase API açarı konfiqurasiya edilməyib.";
-        return;
-      }
-      const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(apiKey)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, returnSecureToken: true })
+      ordered.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "khutbah-item";
+        const adviceHtml = item.advice
+          ? `<div class="advice-box"><strong>Həftənin əməli tövsiyəsi</strong>${formatRichText(item.advice)}</div>`
+          : "";
+        card.innerHTML = `
+          <div class="khutbah-top">
+            <div class="khutbah-title">${escapeHtml(item.title)}</div>
+            ${item.date ? `<div class="khutbah-date">${escapeHtml(item.date)}</div>` : ""}
+          </div>
+          ${item.summary ? `<div class="khutbah-body">${formatRichText(item.summary)}</div>` : ""}
+          ${adviceHtml}
+        `;
+        container.appendChild(card);
       });
-      const data = await res.json();
-      if (!res.ok) {
-        status.textContent = data?.error?.message || "Giriş alınmadı.";
+    }
+    async function toggleAdminBox() {
+      const box = document.getElementById("adminBox");
+      const willOpen = box.classList.contains("hidden");
+      box.classList.toggle("hidden");
+      if (willOpen) {
+        clearLoginErr();
+        document.getElementById("adminMsg").classList.add("hidden");
+        document.getElementById("adminErrMsg").classList.add("hidden");
+        await getValidIdToken(false);
+        syncAuthUi();
+        box.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (!adminSession) setTimeout(() => document.getElementById("adminPasswordInput").focus(), 120);
+      }
+    }
+    async function loginAdmin() {
+      clearLoginErr();
+      const email = document.getElementById("adminEmailInput").value.trim();
+      const password = document.getElementById("adminPasswordInput").value;
+      const loginBtn = document.getElementById("loginBtn");
+      if (!email || !password) { showLoginErr("Zəhmət olmasa e-poçt və şifrəni daxil edin."); return; }
+      loginBtn.disabled = true;
+      try {
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, returnSecureToken: true })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.idToken) { showLoginErr("Giriş uğursuz oldu. E-poçt və ya şifrə yanlışdır."); return; }
+        if (String(data.email || email).toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+          showLoginErr("Bu hesab idarəçi (rasulullah2014@gmail.com) deyil."); return;
+        }
+        saveSession(data);
+        document.getElementById("adminPasswordInput").value = "";
+        syncAuthUi();
+      } catch { showLoginErr("Giriş zamanı şəbəkə xətası baş verdi."); }
+      finally { loginBtn.disabled = false; }
+    }
+    function logoutAdmin() { clearSession(); clearLoginErr(); syncAuthUi(); }
+    function clearKhutbahForm() {
+      editingId = null;
+      document.getElementById("khutbahTitleInput").value = "";
+      document.getElementById("khutbahDateInput").value = "";
+      document.getElementById("khutbahSummaryInput").value = "";
+      document.getElementById("khutbahAdviceInput").value = "";
+    }
+    async function saveKhutbahItem() {
+      const title = document.getElementById("khutbahTitleInput").value.trim();
+      const date = document.getElementById("khutbahDateInput").value.trim();
+      const summary = document.getElementById("khutbahSummaryInput").value.trim();
+      const advice = document.getElementById("khutbahAdviceInput").value.trim();
+      if (!summary && !advice) {
+        alert("Zəhmət olmasa xütbənin xülasəsini və ya həftənin əməli tövsiyəsini yazın.");
         return;
       }
-      authToken = data.idToken;
-      authEmail = email;
-      sessionStorage.setItem("admin_id_token", authToken);
-      sessionStorage.setItem("admin_email", authEmail);
-      status.textContent = "İdarəçi kimi daxil oldunuz.";
-      updateAuthUI();
-    });
-
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      authToken = "";
-      authEmail = "";
-      sessionStorage.removeItem("admin_id_token");
-      sessionStorage.removeItem("admin_email");
-      updateAuthUI();
-    });
-
-    document.getElementById("sermonForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const status = document.getElementById("statusMsg");
-      const payload = {
-        title: document.getElementById("sTitle").value.trim(),
-        date: document.getElementById("sDate").value,
-        topic: document.getElementById("sTopic").value,
-        essence: document.getElementById("sEssence").value.trim(),
-        body: document.getElementById("sBody").value.trim(),
-        hammam: document.getElementById("sHammam").value.trim(),
-        fiqh: document.getElementById("sFiqh").value.trim(),
-        dua: document.getElementById("sDua").value.trim(),
-        advice: document.getElementById("sAdvice").value.trim(),
-        audio: document.getElementById("sAudio").value.trim(),
-        createdAt: Date.now()
+      const prevList = structuredClone(khutbahList);
+      const prevEditingId = editingId;
+      const entry = {
+        id: editingId || ("k_" + Date.now().toString(36)),
+        title: title || "Həftəlik Cümə Xütbəsinin Xülasəsi",
+        date, summary, advice, ts: Date.now()
       };
-
-      const res = await fetch(`${DB_URL}?auth=${encodeURIComponent(authToken)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) {
-        status.textContent = "Xütbə əlavə edilə bilmədi (token və ya RTDB qaydalarını yoxlayın).";
-        return;
+      if (editingId) {
+        const idx = khutbahList.findIndex(x => x.id === editingId);
+        if (idx >= 0) { entry.ts = khutbahList[idx].ts || Date.now(); khutbahList[idx] = entry; }
+        else khutbahList.push(entry);
+      } else {
+        khutbahList.push(entry);
       }
-      e.target.reset();
-      status.textContent = "Xütbə dərc olundu.";
-      await loadSermons();
+      const ok = await saveKhutbahsToDb();
+      if (ok) { clearKhutbahForm(); showAdminMsg("✓ Məlumat yadda saxlanıldı."); }
+      else { khutbahList = prevList; editingId = prevEditingId; }
+    }
+    function editKhutbahItem(id) {
+      const item = khutbahList.find(x => x.id === id);
+      if (!item) return;
+      editingId = item.id;
+      document.getElementById("khutbahTitleInput").value = item.title || "";
+      document.getElementById("khutbahDateInput").value = item.date || "";
+      document.getElementById("khutbahSummaryInput").value = item.summary || "";
+      document.getElementById("khutbahAdviceInput").value = item.advice || "";
+      document.getElementById("khutbahTitleInput").focus();
+    }
+    async function deleteKhutbahItem(id) {
+      if (!confirm("Bu qeydi siyahıdan silmək istəyirsiniz?")) return;
+      const prevList = structuredClone(khutbahList);
+      khutbahList = khutbahList.filter(x => x.id !== id);
+      const ok = await saveKhutbahsToDb();
+      if (ok) { if (editingId === id) clearKhutbahForm(); showAdminMsg("✓ Qeyd silindi."); }
+      else { khutbahList = prevList; }
+    }
+    function renderAdminList() {
+      const box = document.getElementById("adminKhutbahList");
+      box.innerHTML = "";
+      sortNewestFirst(khutbahList).forEach(item => {
+        const row = document.createElement("div");
+        row.className = "admin-entry";
+        row.innerHTML = `
+          <div class="admin-entry-content">
+            <strong style="color:var(--gold);">${escapeHtml(item.title)}</strong>
+            ${item.date ? `<span style="color:var(--muted); margin-left:6px;">(${escapeHtml(item.date)})</span>` : ""}
+            ${item.summary ? `<div style="color:var(--muted); margin-top:6px;">${formatRichText(item.summary)}</div>` : ""}
+            ${item.advice ? `<div style="color:#f3e5c8; margin-top:6px;"><strong>Tövsiyə:</strong>${formatRichText(item.advice)}</div>` : ""}
+          </div>
+          <div class="admin-entry-actions">
+            <button type="button" class="btn-small" onclick="editKhutbahItem('${escapeHtml(item.id)}')">Dəyiş</button>
+            <button type="button" class="btn-small-del" onclick="deleteKhutbahItem('${escapeHtml(item.id)}')">Sil</button>
+          </div>
+        `;
+        box.appendChild(row);
+      });
+    }
+    Object.assign(window, {
+      changeXutbeFontSize, resetXutbeFontSize, toggleAdminBox,
+      loginAdmin, logoutAdmin, saveKhutbahItem, clearKhutbahForm,
+      editKhutbahItem, deleteKhutbahItem
     });
-
-    window.deleteSermon = async function (id) {
-      const status = document.getElementById("statusMsg");
-      const base = DB_URL.replace(".json", "");
-      const res = await fetch(`${base}/${encodeURIComponent(id)}.json?auth=${encodeURIComponent(authToken)}`, {
-        method: "DELETE"
-      });
-      if (!res.ok) {
-        status.textContent = "Silinmə zamanı xəta baş verdi.";
-        return;
-      }
-      status.textContent = "Xütbə silindi.";
-      await loadSermons();
-    };
-
-    document.getElementById("sDate").value = new Date().toISOString().slice(0, 10);
-    updateAuthUI();
-    loadSermons();
+    document.getElementById("adminPasswordInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); loginAdmin(); }
+    });
+    loadXutbeFontSize();
+    renderList();
+    syncAuthUi();
+    loadKhutbahs();
   </script>
 </body>
 </html>
