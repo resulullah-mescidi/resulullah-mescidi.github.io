@@ -312,8 +312,8 @@
         question: "Qurani Kərimdə otuz cüzün hər biri adətən neçə hizbə bölünür?",
         options: ["İki hizbə", "Dörd hizbə", "Üç hizbə", "Altı hizbə"],
         correct: 0,
-        questionAudio: "./sual1.mp3",
-        explanationAudio: "./izah1.mp3",
+        questionAudio: "./audio/questions/sual1.mp3",
+        explanationAudio: "./audio/explanations/izah1.mp3",
         explanation: "Hər cüz 2 hizbdir (cəmi 60 hizb)."
       }
     ];
@@ -399,9 +399,10 @@
       const clean = String(path || "").trim();
       if (!clean) return "";
       if (/^(https?:|data:|blob:)/i.test(clean)) return clean;
-      if (!audioVersion || audioVersion === "v1") return clean;
+      const ver = String(audioVersion || "").trim();
+      if (!ver) return clean;
       const sep = clean.includes("?") ? "&" : "?";
-      return `${clean}${sep}v=${encodeURIComponent(audioVersion)}`;
+      return `${clean}${sep}v=${encodeURIComponent(ver)}`;
     }
     function sanitizeQuestionItem(q, idx = 0) {
       if (!q || typeof q !== "object") return null;
@@ -412,8 +413,8 @@
         question,
         options,
         correct: [0, 1, 2, 3].includes(Number(q.correct)) ? Number(q.correct) : 0,
-        questionAudio: q.questionAudio !== undefined ? String(q.questionAudio).trim() : `./sual${idx + 1}.mp3`,
-        explanationAudio: q.explanationAudio !== undefined ? String(q.explanationAudio).trim() : `./izah${idx + 1}.mp3`,
+        questionAudio: q.questionAudio !== undefined ? String(q.questionAudio).trim() : `./audio/questions/sual${idx + 1}.mp3`,
+        explanationAudio: q.explanationAudio !== undefined ? String(q.explanationAudio).trim() : `./audio/explanations/izah${idx + 1}.mp3`,
         explanation: String(q.explanation || q.izah || "").trim()
       };
     }
@@ -959,12 +960,12 @@
         const muted = document.getElementById("adminMuteQuestionAudio").checked;
         const inp = document.getElementById("adminAudioPath");
         if (muted) inp.value = "";
-        else if (!inp.value.trim()) inp.value = `./sual${editingIndex >= 0 ? editingIndex + 1 : 1}.mp3`;
+        else if (!inp.value.trim()) inp.value = `./audio/questions/sual${editingIndex >= 0 ? editingIndex + 1 : 1}.mp3`;
       } else {
         const muted = document.getElementById("adminMuteExpAudio").checked;
         const inp = document.getElementById("adminExpAudioPath");
         if (muted) inp.value = "";
-        else if (!inp.value.trim()) inp.value = `./izah${editingIndex >= 0 ? editingIndex + 1 : 1}.mp3`;
+        else if (!inp.value.trim()) inp.value = `./audio/explanations/izah${editingIndex >= 0 ? editingIndex + 1 : 1}.mp3`;
       }
     }
     function editQuestion(idx) {
