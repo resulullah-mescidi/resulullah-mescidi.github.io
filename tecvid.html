@@ -360,6 +360,27 @@
     function pickExam(qi, oi) { examSelections[qi] = oi; renderExamTicket(); }
     function clearExamSelection() { examSelections = {}; renderExamTicket(); }
 
+    function fallbackCopy(code, st) {
+      const ta = document.createElement("textarea");
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      if (st) st.textContent = "Kopyalandı.";
+    }
+
+    window.copyResultCode = function (code) {
+      const st = document.getElementById("copyStatus");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => {
+          if (st) st.textContent = "Kopyalandı.";
+        }).catch(() => fallbackCopy(code, st));
+      } else {
+        fallbackCopy(code, st);
+      }
+    };
+
     function submitExam() {
       if (!currentStudent || !currentTicket.length) return;
       if (Object.keys(examSelections).length < currentTicket.length) {
@@ -379,8 +400,8 @@
         participants.push(currentStudent.norm);
         writeJson(STORAGE_KEYS.participants, participants);
       }
-      const subs = readJson(STORAGE_KEYS.submissions, []);
-      subs.unshift({
+
+      const payload = {
         id: String(Date.now()),
         time: new Date().toLocaleString("az-AZ"),
         student: currentStudent.name,
@@ -389,8 +410,13 @@
         total: currentTicket.length,
         score: Math.round((correct / currentTicket.length) * 100),
         summary
-      });
+      };
+
+      const subs = readJson(STORAGE_KEYS.submissions, []);
+      subs.unshift(payload);
       writeJson(STORAGE_KEYS.submissions, subs);
+
+      const encodedResult = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
 
       currentStudent = null;
       currentTicket = [];
@@ -402,7 +428,13 @@
 
       const notice = document.getElementById("examResultNotice");
       notice.classList.remove("hidden");
-      notice.textContent = "Cavablarınız qeydə alındı. Nəticə və bal yalnız rəhbərlik tərəfindən yoxlanılıb sizə bildiriləcək.";
+      notice.innerHTML = `
+        <div>Cavablarınız qeydə alındı. Nəticə və bal yalnız rəhbərlik tərəfindən yoxlanılıb sizə bildiriləcək.</div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="mini-btn active" onclick="copyResultCode('${encodedResult}')">📋 Nəticə kodunu kopyala</button>
+          <span id="copyStatus" class="subtitle"></span>
+        </div>
+      `;
     }
 
     updateProgress();
