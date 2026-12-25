@@ -1,4 +1,5 @@
-const CACHE_NAME = "resulullah-maarif-v23";
+const CACHE_NAME = "resulullah-maarif-v24";
+const AUDIO_CACHE_NAME = "resulullah-audio-v1";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -21,9 +22,13 @@ self.addEventListener("install", (event) => {
     caches.open(CACHE_NAME).then(async (cache) => {
       for (const asset of STATIC_ASSETS) {
         try {
-          await cache.add(asset);
+          const req = new Request(asset, { cache: "reload" });
+          const res = await fetch(req);
+          if (res && res.ok) {
+            await cache.put(asset, res);
+          }
         } catch {
-          // Hansısa fayl hələ yoxdursa və ya o an yüklənməsə belə qalan fayllar keşlənsin
+          // Mövcud olmayan və ya müvəqqəti əlçatmaz fayl quraşdırmanı dayandırmasın
         }
       }
     })
@@ -32,11 +37,12 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
+  const keepCaches = new Set([CACHE_NAME, AUDIO_CACHE_NAME]);
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME)
+          .filter((key) => !keepCaches.has(key))
           .map((key) => caches.delete(key))
       )
     )
@@ -50,14 +56,14 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
 
-  // Səs faylları: əvvəl şəbəkədən, internet kəsiləndə keşdən oxu
+  // Səs faylları: əvvəl şəbəkə, alınmasa ayrı audio keşindən oxu
   if (url.pathname.endsWith(".mp3") || url.pathname.endsWith(".wav") || url.pathname.endsWith(".ogg")) {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          if (res && res.status === 200) {
+          if (res && res.status === 200 && res.type === "basic") {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+            caches.open(AUDIO_CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
           }
           return res;
         })
@@ -66,17 +72,17 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Yalnız eyni mənşəli (same-origin) sorğuları idarə et
+  // Firebase RTDB/Auth və xarici CDN sorğularına qarışma
   if (url.origin !== self.location.origin) return;
 
-  // HTML səhifələri üçün əvvəl şəbəkəni yoxla, alınmasa keşdən (yaxud index.html-dən) götür
+  // HTML və naviqasiya: əvvəl şəbəkə (no-store), alınmasa keşdən götür
   if (req.mode === "navigate" || url.pathname.endsWith(".html")) {
     event.respondWith(
-      fetch(req)
+      fetch(new Request(req, { cache: "no-store" }))
         .then((res) => {
           if (res && res.status === 200 && res.type === "basic") {
             const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
           }
           return res;
         })
@@ -87,20 +93,20 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Digər eyni-mənşəli fayllar: keşdə varsa onu ver, yoxdursa şəbəkədən çəkib keşə yaz
+  // Digər eyni-mənşəli statik resurslar: cache-first + arxa planda yeniləmə
   event.respondWith(
     caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req)
+      const networkFetch = fetch(req)
         .then((res) => {
-          if (!res || res.status !== 200 || res.type !== "basic") {
-            return res;
+          if (res && res.status === 200 && res.type === "basic") {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
           }
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
           return res;
         })
         .catch(() => cached);
+
+      return cached || networkFetch;
     })
   );
 });
