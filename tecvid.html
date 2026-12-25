@@ -87,6 +87,12 @@
       font-size: 0.78rem; color: var(--gold); background: rgba(235, 208, 162, 0.14);
       border: 1px solid rgba(235, 208, 162, 0.32); border-radius: 999px; padding: 3px 10px;
     }
+    .timer-tag {
+      font-size: 0.92rem; font-weight: 700; color: var(--gold);
+      background: #091812; border: 1px solid var(--gold-soft);
+      border-radius: 999px; padding: 5px 14px;
+    }
+    .timer-tag.warn { color: var(--bad); border-color: var(--bad); }
     .arabic-line {
       direction: rtl; text-align: right; font-family: var(--arabic-font);
       font-size: 1.65rem; color: #fffaf0; margin: 10px 0 12px; line-height: 1.9;
@@ -104,6 +110,10 @@
     .notice-box {
       background: rgba(235, 208, 162, 0.1); border: 1px solid rgba(235, 208, 162, 0.35);
       border-radius: 12px; padding: 14px; color: var(--gold); margin-top: 12px;
+    }
+    .exam-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
     .ok { color: var(--ok); font-weight: 700; }
@@ -156,10 +166,10 @@
     <section class="card" id="examSection">
       <div class="header-row">
         <div>
-          <div class="badge">✦ Yekun Təcvid İmtahanı (Fərdi Bilet • 1 Dəfə) ✦</div>
-          <p class="subtitle">Suallar yalnız imtahana başlayandan sonra açılır. Hər iştirakçıya öz sual toplusu düşür.</p>
+          <div class="badge">✦ Yekun Təcvid İmtahanı (Fərdi Bilet • 15 Dəqiqə • 1 Dəfə) ✦</div>
+          <p class="subtitle">Suallar yalnız imtahana başlayandan sonra açılır. Hər iştirakçıya 10 suallıq fərdi bilet və 15 dəqiqə vaxt verilir.</p>
         </div>
-        <span class="tag" id="examCountTag">Fərdi bilet: 6 sual</span>
+        <span class="tag" id="examCountTag">Fərdi bilet: 10 sual • 15:00</span>
       </div>
 
       <div id="examEntryBox" class="grid-2">
@@ -168,10 +178,13 @@
       </div>
 
       <div id="examActiveBox" class="hidden">
-        <div class="notice-box" id="activeStudentBanner" style="margin-bottom:10px;"></div>
+        <div class="exam-bar">
+          <div class="notice-box" id="activeStudentBanner" style="margin-top:0;flex:1;"></div>
+          <div class="timer-tag" id="examTimerTag">⏱ 15:00</div>
+        </div>
         <div id="examQuestionsBox"></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
-          <button type="button" class="mini-btn active" onclick="submitExam()">✓ İmtahanı təhvil ver</button>
+          <button type="button" class="mini-btn active" onclick="submitExam(false)">✓ İmtahanı təhvil ver</button>
           <button type="button" class="mini-btn" onclick="clearExamSelection()">↻ Seçimləri təmizlə</button>
         </div>
       </div>
@@ -193,7 +206,8 @@
       customQuestions: "resulullah_bt_custom_questions_v1"
     };
 
-    const QUESTIONS_PER_STUDENT = 6;
+    const QUESTIONS_PER_STUDENT = 10;
+    const EXAM_DURATION_SECONDS = 15 * 60;
 
     const LESSONS = [
       { id: 1, chapter: "Giriş", title: "1-ci dərs: Təcvid terminlərinin izahı", arabic: "الْحَمْدُ • مَالِكِ • نَعْبُدُ • أَنْعَمْتَ • إِيَّاكَ • رَغَدًا • بِحِجَارَةٍ • مَرَضٌ", desc: "Hərəkələr, sükun, şəddə və tənvin işarələrinin oxunuş qaydaları.", points: ["Fəthə (Ə), Kəsrə (İ), Damma (U).", "Sükun yalnız samiti səsləndirir; şəddə hərfi qoşalaşdırır.", "Tənvin fəthə (ƏN), kəsrə (İN), damma (UN)."], example: "Kitabdan: الْحَمْدُ • إِيَّاكَ • بِحِجَارَةٍ", check: { q: "Şəddə hərfin səsini nə edir?", opts: ["Qoşalaşdırır", "Silir", "Sükun edir"], ans: 0 } },
@@ -226,29 +240,59 @@
     ];
 
     const QUESTION_POOL = [
-      { id: "q1", q: "«مِنْ بَعْدِ» ifadəsində hansı qayda var?", opts: ["İzhar", "İqləb", "Qalqalə", "Mədd"], ans: 1 },
-      { id: "q2", q: "İdğam mə'al-ğunnənin 4 istisna sözündən biri hansıdır?", opts: ["دُنْيَا", "قُرَيْشٍ", "الْفَلَقِ", "أَحَدٌ"], ans: 0 },
-      { id: "q3", q: "Bilə ğunnə idğam hərfləri hansılardır?", opts: ["ي، و", "ل، ر", "م، ن", "ب، ف"], ans: 1 },
-      { id: "q4", q: "Sükunlu mimdən sonra «ب» gələndə nə baş verir?", opts: ["İxfə-ul mim", "İzhar", "İdğam misleyin", "Səktə"], ans: 0 },
-      { id: "q5", q: "İdğam şəmsiyyədə «ل» hərfi necə olur?", opts: ["Açıq oxunur", "Oxunmur, sonrakı şəddələnir", "İqlab olur"], ans: 1 },
-      { id: "q6", q: "«بِسْمِ اللَّهِ» ifadəsində Allah sözü necə oxunur?", opts: ["Qalın", "İncə", "Sükunlu"], ans: 1 },
-      { id: "q7", q: "Mədd-ul-ləzim neçə hərəkə uzadılır?", opts: ["2", "4", "6"], ans: 2 },
-      { id: "q8", q: "Həfs-an-Asim qiraətində neçə məşhur səktə yeri var?", opts: ["2", "4", "6"], ans: 1 },
-      { id: "q9", q: "İzhar hərfləri neçə dənədir?", opts: ["4", "6", "15"], ans: 1 },
-      { id: "q10", q: "İxfə hərfləri neçə dənədir?", opts: ["6", "15", "26"], ans: 1 },
-      { id: "q11", q: "Mədd-ul-muttasıl neçə hərəkə uzadılır?", opts: ["2", "4–5", "6"], ans: 1 },
-      { id: "q12", q: "Mədd-ul-ivad hansı vəziyyətdə yaranır?", opts: ["Sondakı tənvin fəthədə vəqf", "Şəddədə", "İdğamda"], ans: 0 }
+      { id: "q1", q: "Şəddə hərfin səsini nə edir?", opts: ["Qoşalaşdırır", "Silir", "Sükun edir", "Uzadır"], ans: 0 },
+      { id: "q2", q: "Nun-i sakin və tənvinin neçə əsas hökmü var?", opts: ["3", "4", "5", "6"], ans: 1 },
+      { id: "q3", q: "Əl-İzhar zamanı hansı hal olmur?", opts: ["Açıq oxunuş", "Ğunnə", "Məxrəc", "Sükun"], ans: 1 },
+      { id: "q4", q: "Əl-İdğamın neçə qismi var?", opts: ["2", "3", "4", "5"], ans: 0 },
+      { id: "q5", q: "İdğam mə'al-ğunnənin 4 istisna sözündən biri hansıdır?", opts: ["دُنْيَا", "قُرَيْشٍ", "الْفَلَقِ", "أَحَدٌ"], ans: 0 },
+      { id: "q6", q: "Bilə ğunnə idğam hərfləri hansılardır?", opts: ["ي، و", "ل، ر", "م، ن", "ب، ف"], ans: 1 },
+      { id: "q7", q: "«مِنْ بَعْدِ» ifadəsində hansı qayda var?", opts: ["İzhar", "İqləb", "Qalqalə", "Mədd"], ans: 1 },
+      { id: "q8", q: "İxfə hərflərinin sayı neçədir?", opts: ["6", "15", "26", "28"], ans: 1 },
+      { id: "q9", q: "Sükunlu mimdən sonra mim gələndə hansı hərf şəddələnir?", opts: ["Birinci mim", "İkinci mim", "Hər ikisi", "Heç biri"], ans: 1 },
+      { id: "q10", q: "Sükunlu mimdən sonra «ب» gələndə nə baş verir?", opts: ["İxfə-ul mim", "İzhar", "İdğam misleyin", "Səktə"], ans: 0 },
+      { id: "q11", q: "İzhar-ul mim əs səkinəh neçə hərf qarşısında olur?", opts: ["6", "15", "26", "28"], ans: 2 },
+      { id: "q12", q: "«İdğam misleyin» nə deməkdir?", opts: ["İki eyni/mislində", "Boğaz hərfi", "Uzatma", "Dayanma"], ans: 0 },
+      { id: "q13", q: "İdğam mutəcəniseyndə hərflərin nəyi eyni olur?", opts: ["Məxrəc", "Hərəkə", "Yazılış", "Vəqf"], ans: 0 },
+      { id: "q14", q: "İdğam mutəqaribeyndə hərflərin məxrəcləri necədir?", opts: ["Yaxın", "Tam uzaq", "Eyni sait", "Sükunlu"], ans: 0 },
+      { id: "q15", q: "İdğam şəmsiyyədə «ل» hərfi necə olur?", opts: ["Açıq oxunur", "Oxunmur, sonrakı şəddələnir", "İqlab olur", "Qalqalə olur"], ans: 1 },
+      { id: "q16", q: "İzhar qamariyyədə «ل» hərfi necə oxunur?", opts: ["Açıq", "Silinir", "Gizlənir", "Şəddəli"], ans: 0 },
+      { id: "q17", q: "Sükunlu qalqalə hərfi sözün sonunda gələndə nə baş verir?", opts: ["Böyük qalqalə", "Kiçik qalqalə", "İqlab", "İdğam"], ans: 0 },
+      { id: "q18", q: "«بِسْمِ اللَّهِ» ifadəsində Allah sözü necə oxunur?", opts: ["İncə", "Qalın", "Sükunlu", "Şəddəli"], ans: 0 },
+      { id: "q19", q: "Təbii mədd neçə hərəkə uzadılır?", opts: ["2", "4", "6", "1"], ans: 0 },
+      { id: "q20", q: "Mədd-ul-muttasılın uzatma miqdarı nə qədərdir?", opts: ["2", "4–5", "6", "1"], ans: 1 },
+      { id: "q21", q: "Mədd-ul-munfasılda həmzə harada olur?", opts: ["Ayrı sözdə", "Eyni sözdə", "Sükunda", "Şəddədə"], ans: 0 },
+      { id: "q22", q: "Mədd-ul-ləzim neçə hərəkə uzadılır?", opts: ["2", "4", "6", "3"], ans: 2 },
+      { id: "q23", q: "Mədd-ul-arid lis-sukun nə vaxt yaranır?", opts: ["Dayananda", "Başlayanda", "Şəddədə", "İdğamda"], ans: 0 },
+      { id: "q24", q: "Mədd-ul-lin üçün و/ي-dən əvvəlki hərəkə nə olmalıdır?", opts: ["Fəthə", "Kəsrə", "Damma", "Sükun"], ans: 0 },
+      { id: "q25", q: "Mədd-ul-ivad neçə hərəkə uzadılır?", opts: ["1", "2", "4", "6"], ans: 1 },
+      { id: "q26", q: "Həfs-an-Asim qiraətində neçə məşhur səktə yeri var?", opts: ["2", "4", "6", "8"], ans: 1 },
+      { id: "q27", q: "Qurani-Kərimdə «لا» işarəsi nəyi bildirir?", opts: ["Durmadan keçmək", "Mütləq dayanmaq", "6 hərəkə", "İqlab"], ans: 0 }
     ];
 
     let activeLessonId = 1;
     let currentStudent = null;
     let currentTicket = [];
     let examSelections = {};
+    let remainingSeconds = EXAM_DURATION_SECONDS;
+    let timerInterval = null;
 
     const readJson = (k, fb) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fb; } catch { return fb; } };
     const writeJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
     const normName = (s) => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
     const esc = (s) => String(s || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
 
     function hashString(str) {
       let h = 2166136261;
@@ -326,6 +370,13 @@
       }
     }
 
+    function updateTimerUi() {
+      const tag = document.getElementById("examTimerTag");
+      if (!tag) return;
+      tag.textContent = `⏱ ${formatTime(remainingSeconds)}`;
+      tag.classList.toggle("warn", remainingSeconds <= 120);
+    }
+
     function startExam() {
       const name = document.getElementById("examStudentName").value.trim();
       const norm = normName(name);
@@ -340,12 +391,23 @@
       currentStudent = { name, norm };
       currentTicket = buildTicketForStudent(norm);
       examSelections = {};
+      remainingSeconds = EXAM_DURATION_SECONDS;
       notice.classList.add("hidden");
       document.getElementById("examEntryBox").classList.add("hidden");
       document.getElementById("examActiveBox").classList.remove("hidden");
       document.getElementById("activeStudentBanner").textContent = `İştirakçı: ${name} — Fərdi biletiniz (${currentTicket.length} sual)`;
-      document.getElementById("examCountTag").textContent = `Fərdi bilet: ${currentTicket.length} sual`;
+      document.getElementById("examCountTag").textContent = `Fərdi bilet: ${currentTicket.length} sual • ${formatTime(EXAM_DURATION_SECONDS)}`;
       renderExamTicket();
+      updateTimerUi();
+      stopTimer();
+      timerInterval = setInterval(() => {
+        remainingSeconds = Math.max(0, remainingSeconds - 1);
+        updateTimerUi();
+        if (remainingSeconds <= 0) {
+          stopTimer();
+          submitExam(true);
+        }
+      }, 1000);
     }
 
     function renderExamTicket() {
@@ -381,15 +443,18 @@
       }
     };
 
-    function submitExam() {
+    function submitExam(timedOut = false) {
       if (!currentStudent || !currentTicket.length) return;
-      if (Object.keys(examSelections).length < currentTicket.length) {
+      if (!timedOut && Object.keys(examSelections).length < currentTicket.length) {
         alert("Zəhmət olmasa, biletinizdəki bütün sualları cavablandırın.");
         return;
       }
+      stopTimer();
+      const usedSeconds = EXAM_DURATION_SECONDS - remainingSeconds;
       let correct = 0;
       const summary = currentTicket.map((item, i) => {
         const picked = examSelections[i];
+        if (picked === undefined) return `${item.id || "q" + (i + 1)}:boş(✕)`;
         const ok = picked === item.ans;
         if (ok) correct++;
         return `${item.id || "q" + (i + 1)}:${picked + 1}(${ok ? "✓" : "✕"})`;
@@ -409,6 +474,8 @@
         correct,
         total: currentTicket.length,
         score: Math.round((correct / currentTicket.length) * 100),
+        durationUsed: formatTime(usedSeconds),
+        timedOut: Boolean(timedOut),
         summary
       };
 
@@ -421,15 +488,16 @@
       currentStudent = null;
       currentTicket = [];
       examSelections = {};
+      remainingSeconds = EXAM_DURATION_SECONDS;
       document.getElementById("examStudentName").value = "";
       document.getElementById("examActiveBox").classList.add("hidden");
       document.getElementById("examEntryBox").classList.remove("hidden");
-      document.getElementById("examCountTag").textContent = `Fərdi bilet: ${QUESTIONS_PER_STUDENT} sual`;
+      document.getElementById("examCountTag").textContent = `Fərdi bilet: ${QUESTIONS_PER_STUDENT} sual • ${formatTime(EXAM_DURATION_SECONDS)}`;
 
       const notice = document.getElementById("examResultNotice");
       notice.classList.remove("hidden");
       notice.innerHTML = `
-        <div>Cavablarınız qeydə alındı. Nəticə və bal yalnız rəhbərlik tərəfindən yoxlanılıb sizə bildiriləcək.</div>
+        <div>${timedOut ? "İmtahan vaxtı bitdi və cavablarınız avtomatik təhvil verildi." : "Cavablarınız qeydə alındı."} Nəticə və bal yalnız rəhbərlik tərəfindən yoxlanılıb sizə bildiriləcək.</div>
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <button type="button" class="mini-btn active" onclick="copyResultCode('${encodedResult}')">📋 Nəticə kodunu kopyala</button>
           <span id="copyStatus" class="subtitle"></span>
