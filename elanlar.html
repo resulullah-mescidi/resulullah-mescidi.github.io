@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Elanlar</title>
+  <title>Elanlar — Rəsulullah Məscidi</title>
   <meta name="theme-color" content="#0f291e" />
   <style>
     :root {
@@ -217,6 +217,10 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
     .btn-secondary {
       width: 100%;
       margin-top: 10px;
@@ -320,7 +324,7 @@
     <section id="authScreen" class="card hidden">
       <h2>İdarəçi girişi</h2>
       <label for="authEmail">İdarəçi e-poçtu</label>
-      <input type="email" id="authEmail" value="rasulullah2014@gmail.com" placeholder="rasulullah2014@gmail.com" autocomplete="username" />
+      <input type="email" id="authEmail" value="rasulullah2014@gmail.com" autocomplete="username" />
       <label for="authPassword">Şifrə</label>
       <input type="password" id="authPassword" placeholder="Şifrənizi daxil edin" autocomplete="current-password" />
       <div id="authErr" class="msg-err hidden"></div>
@@ -357,18 +361,19 @@
     const STORAGE_ANN_KEY = "resulullah_announcements_v2";
     const STORAGE_SCALE_KEY = "resulullah_announcements_font_scale_v1";
     const STORAGE_AUTH_KEY = "resulullah_mescidi_auth_session_v1";
+
     let announcements = [];
     let fontScale = loadFontScale();
     let adminSession = loadAdminSession();
     let editingAnnIdx = -1;
+    let isMutating = false;
 
-    function escapeHtml(str) {
-      return String(str)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#39;");
+    function cloneAnnouncements(list) {
+      if (typeof structuredClone === "function") return structuredClone(list);
+      return JSON.parse(JSON.stringify(list));
+    }
+    function isAuthorizedAdminEmail(email) {
+      return Boolean(email && String(email).trim().toLowerCase() === ADMIN_EMAIL.toLowerCase());
     }
     function loadFontScale() {
       try {
@@ -395,6 +400,7 @@
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (!parsed || !parsed.idToken || Date.now() >= Number(parsed.expiresAt)) return null;
+        if (!isAuthorizedAdminEmail(parsed.email)) return null;
         return parsed;
       } catch {
         return null;
@@ -416,7 +422,7 @@
       sessionStorage.removeItem(STORAGE_AUTH_KEY);
     }
     async function getAdminToken(forceRefresh = false) {
-      if (!adminSession) return null;
+      if (!adminSession || !isAuthorizedAdminEmail(adminSession.email)) return null;
       if (!forceRefresh && Date.now() < Number(adminSession.expiresAt)) return adminSession.idToken;
       if (!adminSession.refreshToken) {
         clearAdminSession();
@@ -480,31 +486,17 @@
           const data = await res.json();
           if (data === null) {
             announcements = [];
-            saveLocalAnnouncements([]);
-            renderBoard();
-            if (!document.getElementById("adminScreen").classList.contains("hidden")) {
-              renderAdminItems();
-            }
-            return;
-          }
-          if (Array.isArray(data)) {
+          } else if (Array.isArray(data)) {
             announcements = normalizeAnnouncements(data);
-            saveLocalAnnouncements(announcements);
-            renderBoard();
-            if (!document.getElementById("adminScreen").classList.contains("hidden")) {
-              renderAdminItems();
-            }
-            return;
-          }
-          if (data && typeof data === "object") {
+          } else if (data && typeof data === "object") {
             announcements = normalizeAnnouncements(Object.values(data));
-            saveLocalAnnouncements(announcements);
-            renderBoard();
-            if (!document.getElementById("adminScreen").classList.contains("hidden")) {
-              renderAdminItems();
-            }
-            return;
           }
+          saveLocalAnnouncements(announcements);
+          renderBoard();
+          if (!document.getElementById("adminScreen").classList.contains("hidden")) {
+            renderAdminItems();
+          }
+          return;
         }
       } catch {}
       announcements = loadLocalAnnouncements();
@@ -618,6 +610,11 @@
         errEl.classList.remove("hidden");
         return;
       }
+      if (!isAuthorizedAdminEmail(email)) {
+        errEl.textContent = "Bu hesab idarəçi deyil.";
+        errEl.classList.remove("hidden");
+        return;
+      }
       try {
         const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
           method: "POST",
@@ -625,17 +622,12 @@
           body: JSON.stringify({ email, password, returnSecureToken: true })
         });
         const data = await res.json();
-        if (!res.ok || !data.idToken) {
+        if (!res.ok || !data.idToken || !isAuthorizedAdminEmail(data.email || email)) {
           errEl.textContent = "Giriş məlumatları yanlışdır.";
           errEl.classList.remove("hidden");
           return;
         }
-        if (String(data.email || email).toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
-          errEl.textContent = "Bu hesab idarəçi (rasulullah2014@gmail.com) deyil.";
-          errEl.classList.remove("hidden");
-          return;
-        }
-        saveAdminSession(data);
+        saveAdminSession({ ...data, email: data.email || email });
         document.getElementById("authPassword").value = "";
         await fetchAnnouncements();
         renderAdminItems();
@@ -672,6 +664,7 @@
       document.getElementById("annTitle").focus();
     }
     async function addAnnouncement() {
+      if (isMutating) return;
       const title = document.getElementById("annTitle").value.trim();
       const date = document.getElementById("annDate").value.trim();
       const body = document.getElementById("annText").value.trim();
@@ -681,19 +674,23 @@
         alert("Zəhmət olmasa elan başlığını və ya mətnini yazın.");
         return;
       }
-      const prevList = structuredClone(announcements);
+      isMutating = true;
+      const saveBtn = document.getElementById("saveAnnBtn");
+      saveBtn.disabled = true;
+      const prevList = cloneAnnouncements(announcements);
       const prevEditIdx = editingAnnIdx;
       const nowStr = new Date().toLocaleDateString("az-AZ");
-      if (editingAnnIdx >= 0 && editingAnnIdx < announcements.length) {
-        announcements[editingAnnIdx] = {
-          ...announcements[editingAnnIdx],
+      const nextList = cloneAnnouncements(announcements);
+      if (editingAnnIdx >= 0 && editingAnnIdx < nextList.length) {
+        nextList[editingAnnIdx] = {
+          ...nextList[editingAnnIdx],
           title: title || "Elan",
           body,
-          date: date || announcements[editingAnnIdx].date || nowStr,
+          date: date || nextList[editingAnnIdx].date || nowStr,
           urgent
         };
       } else {
-        announcements.unshift({
+        nextList.unshift({
           id: String(Date.now()),
           title: title || "Elan",
           body,
@@ -701,8 +698,9 @@
           urgent
         });
       }
-      const result = await persistAnnouncements(announcements);
+      const result = await persistAnnouncements(nextList);
       if (result.ok) {
+        announcements = nextList;
         clearAnnForm();
         renderAdminItems();
         renderBoard();
@@ -715,32 +713,45 @@
         renderBoard();
         showAdminStatus("", `✕ Bazaya yazılmadı: ${result.reason}`);
       }
+      saveBtn.disabled = false;
+      isMutating = false;
     }
     async function moveAnnouncement(idx, dir) {
+      if (isMutating) return;
       const target = idx + dir;
       if (target < 0 || target >= announcements.length) return;
-      const prevList = structuredClone(announcements);
-      const temp = announcements[idx];
-      announcements[idx] = announcements[target];
-      announcements[target] = temp;
-      const result = await persistAnnouncements(announcements);
-      if (!result.ok) {
+      isMutating = true;
+      const prevList = cloneAnnouncements(announcements);
+      const nextList = cloneAnnouncements(announcements);
+      const temp = nextList[idx];
+      nextList[idx] = nextList[target];
+      nextList[target] = temp;
+      const result = await persistAnnouncements(nextList);
+      if (result.ok) {
+        announcements = nextList;
+        showAdminStatus("✓ Sıra yeniləndi.");
+      } else {
         announcements = prevList;
         saveLocalAnnouncements(announcements);
         showAdminStatus("", `✕ Sıra yenilənmədi: ${result.reason}`);
       }
       renderAdminItems();
       renderBoard();
+      isMutating = false;
     }
     async function deleteAnnouncement(idx) {
+      if (isMutating) return;
       if (!confirm("Bu elanı silmək istəyirsiniz?")) return;
-      const prevList = structuredClone(announcements);
-      announcements.splice(idx, 1);
-      if (editingAnnIdx === idx) {
-        clearAnnForm();
-      }
-      const result = await persistAnnouncements(announcements);
+      isMutating = true;
+      const prevList = cloneAnnouncements(announcements);
+      const nextList = cloneAnnouncements(announcements);
+      nextList.splice(idx, 1);
+      const result = await persistAnnouncements(nextList);
       if (result.ok) {
+        announcements = nextList;
+        if (editingAnnIdx === idx) {
+          clearAnnForm();
+        }
         showAdminStatus("✓ Elan silindi.");
       } else {
         announcements = prevList;
@@ -749,6 +760,7 @@
       }
       renderAdminItems();
       renderBoard();
+      isMutating = false;
     }
     function renderAdminItems() {
       const listEl = document.getElementById("adminItemsList");
@@ -778,6 +790,14 @@
         `;
         listEl.appendChild(row);
       });
+    }
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
     }
     applyFontScale();
     fetchAnnouncements();
