@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Təcvid Müəllimi — Rəsulullah Məscidi</title>
+  <title>Təcvid Dərsləri — Rəsulullah Məscidi</title>
   <meta name="theme-color" content="#081510" />
   <style>
     :root {
@@ -63,7 +63,7 @@
     }
     .progress-bar { height: 100%; background: var(--gold); width: 0%; transition: width 0.25s ease; }
     .toolbar { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-bottom: 14px; }
-    .input-field, textarea, select {
+    .input-field, select {
       width: 100%; background: #091812; color: var(--text); border: 1px solid var(--border);
       border-radius: 11px; padding: 10px 13px; font-size: 0.95rem; font-family: inherit;
     }
@@ -105,11 +105,7 @@
       background: rgba(235, 208, 162, 0.1); border: 1px solid rgba(235, 208, 162, 0.35);
       border-radius: 12px; padding: 14px; color: var(--gold); margin-top: 12px;
     }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; margin-top: 12px; }
-    table { width: 100%; border-collapse: collapse; min-width: 680px; }
-    th, td { padding: 9px 11px; border-bottom: 1px solid rgba(40, 82, 65, 0.65); text-align: left; font-size: 0.89rem; }
-    th { background: #091812; color: var(--gold); }
+    .grid-2 { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
     .ok { color: var(--ok); font-weight: 700; }
     .bad { color: var(--bad); font-weight: 700; }
     .hidden { display: none !important; }
@@ -132,10 +128,9 @@
     <section class="card">
       <div class="header-row">
         <div>
-          <div class="badge">✦ Təcvid Müəllimi — Bəxtiyar Turab (1–27-ci Dərslər) ✦</div>
+          <div class="badge">✦ Təcvid Dərsləri (1–27) ✦</div>
           <p class="subtitle" id="lessonProgressText">Tamamlanan dərslər: 0 / 27</p>
         </div>
-        <button type="button" class="mini-btn" onclick="toggleTeacherPanel()">🔒 Müəllim / İdarəçi paneli</button>
       </div>
       <div class="progress-wrap"><div class="progress-bar" id="lessonProgressBar"></div></div>
 
@@ -161,71 +156,27 @@
     <section class="card" id="examSection">
       <div class="header-row">
         <div>
-          <div class="badge">✦ Yekun Təcvid İmtahanı (Hər Ad-Soyad Üçün 1 Dəfə) ✦</div>
-          <p class="subtitle">Bütün 27 dərsi bitirdikdən sonra biliyinizi yoxlayın. Cavablar və ballar yalnız rəhbərlikdə görünür.</p>
+          <div class="badge">✦ Yekun Təcvid İmtahanı (Fərdi Bilet • 1 Dəfə) ✦</div>
+          <p class="subtitle">Suallar yalnız imtahana başlayandan sonra açılır. Hər iştirakçıya öz sual toplusu düşür.</p>
         </div>
-        <span class="tag" id="examCountTag">0 sual</span>
+        <span class="tag" id="examCountTag">Fərdi bilet: 6 sual</span>
       </div>
 
-      <div class="grid-2" style="margin-bottom:12px;">
+      <div id="examEntryBox" class="grid-2">
         <input type="text" id="examStudentName" class="input-field" placeholder="Ad və soyad (məs: Mirkazım Kazımlı)" />
-        <div style="display:flex;align-items:center;color:var(--muted);font-size:0.92rem;" id="examStatusNote">
-          İmtahana başlamaq üçün tam ad və soyad daxil edin.
+        <button type="button" class="mini-btn active" onclick="startExam()">▶ İmtahanı başlat</button>
+      </div>
+
+      <div id="examActiveBox" class="hidden">
+        <div class="notice-box" id="activeStudentBanner" style="margin-bottom:10px;"></div>
+        <div id="examQuestionsBox"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+          <button type="button" class="mini-btn active" onclick="submitExam()">✓ İmtahanı təhvil ver</button>
+          <button type="button" class="mini-btn" onclick="clearExamSelection()">↻ Seçimləri təmizlə</button>
         </div>
       </div>
 
-      <div id="examQuestionsBox"></div>
-
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
-        <button type="button" class="mini-btn active" onclick="submitExam()">✓ İmtahanı təhvil ver</button>
-        <button type="button" class="mini-btn" onclick="clearExamSelection()">↻ Seçimləri təmizlə</button>
-      </div>
       <div id="examResultNotice" class="notice-box hidden"></div>
-    </section>
-
-    <section class="card hidden" id="teacherPanel">
-      <div class="header-row">
-        <div>
-          <div class="badge">✦ İdarəçi / Müəllim Paneli (Yerli Saxlama) ✦</div>
-          <p class="subtitle">Ballar, cavablar və əlavə imtahan sualları yalnız bu bölmədə görünür.</p>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="mini-btn" onclick="exportJsonBackup()">JSON ixrac</button>
-          <label class="mini-btn">JSON idxal <input type="file" accept="application/json" style="display:none" onchange="importJsonBackup(event)" /></label>
-          <button type="button" class="mini-btn" onclick="exportCsv()">CSV yüklə</button>
-          <button type="button" class="mini-btn" onclick="toggleTeacherPanel()">Bağla</button>
-        </div>
-      </div>
-
-      <div class="sub-box">
-        <div style="font-weight:700;color:var(--gold);margin-bottom:8px;">+ Yekun imtahana yeni sual əlavə et</div>
-        <input type="text" id="newQText" class="input-field" placeholder="Sual mətni" style="margin-bottom:8px;" />
-        <div class="grid-2" style="margin-bottom:8px;">
-          <input type="text" id="newOpt0" class="input-field" placeholder="Variant 1" />
-          <input type="text" id="newOpt1" class="input-field" placeholder="Variant 2" />
-          <input type="text" id="newOpt2" class="input-field" placeholder="Variant 3" />
-          <input type="text" id="newOpt3" class="input-field" placeholder="Variant 4" />
-        </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-          <select id="newAnsIdx" style="max-width:240px;">
-            <option value="0">Doğru cavab: Variant 1</option>
-            <option value="1">Doğru cavab: Variant 2</option>
-            <option value="2">Doğru cavab: Variant 3</option>
-            <option value="3">Doğru cavab: Variant 4</option>
-          </select>
-          <button type="button" class="mini-btn active" onclick="addCustomQuestion()">Sualı əlavə et</button>
-        </div>
-        <div id="customQList" style="margin-top:10px;font-size:0.9rem;color:var(--muted);"></div>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Vaxt</th><th>İştirakçı</th><th>Doğru / Cəmi</th><th>Bal</th><th>Cavabların xülasəsi</th><th>İdarə</th></tr>
-          </thead>
-          <tbody id="submissionsBody"></tbody>
-        </table>
-      </div>
     </section>
 
     <footer class="footer">
@@ -238,11 +189,12 @@
     const STORAGE_KEYS = {
       doneLessons: "resulullah_bt_done_lessons_v1",
       submissions: "resulullah_bt_submissions_v1",
-      customQuestions: "resulullah_bt_custom_questions_v1",
-      participants: "resulullah_bt_participants_v1"
+      participants: "resulullah_bt_participants_v1",
+      customQuestions: "resulullah_bt_custom_questions_v1"
     };
 
-    // Bəxtiyar Turab — Təcvid Müəllimi (1–27-ci dərslər)
+    const QUESTIONS_PER_STUDENT = 6;
+
     const LESSONS = [
       { id: 1, chapter: "Giriş", title: "1-ci dərs: Təcvid terminlərinin izahı", arabic: "الْحَمْدُ • مَالِكِ • نَعْبُدُ • أَنْعَمْتَ • إِيَّاكَ • رَغَدًا • بِحِجَارَةٍ • مَرَضٌ", desc: "Hərəkələr, sükun, şəddə və tənvin işarələrinin oxunuş qaydaları.", points: ["Fəthə (Ə), Kəsrə (İ), Damma (U).", "Sükun yalnız samiti səsləndirir; şəddə hərfi qoşalaşdırır.", "Tənvin fəthə (ƏN), kəsrə (İN), damma (UN)."], example: "Kitabdan: الْحَمْدُ • إِيَّاكَ • بِحِجَارَةٍ", check: { q: "Şəddə hərfin səsini nə edir?", opts: ["Qoşalaşdırır", "Silir", "Sükun edir"], ans: 0 } },
       { id: 2, chapter: "I fəsil", title: "2-ci dərs: Nun-i sakin və tənvinin hökmləri", arabic: "نْ • ـً ـٍ ـٌ", desc: "Nun-i sakin və tənvinlərin 4 hökmü vardır.", points: ["əl-İzhar", "əl-İdğam", "əl-İqləb", "əl-İxfə"], example: "Fəsil girişi: 4 əsas hökm", check: { q: "Neçə hökm var?", opts: ["3", "4", "5"], ans: 1 } },
@@ -273,18 +225,24 @@
       { id: 27, chapter: "Vəqf", title: "27-ci dərs: Qurani-Kərimdə bəzi işarələrin mənası", arabic: "م • لا • صلي • ج • قلي", desc: "Vəqf və vəsl işarələrinin qısa izahı.", points: ["م (mütləq dayanmaq), لا (keçmək), صلي (keçmək əfzəl), ج (dayanmaq əfzəl)."], example: "ذَٰلِكَ الْكِتَابُ لَا رَيْبَ فِيهِ", check: { q: "«لا» nəyi bildirir?", opts: ["Durmadan keçmək", "Mütləq dayanmaq", "6 hərəkə"], ans: 0 } }
     ];
 
-    const BASE_EXAM_QUESTIONS = [
-      { q: "«مِنْ بَعْدِ» ifadəsində hansı qayda var?", opts: ["İzhar", "İqləb", "Qalqalə", "Mədd"], ans: 1 },
-      { q: "İdğam mə'al-ğunnənin 4 istisna sözündən biri hansıdır?", opts: ["دُنْيَا", "قُرَيْشٍ", "الْفَلَقِ", "أَحَدٌ"], ans: 0 },
-      { q: "Bilə ğunnə idğam hərfləri hansılardır?", opts: ["ي، و", "ل، ر", "م، ن", "ب، ف"], ans: 1 },
-      { q: "Sükunlu mimdən sonra «ب» gələndə nə baş verir?", opts: ["İxfə-ul mim", "İzhar", "İdğam misleyin", "Səktə"], ans: 0 },
-      { q: "İdğam şəmsiyyədə «ل» hərfi necə olur?", opts: ["Açıq oxunur", "Oxunmur, sonrakı şəddələnir", "İqlab olur"], ans: 1 },
-      { q: "«بِسْمِ اللَّهِ» ifadəsində Allah sözü necə oxunur?", opts: ["Qalın", "İncə", "Sükunlu"], ans: 1 },
-      { q: "Mədd-ul-ləzim neçə hərəkə uzadılır?", opts: ["2", "4", "6"], ans: 2 },
-      { q: "Həfs-an-Asim qiraətində neçə məşhur səktə yeri var?", opts: ["2", "4", "6"], ans: 1 }
+    const QUESTION_POOL = [
+      { id: "q1", q: "«مِنْ بَعْدِ» ifadəsində hansı qayda var?", opts: ["İzhar", "İqləb", "Qalqalə", "Mədd"], ans: 1 },
+      { id: "q2", q: "İdğam mə'al-ğunnənin 4 istisna sözündən biri hansıdır?", opts: ["دُنْيَا", "قُرَيْشٍ", "الْفَلَقِ", "أَحَدٌ"], ans: 0 },
+      { id: "q3", q: "Bilə ğunnə idğam hərfləri hansılardır?", opts: ["ي، و", "ل، ر", "م، ن", "ب، ف"], ans: 1 },
+      { id: "q4", q: "Sükunlu mimdən sonra «ب» gələndə nə baş verir?", opts: ["İxfə-ul mim", "İzhar", "İdğam misleyin", "Səktə"], ans: 0 },
+      { id: "q5", q: "İdğam şəmsiyyədə «ل» hərfi necə olur?", opts: ["Açıq oxunur", "Oxunmur, sonrakı şəddələnir", "İqlab olur"], ans: 1 },
+      { id: "q6", q: "«بِسْمِ اللَّهِ» ifadəsində Allah sözü necə oxunur?", opts: ["Qalın", "İncə", "Sükunlu"], ans: 1 },
+      { id: "q7", q: "Mədd-ul-ləzim neçə hərəkə uzadılır?", opts: ["2", "4", "6"], ans: 2 },
+      { id: "q8", q: "Həfs-an-Asim qiraətində neçə məşhur səktə yeri var?", opts: ["2", "4", "6"], ans: 1 },
+      { id: "q9", q: "İzhar hərfləri neçə dənədir?", opts: ["4", "6", "15"], ans: 1 },
+      { id: "q10", q: "İxfə hərfləri neçə dənədir?", opts: ["6", "15", "26"], ans: 1 },
+      { id: "q11", q: "Mədd-ul-muttasıl neçə hərəkə uzadılır?", opts: ["2", "4–5", "6"], ans: 1 },
+      { id: "q12", q: "Mədd-ul-ivad hansı vəziyyətdə yaranır?", opts: ["Sondakı tənvin fəthədə vəqf", "Şəddədə", "İdğamda"], ans: 0 }
     ];
 
     let activeLessonId = 1;
+    let currentStudent = null;
+    let currentTicket = [];
     let examSelections = {};
 
     const readJson = (k, fb) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fb; } catch { return fb; } };
@@ -292,8 +250,22 @@
     const normName = (s) => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
     const esc = (s) => String(s || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
-    function getAllExamQuestions() {
-      return [...BASE_EXAM_QUESTIONS, ...readJson(STORAGE_KEYS.customQuestions, [])];
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function buildTicketForStudent(norm) {
+      const custom = readJson(STORAGE_KEYS.customQuestions, []);
+      const pool = [...QUESTION_POOL, ...custom];
+      const count = Math.min(QUESTIONS_PER_STUDENT, pool.length);
+      const indexed = pool.map((item, idx) => ({ item, score: hashString(`${norm}::${item.id || idx}`) }));
+      indexed.sort((a, b) => a.score - b.score);
+      return indexed.slice(0, count).map(x => x.item);
     }
 
     function updateProgress() {
@@ -354,21 +326,7 @@
       }
     }
 
-    function renderExam() {
-      const qs = getAllExamQuestions();
-      document.getElementById("examCountTag").textContent = `${qs.length} sual`;
-      document.getElementById("examQuestionsBox").innerHTML = qs.map((item, qi) => `
-        <div class="sub-box">
-          <div style="font-weight:700;color:var(--gold);">${qi + 1}. ${esc(item.q)}</div>
-          <div class="opts">${item.opts.map((o, oi) => `<button type="button" class="opt-btn ${examSelections[qi] === oi ? "selected" : ""}" onclick="pickExam(${qi}, ${oi})">${esc(o)}</button>`).join("")}</div>
-        </div>
-      `).join("");
-    }
-
-    function pickExam(qi, oi) { examSelections[qi] = oi; renderExam(); }
-    function clearExamSelection() { examSelections = {}; renderExam(); }
-
-    function submitExam() {
+    function startExam() {
       const name = document.getElementById("examStudentName").value.trim();
       const norm = normName(name);
       const notice = document.getElementById("examResultNotice");
@@ -379,127 +337,76 @@
         notice.textContent = "Bu ad və soyadla imtahanda artıq iştirak edilib. Təkrar iştirak mümkün deyil.";
         return;
       }
-      const qs = getAllExamQuestions();
-      if (Object.keys(examSelections).length < qs.length) { alert("Zəhmət olmasa, bütün sualları cavablandırın."); return; }
+      currentStudent = { name, norm };
+      currentTicket = buildTicketForStudent(norm);
+      examSelections = {};
+      notice.classList.add("hidden");
+      document.getElementById("examEntryBox").classList.add("hidden");
+      document.getElementById("examActiveBox").classList.remove("hidden");
+      document.getElementById("activeStudentBanner").textContent = `İştirakçı: ${name} — Fərdi biletiniz (${currentTicket.length} sual)`;
+      document.getElementById("examCountTag").textContent = `Fərdi bilet: ${currentTicket.length} sual`;
+      renderExamTicket();
+    }
+
+    function renderExamTicket() {
+      document.getElementById("examQuestionsBox").innerHTML = currentTicket.map((item, qi) => `
+        <div class="sub-box">
+          <div style="font-weight:700;color:var(--gold);">${qi + 1}. ${esc(item.q)}</div>
+          <div class="opts">${item.opts.map((o, oi) => `<button type="button" class="opt-btn ${examSelections[qi] === oi ? "selected" : ""}" onclick="pickExam(${qi}, ${oi})">${esc(o)}</button>`).join("")}</div>
+        </div>
+      `).join("");
+    }
+
+    function pickExam(qi, oi) { examSelections[qi] = oi; renderExamTicket(); }
+    function clearExamSelection() { examSelections = {}; renderExamTicket(); }
+
+    function submitExam() {
+      if (!currentStudent || !currentTicket.length) return;
+      if (Object.keys(examSelections).length < currentTicket.length) {
+        alert("Zəhmət olmasa, biletinizdəki bütün sualları cavablandırın.");
+        return;
+      }
       let correct = 0;
-      const summary = qs.map((item, i) => {
+      const summary = currentTicket.map((item, i) => {
         const picked = examSelections[i];
         const ok = picked === item.ans;
         if (ok) correct++;
-        return `${i + 1}:${picked + 1}(${ok ? "✓" : "✕"})`;
+        return `${item.id || "q" + (i + 1)}:${picked + 1}(${ok ? "✓" : "✕"})`;
       }).join(" ");
-      participants.push(norm);
-      writeJson(STORAGE_KEYS.participants, participants);
+
+      const participants = readJson(STORAGE_KEYS.participants, []);
+      if (!participants.includes(currentStudent.norm)) {
+        participants.push(currentStudent.norm);
+        writeJson(STORAGE_KEYS.participants, participants);
+      }
       const subs = readJson(STORAGE_KEYS.submissions, []);
       subs.unshift({
         id: String(Date.now()),
         time: new Date().toLocaleString("az-AZ"),
-        student: name,
-        student_norm: norm,
+        student: currentStudent.name,
+        student_norm: currentStudent.norm,
         correct,
-        total: qs.length,
-        score: correct * 10,
+        total: currentTicket.length,
+        score: Math.round((correct / currentTicket.length) * 100),
         summary
       });
       writeJson(STORAGE_KEYS.submissions, subs);
+
+      currentStudent = null;
+      currentTicket = [];
       examSelections = {};
       document.getElementById("examStudentName").value = "";
-      renderExam();
-      renderTeacherPanel();
+      document.getElementById("examActiveBox").classList.add("hidden");
+      document.getElementById("examEntryBox").classList.remove("hidden");
+      document.getElementById("examCountTag").textContent = `Fərdi bilet: ${QUESTIONS_PER_STUDENT} sual`;
+
+      const notice = document.getElementById("examResultNotice");
       notice.classList.remove("hidden");
       notice.textContent = "Cavablarınız qeydə alındı. Nəticə və bal yalnız rəhbərlik tərəfindən yoxlanılıb sizə bildiriləcək.";
     }
 
-    function toggleTeacherPanel() {
-      const panel = document.getElementById("teacherPanel");
-      const isHidden = panel.classList.contains("hidden");
-      if (isHidden) {
-        const pin = prompt("İdarəçi giriş kodu (ilk dəfə boş buraxa və ya öz kodunuzu yoxlaya bilərsiniz):");
-        if (pin === null) return;
-      }
-      panel.classList.toggle("hidden");
-      renderTeacherPanel();
-    }
-
-    function addCustomQuestion() {
-      const q = document.getElementById("newQText").value.trim();
-      const opts = [0, 1, 2, 3].map(i => document.getElementById(`newOpt${i}`).value.trim());
-      const ans = Number(document.getElementById("newAnsIdx").value);
-      if (!q || opts.some(o => !o)) { alert("Sual və 4 variantın hamısını doldurun."); return; }
-      const list = readJson(STORAGE_KEYS.customQuestions, []);
-      list.push({ q, opts, ans, custom: true });
-      writeJson(STORAGE_KEYS.customQuestions, list);
-      document.getElementById("newQText").value = "";
-      [0, 1, 2, 3].forEach(i => { document.getElementById(`newOpt${i}`).value = ""; });
-      renderExam();
-      renderTeacherPanel();
-    }
-
-    function deleteSubmission(id) {
-      const subs = readJson(STORAGE_KEYS.submissions, []);
-      const target = subs.find(s => s.id === id);
-      const next = subs.filter(s => s.id !== id);
-      writeJson(STORAGE_KEYS.submissions, next);
-      if (target?.student_norm) {
-        const p = readJson(STORAGE_KEYS.participants, []).filter(x => x !== target.student_norm);
-        writeJson(STORAGE_KEYS.participants, p);
-      }
-      renderTeacherPanel();
-    }
-
-    function renderTeacherPanel() {
-      const custom = readJson(STORAGE_KEYS.customQuestions, []);
-      document.getElementById("customQList").textContent = custom.length
-        ? `Əlavə edilmiş suallar: ${custom.map((c, i) => `${i + 1}. ${c.q}`).join(" | ")}`
-        : "Hələ əlavə sual yoxdur.";
-      const subs = readJson(STORAGE_KEYS.submissions, []);
-      document.getElementById("submissionsBody").innerHTML = subs.length
-        ? subs.map(s => `<tr><td>${esc(s.time)}</td><td>${esc(s.student)}</td><td>${s.correct}/${s.total}</td><td><strong>${s.score}</strong></td><td>${esc(s.summary)}</td><td><button type="button" class="mini-btn" onclick="deleteSubmission('${s.id}')">Sil</button></td></tr>`).join("")
-        : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">Hələ imtahan nəticəsi yoxdur.</td></tr>`;
-    }
-
-    function exportJsonBackup() {
-      const payload = {
-        submissions: readJson(STORAGE_KEYS.submissions, []),
-        participants: readJson(STORAGE_KEYS.participants, []),
-        customQuestions: readJson(STORAGE_KEYS.customQuestions, [])
-      };
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
-      a.download = "tecvid-ehtiyat.json";
-      a.click();
-    }
-
-    function importJsonBackup(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const r = new FileReader();
-      r.onload = () => {
-        try {
-          const d = JSON.parse(String(r.result || "{}"));
-          if (Array.isArray(d.submissions)) writeJson(STORAGE_KEYS.submissions, d.submissions);
-          if (Array.isArray(d.participants)) writeJson(STORAGE_KEYS.participants, d.participants);
-          if (Array.isArray(d.customQuestions)) writeJson(STORAGE_KEYS.customQuestions, d.customQuestions);
-          renderExam();
-          renderTeacherPanel();
-        } catch { alert("JSON faylı oxuna bilmədi."); }
-      };
-      r.readAsText(file, "utf-8");
-    }
-
-    function exportCsv() {
-      const subs = readJson(STORAGE_KEYS.submissions, []);
-      const rows = [["Vaxt", "Istirakci", "Dogru", "Cemi", "Bal", "Xulase"], ...subs.map(s => [s.time, s.student, s.correct, s.total, s.score, s.summary])];
-      const csv = rows.map(r => r.map(v => `"${String(v).replaceAll('"', '""')}"`).join(",")).join("\n");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-      a.download = "tecvid-netice.csv";
-      a.click();
-    }
-
     updateProgress();
     renderNav();
-    renderExam();
   </script>
 </body>
 </html>
