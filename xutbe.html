@@ -21,7 +21,7 @@
       --text: #f7efe2;
       --muted: #b9a892;
       --xutbe-body-size: 1.02rem;
-      --arabic-base-size: 1.3rem;
+      --arabic-base-size: 1.38rem;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -85,22 +85,22 @@
     }
     .az-para {
       direction: ltr; unicode-bidi: isolate; text-align: left;
-      font-size: var(--xutbe-body-size); line-height: 1.65; margin: 8px 0; white-space: pre-line;
+      font-size: var(--xutbe-body-size); line-height: 1.68; margin: 10px 0; white-space: pre-line;
     }
     .bilingual-qrafa {
       background: rgba(230, 195, 140, 0.06); border: 1px solid rgba(230, 195, 140, 0.24);
-      border-radius: 12px; padding: 14px 16px; margin: 12px 0;
+      border-radius: 12px; padding: 14px 16px; margin: 14px 0;
     }
     .arabic-box {
-      direction: rtl; unicode-bidi: isolate; text-align: center;
+      direction: rtl; unicode-bidi: isolate; text-align: right;
       font-family: "Geeza Pro", "Al Nile", "Damascus", "Traditional Arabic", "Amiri", "Noto Naskh Arabic", serif;
       font-size: calc(var(--arabic-base-size) * (var(--xutbe-body-size) / 1.02rem));
-      line-height: 1.75; color: #ffe7b8; padding-bottom: 10px; margin-bottom: 10px;
+      line-height: 1.85; color: #ffe7b8; padding-bottom: 10px; margin-bottom: 10px;
       border-bottom: 1px dashed rgba(230, 195, 140, 0.25);
     }
     .qrafa-translation {
       direction: ltr; unicode-bidi: isolate; text-align: left;
-      font-size: var(--xutbe-body-size); line-height: 1.62; color: var(--text); white-space: pre-line;
+      font-size: var(--xutbe-body-size); line-height: 1.65; color: var(--text); white-space: pre-line;
     }
     .advice-box {
       margin-top: 20px; padding: 16px; border-radius: 12px;
@@ -138,6 +138,10 @@
     .admin-entry {
       background: #140f0b; border: 1px solid var(--border); border-radius: 12px;
       padding: 15px; margin-top: 10px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .admin-preview-excerpt {
+      color: var(--muted); font-size: 0.92rem; line-height: 1.5;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
     }
     .admin-entry-actions { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 8px; border-top: 1px dashed var(--border); }
     .btn-small {
@@ -218,7 +222,9 @@
   </div>
   <script>
     if ("caches" in window) {
-      caches.keys().then(keys => keys.forEach(k => caches.delete(k))).catch(() => {});
+      caches.keys().then(keys => {
+        keys.filter(k => /xutbe/i.test(k)).forEach(k => caches.delete(k));
+      }).catch(() => {});
     }
     const FIREBASE_API_KEY = "AIzaSyALW0hM-ObvvcWdfTELDHusDWwbjX9t5bA";
     const DB_URL = "https://resulullah-mescidi-default-rtdb.firebaseio.com";
@@ -255,6 +261,7 @@
       } catch {}
       document.documentElement.style.setProperty("--xutbe-body-size", `${xutbeBodyRem}rem`);
     }
+
     function loadSession() {
       try {
         const raw = sessionStorage.getItem(SESSION_KEY);
@@ -298,6 +305,7 @@
         return adminSession.idToken;
       } catch { return null; }
     }
+
     function escapeHtml(str) {
       return String(str || "")
         .replaceAll("&", "&amp;")
@@ -309,100 +317,59 @@
     function hasArabicChars(str) {
       return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(str || "");
     }
-    function splitTranslationAndCommentary(textBlock) {
-      const normalized = String(textBlock || "").replace(/\r\n?/g, "\n").trim();
-      if (!normalized) return { translation: "", commentary: "" };
-      if (/^tərcümə\s*:/i.test(normalized)) {
-        const openQuotes = ['"', '«', '„', '“', '”', "'"];
-        const closeQuotes = ['"', '»', '“', '”', "'"];
-        let inQuote = false, quoteChar = "", inParen = false, sawContent = false, splitIndex = -1;
-        const colonIdx = normalized.indexOf(":");
-        for (let i = colonIdx + 1; i < normalized.length; i++) {
-          const ch = normalized[i];
-          if (!sawContent && /\s/.test(ch)) continue;
-          if (!sawContent) {
-            sawContent = true;
-            if (openQuotes.includes(ch)) { inQuote = true; quoteChar = ch; continue; }
-          }
-          if (inQuote) {
-            if (closeQuotes.includes(ch) && (ch !== "'" || quoteChar === "'")) {
-              inQuote = false;
-              let j = i + 1;
-              while (j < normalized.length && normalized[j] === " ") j++;
-              if (normalized[j] === "(") {
-                const closeP = normalized.indexOf(")", j);
-                if (closeP !== -1) j = closeP + 1;
-              }
-              if (normalized[j] === ".") j++;
-              splitIndex = j;
-              break;
-            }
-            continue;
-          }
-          if (ch === "(") inParen = true;
-          else if (ch === ")") inParen = false;
-          if (!inParen && (ch === "." || ch === "!" || ch === "?" || ch === "\n")) {
-            let j = i + 1;
-            while (j < normalized.length && normalized[j] === " ") j++;
-            if (normalized[j] === "(") {
-              const closeP = normalized.indexOf(")", j);
-              if (closeP !== -1) { j = closeP + 1; if (normalized[j] === ".") j++; }
-            }
-            splitIndex = j;
-            break;
-          }
-        }
-        if (splitIndex > 0) {
-          return { translation: normalized.slice(0, splitIndex).trim(), commentary: normalized.slice(splitIndex).trim() };
-        }
-      }
-      const lines = normalized.split("\n");
-      const transLines = [], commentLines = [];
-      let inCommentary = false;
-      lines.forEach((line, idx) => {
-        const trimmed = line.trim();
-        if (!trimmed) {
-          if (transLines.length > 0 && idx < lines.length - 1) inCommentary = true;
-          return;
-        }
-        if (!inCommentary && transLines.length > 0 && /^(\d+[\.)]|[IVX]+\.)\s+/.test(trimmed)) inCommentary = true;
-        if (inCommentary) commentLines.push(trimmed);
-        else transLines.push(trimmed);
-      });
-      return { translation: transLines.join("\n").trim(), commentary: commentLines.join("\n").trim() };
+    function isTranslationLine(str) {
+      return /^(tərcümə|məna|mənası)\s*:/i.test(String(str || "").trim());
     }
     function formatRichText(rawText) {
       const normalized = String(rawText || "").replace(/\r\n?/g, "\n").trim();
       if (!normalized) return "";
-      const pieces = normalized.split(/(«[^»]*»|[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+(?:\s+[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+)*)/g);
-      let html = "", pendingArabic = null;
-      function flushPendingArabic(rawAfterText = "") {
-        if (!pendingArabic) return;
-        const { translation, commentary } = splitTranslationAndCommentary(rawAfterText);
-        html += `
-          <div class="bilingual-qrafa">
-            <div class="arabic-box" dir="rtl" lang="ar">${escapeHtml(pendingArabic)}</div>
-            ${translation ? `<div class="qrafa-translation">${escapeHtml(translation)}</div>` : ""}
-          </div>
-        `;
-        if (commentary) html += `<div class="az-para">${escapeHtml(commentary)}</div>`;
-        pendingArabic = null;
-      }
-      pieces.forEach(part => {
-        const trimmed = (part || "").trim();
-        if (!trimmed) return;
-        if (hasArabicChars(trimmed)) {
-          if (pendingArabic) flushPendingArabic("");
-          pendingArabic = trimmed.replace(/^«+|»+$/g, "").trim();
-        } else if (pendingArabic) {
-          flushPendingArabic(part);
-        } else {
-          html += `<div class="az-para">${escapeHtml(trimmed)}</div>`;
+      const blocks = normalized.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
+      const arabicRegex = /([\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+(?:[\s\u064B-\u065F\u0670]+[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+)*)/g;
+
+      return blocks.map(block => {
+        const arabicMatches = [...block.matchAll(arabicRegex)].map(m => m[0].trim()).filter(Boolean);
+        if (!arabicMatches.length) {
+          return `<div class="az-para">${escapeHtml(block)}</div>`;
         }
-      });
-      if (pendingArabic) flushPendingArabic("");
-      return html;
+
+        const arabicText = arabicMatches.join(" ");
+        const remainder = block
+          .replace(arabicRegex, " ")
+          .replace(/«|»/g, " ")
+          .replace(/\s*\n\s*/g, "\n")
+          .replace(/[ \t]+/g, " ")
+          .trim();
+
+        const lines = remainder.split("\n").map(l => l.trim()).filter(Boolean);
+        const transLines = [];
+        const bodyLines = [];
+
+        lines.forEach((line, idx) => {
+          if (idx === 0 && isTranslationLine(line)) {
+            transLines.push(line);
+          } else if (transLines.length > 0 && idx === 1 && !isTranslationLine(line) && line.length < 180 && !/^(sonra|bu cümə|əziz|təqva|lakin|amma)\b/i.test(line)) {
+            transLines.push(line);
+          } else {
+            bodyLines.push(line);
+          }
+        });
+
+        const hasBoxContent = arabicText || transLines.length;
+        const boxHtml = hasBoxContent ? `
+          <div class="bilingual-qrafa">
+            <div class="arabic-box" dir="rtl" lang="ar">${escapeHtml(arabicText)}</div>
+            ${transLines.length ? `<div class="qrafa-translation">${escapeHtml(transLines.join(" "))}</div>` : ""}
+          </div>
+        ` : "";
+
+        const bodyHtml = bodyLines.length
+          ? `<div class="az-para">${escapeHtml(bodyLines.join("\n"))}</div>`
+          : "";
+
+        return boxHtml + bodyHtml;
+      }).join("");
     }
+
     function showLoginErr(text) {
       const el = document.getElementById("loginErr");
       el.textContent = text; el.classList.remove("hidden");
@@ -418,6 +385,7 @@
       const errEl = document.getElementById("adminErrMsg");
       errEl.textContent = text; errEl.classList.remove("hidden");
     }
+
     function normalizeList(raw) {
       const arr = Array.isArray(raw)
         ? raw
@@ -434,6 +402,7 @@
         }));
     }
     function sortNewestFirst(list) { return [...list].sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0)); }
+
     function syncAuthUi() {
       const isLogged = Boolean(adminSession && Date.now() < Number(adminSession.expiresAt));
       document.getElementById("loginStep").classList.toggle("hidden", isLogged);
@@ -444,6 +413,7 @@
         renderAdminList();
       }
     }
+
     async function loadKhutbahs() {
       try {
         const res = await fetch(`${DB_URL}/xutbeler.json?_t=${Date.now()}`, { cache: "no-store" });
@@ -468,36 +438,59 @@
       khutbahList = structuredClone(defaultKhutbahs);
       renderList();
     }
-    async function saveKhutbahsToDb() {
+
+    async function sendDbRequest(path, method, bodyObj = null) {
       let token = await getValidIdToken(false);
       syncAuthUi();
+      const buildInit = (tok) => {
+        const init = { method, headers: {} };
+        if (bodyObj !== null) {
+          init.headers["Content-Type"] = "application/json";
+          init.body = JSON.stringify(bodyObj);
+        }
+        return { url: `${DB_URL}/${path}.json${tok ? `?auth=${encodeURIComponent(tok)}` : ""}`, init };
+      };
+      let { url, init } = buildInit(token);
+      let res = await fetch(url, init);
+      if (res.status === 401 && token) {
+        token = await getValidIdToken(true);
+        ({ url, init } = buildInit(token));
+        res = await fetch(url, init);
+      }
+      if (!res.ok) {
+        let fbErr = "";
+        try { const errJson = await res.json(); fbErr = errJson?.error ? ` (${errJson.error})` : ""; } catch {}
+        throw new Error(`[${res.status}]${fbErr}`);
+      }
+      return res;
+    }
+
+    async function upsertKhutbahInDb(entry) {
       try {
-        const authQuery = token ? `?auth=${encodeURIComponent(token)}` : "";
-        let res = await fetch(`${DB_URL}/xutbeler.json${authQuery}`, {
-          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(khutbahList)
-        });
-        if (res.status === 401 && token) {
-          token = await getValidIdToken(true);
-          const retryQuery = token ? `?auth=${encodeURIComponent(token)}` : "";
-          res = await fetch(`${DB_URL}/xutbeler.json${retryQuery}`, {
-            method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(khutbahList)
-          });
-        }
-        if (!res.ok) {
-          let fbErr = "";
-          try { const errJson = await res.json(); fbErr = errJson?.error ? ` (${errJson.error})` : ""; } catch {}
-          showAdminErrMsg(`Bazaya yazma zamanı xəta baş verdi [${res.status}]${fbErr}. Firebase qaydalarını yoxlayın.`);
-          return false;
-        }
+        await sendDbRequest(`xutbeler/${encodeURIComponent(entry.id)}`, "PATCH", entry);
         localStorage.setItem(LOCAL_KEY, JSON.stringify(khutbahList));
         renderList();
         renderAdminList();
         return true;
       } catch (e) {
-        showAdminErrMsg(`Şəbəkə və ya Firebase bağlantısında xəta baş verdi: ${e?.message || ""}`);
+        showAdminErrMsg(`Bazaya yazma zamanı xəta baş verdi ${e?.message || ""}. Firebase qaydalarını yoxlayın.`);
         return false;
       }
     }
+
+    async function deleteKhutbahFromDb(id) {
+      try {
+        await sendDbRequest(`xutbeler/${encodeURIComponent(id)}`, "DELETE");
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(khutbahList));
+        renderList();
+        renderAdminList();
+        return true;
+      } catch (e) {
+        showAdminErrMsg(`Bazadan silmə zamanı xəta baş verdi ${e?.message || ""}. Firebase qaydalarını yoxlayın.`);
+        return false;
+      }
+    }
+
     function renderList() {
       const container = document.getElementById("khutbahList");
       container.innerHTML = "";
@@ -523,6 +516,7 @@
         container.appendChild(card);
       });
     }
+
     async function toggleAdminBox() {
       const box = document.getElementById("adminBox");
       const willOpen = box.classList.contains("hidden");
@@ -579,19 +573,23 @@
       }
       const prevList = structuredClone(khutbahList);
       const prevEditingId = editingId;
+      const existing = editingId ? khutbahList.find(x => x.id === editingId) : null;
       const entry = {
         id: editingId || ("k_" + Date.now().toString(36)),
         title: title || "Həftəlik Cümə Xütbəsinin Xülasəsi",
-        date, summary, advice, ts: Date.now()
+        date,
+        summary,
+        advice,
+        ts: existing ? (existing.ts || Date.now()) : Date.now()
       };
       if (editingId) {
         const idx = khutbahList.findIndex(x => x.id === editingId);
-        if (idx >= 0) { entry.ts = khutbahList[idx].ts || Date.now(); khutbahList[idx] = entry; }
+        if (idx >= 0) khutbahList[idx] = entry;
         else khutbahList.push(entry);
       } else {
         khutbahList.push(entry);
       }
-      const ok = await saveKhutbahsToDb();
+      const ok = await upsertKhutbahInDb(entry);
       if (ok) { clearKhutbahForm(); showAdminMsg("✓ Məlumat yadda saxlanıldı."); }
       else { khutbahList = prevList; editingId = prevEditingId; }
     }
@@ -609,7 +607,7 @@
       if (!confirm("Bu qeydi siyahıdan silmək istəyirsiniz?")) return;
       const prevList = structuredClone(khutbahList);
       khutbahList = khutbahList.filter(x => x.id !== id);
-      const ok = await saveKhutbahsToDb();
+      const ok = await deleteKhutbahFromDb(id);
       if (ok) { if (editingId === id) clearKhutbahForm(); showAdminMsg("✓ Qeyd silindi."); }
       else { khutbahList = prevList; }
     }
@@ -619,12 +617,12 @@
       sortNewestFirst(khutbahList).forEach(item => {
         const row = document.createElement("div");
         row.className = "admin-entry";
+        const previewText = [item.summary, item.advice ? `Tövsiyə: ${item.advice}` : ""].filter(Boolean).join(" — ");
         row.innerHTML = `
           <div class="admin-entry-content">
             <strong style="color:var(--gold);">${escapeHtml(item.title)}</strong>
             ${item.date ? `<span style="color:var(--muted); margin-left:6px;">(${escapeHtml(item.date)})</span>` : ""}
-            ${item.summary ? `<div style="color:var(--muted); margin-top:6px;">${formatRichText(item.summary)}</div>` : ""}
-            ${item.advice ? `<div style="color:#f3e5c8; margin-top:6px;"><strong>Tövsiyə:</strong>${formatRichText(item.advice)}</div>` : ""}
+            ${previewText ? `<div class="admin-preview-excerpt" style="margin-top:6px;">${escapeHtml(previewText)}</div>` : ""}
           </div>
           <div class="admin-entry-actions">
             <button type="button" class="btn-small" onclick="editKhutbahItem('${escapeHtml(item.id)}')">Dəyiş</button>
@@ -634,6 +632,7 @@
         box.appendChild(row);
       });
     }
+
     Object.assign(window, {
       changeXutbeFontSize, resetXutbeFontSize, toggleAdminBox,
       loginAdmin, logoutAdmin, saveKhutbahItem, clearKhutbahForm,
