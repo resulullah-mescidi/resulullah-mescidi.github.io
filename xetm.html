@@ -18,11 +18,7 @@
       --taken: #8a6428;
       --xetm-body-size: 1rem;
     }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
       background: radial-gradient(circle at top, #15382b 0%, var(--bg) 68%);
@@ -32,10 +28,7 @@
       font-size: 17px;
       line-height: 1.55;
     }
-    .container {
-      max-width: 860px;
-      margin: 0 auto;
-    }
+    .container { max-width: 860px; margin: 0 auto; }
     .top-bar {
       display: flex;
       justify-content: space-between;
@@ -79,28 +72,10 @@
       text-transform: uppercase;
       margin-bottom: 8px;
     }
-    h1 {
-      text-align: center;
-      font-size: 1.7rem;
-      color: var(--gold);
-      margin-bottom: 6px;
-    }
-    h2 {
-      font-size: 1.28rem;
-      color: var(--gold);
-      margin-bottom: 10px;
-    }
-    h3 {
-      font-size: 1.1rem;
-      color: var(--gold);
-      margin-bottom: 8px;
-    }
-    .subtitle {
-      text-align: center;
-      color: var(--muted);
-      font-size: 1rem;
-      margin-bottom: 14px;
-    }
+    h1 { text-align: center; font-size: 1.7rem; color: var(--gold); margin-bottom: 6px; }
+    h2 { font-size: 1.28rem; color: var(--gold); margin-bottom: 10px; }
+    h3 { font-size: 1.1rem; color: var(--gold); margin-bottom: 8px; }
+    .subtitle { text-align: center; color: var(--muted); font-size: 1rem; margin-bottom: 14px; }
     .size-toolbar {
       display: flex;
       justify-content: space-between;
@@ -114,15 +89,8 @@
       margin-bottom: 14px;
       font-size: 0.94rem;
     }
-    .size-label {
-      color: var(--gold);
-      font-weight: 600;
-    }
-    .size-btns {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .size-label { color: var(--gold); font-weight: 600; }
+    .size-btns { display: flex; gap: 8px; flex-wrap: wrap; }
     .size-btn {
       background: var(--card);
       color: var(--gold);
@@ -134,16 +102,8 @@
       cursor: pointer;
       transition: 0.2s;
     }
-    .size-btn:hover {
-      border-color: var(--gold);
-      background: rgba(235, 208, 162, 0.14);
-    }
-    .khatm-tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
+    .size-btn:hover { border-color: var(--gold); background: rgba(235, 208, 162, 0.14); }
+    .khatm-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .khatm-tab {
       background: var(--card-2);
       color: var(--muted);
@@ -176,35 +136,12 @@
       margin-bottom: 8px;
       text-align: center;
     }
-    .deceased-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 10px;
-    }
-    .deceased-card {
-      background: #0b1c15;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 13px 15px;
-    }
-    .deceased-card.expired {
-      border-color: rgba(255, 130, 118, 0.45);
-      background: rgba(158, 59, 51, 0.12);
-    }
-    .deceased-name {
-      color: var(--gold);
-      font-weight: 700;
-      font-size: calc(var(--xetm-body-size) + 0.08rem);
-      margin-bottom: 6px;
-    }
-    .deadline-text {
-      font-size: calc(var(--xetm-body-size) - 0.04rem);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    .deadline-text strong {
-      color: var(--gold-soft);
-    }
+    .deceased-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+    .deceased-card { background: #0b1c15; border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px; }
+    .deceased-card.expired { border-color: rgba(255, 130, 118, 0.45); background: rgba(158, 59, 51, 0.12); }
+    .deceased-name { color: var(--gold); font-weight: 700; font-size: calc(var(--xetm-body-size) + 0.08rem); margin-bottom: 6px; }
+    .deadline-text { font-size: calc(var(--xetm-body-size) - 0.04rem); color: var(--text); line-height: 1.5; }
+    .deadline-text strong { color: var(--gold-soft); }
     .expired-badge {
       display: inline-block;
       margin-top: 6px;
@@ -215,70 +152,17 @@
       border-radius: 999px;
       padding: 2px 9px;
     }
-    .progress-wrap {
-      margin-bottom: 16px;
-    }
-    .progress-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.92rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    .progress-bar-bg {
-      width: 100%;
-      height: 11px;
-      background: #091812;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .progress-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #2e7d5b, #ebd0a2);
-      transition: width 0.25s ease;
-    }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .stat-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 13px 10px;
-      text-align: center;
-    }
-    .stat-label {
-      font-size: 0.8rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      margin-bottom: 4px;
-    }
-    .stat-val {
-      font-size: 1.18rem;
-      font-weight: 700;
-      color: var(--gold);
-    }
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    label {
-      display: block;
-      font-size: 0.98rem;
-      color: var(--gold);
-      margin-bottom: 5px;
-      margin-top: 10px;
-    }
-    input[type="text"],
-    input[type="email"],
-    input[type="password"],
-    select {
+    .progress-wrap { margin-bottom: 16px; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 0.92rem; color: var(--muted); margin-bottom: 6px; }
+    .progress-bar-bg { width: 100%; height: 11px; background: #091812; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2e7d5b, #ebd0a2); transition: width 0.25s ease; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .stat-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 13px 10px; text-align: center; }
+    .stat-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+    .stat-val { font-size: 1.18rem; font-weight: 700; color: var(--gold); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    label { display: block; font-size: 0.98rem; color: var(--gold); margin-bottom: 5px; margin-top: 10px; }
+    input[type="text"], input[type="email"], input[type="password"], select {
       width: 100%;
       background: #091812;
       border: 1px solid var(--border);
@@ -288,23 +172,9 @@
       font-size: 1rem;
       font-family: inherit;
     }
-    input:focus,
-    select:focus {
-      outline: none;
-      border-color: var(--gold);
-    }
-    .toolbar-row {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
-      margin-top: 12px;
-    }
-    .toolbar-row input[type="text"] {
-      flex: 1;
-      min-width: 190px;
-      margin-top: 0;
-    }
+    input:focus, select:focus { outline: none; border-color: var(--gold); }
+    .toolbar-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+    .toolbar-row input[type="text"] { flex: 1; min-width: 190px; margin-top: 0; }
     .filter-check {
       display: flex;
       align-items: center;
@@ -318,12 +188,7 @@
       cursor: pointer;
       user-select: none;
     }
-    .juz-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-      gap: 11px;
-      margin-top: 16px;
-    }
+    .juz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 11px; margin-top: 16px; }
     .juz-card {
       background: var(--card-2);
       border: 1px solid var(--border);
@@ -335,19 +200,9 @@
       justify-content: space-between;
       gap: 7px;
     }
-    .juz-card.taken {
-      border-color: rgba(235, 208, 162, 0.55);
-      background: rgba(138, 100, 40, 0.24);
-    }
-    .juz-card.done {
-      border-color: rgba(88, 214, 157, 0.65);
-      background: rgba(46, 125, 91, 0.34);
-    }
-    .juz-num {
-      font-weight: 700;
-      color: var(--gold);
-      font-size: calc(var(--xetm-body-size) + 0.1rem);
-    }
+    .juz-card.taken { border-color: rgba(235, 208, 162, 0.55); background: rgba(138, 100, 40, 0.24); }
+    .juz-card.done { border-color: rgba(88, 214, 157, 0.65); background: rgba(46, 125, 91, 0.34); }
+    .juz-num { font-weight: 700; color: var(--gold); font-size: calc(var(--xetm-body-size) + 0.1rem); }
     .juz-range {
       font-size: calc(var(--xetm-body-size) - 0.18rem);
       color: var(--muted);
@@ -357,13 +212,7 @@
       border-radius: 7px;
       padding: 5px 7px;
     }
-    .juz-holder {
-      font-size: calc(var(--xetm-body-size) - 0.08rem);
-      color: var(--text);
-      min-height: 2.3em;
-      word-break: break-word;
-      line-height: 1.45;
-    }
+    .juz-holder { font-size: calc(var(--xetm-body-size) - 0.08rem); color: var(--text); min-height: 2.3em; word-break: break-word; line-height: 1.45; }
     .juz-dedication-tag {
       font-size: calc(var(--xetm-body-size) - 0.16rem);
       color: var(--gold-soft);
@@ -374,71 +223,23 @@
       word-break: break-word;
       line-height: 1.4;
     }
-    .juz-free {
-      font-size: calc(var(--xetm-body-size) - 0.08rem);
-      color: var(--muted);
-      min-height: 2.3em;
-    }
-    .btn {
-      border: none;
-      border-radius: 8px;
-      padding: 8px 11px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-take {
-      background: linear-gradient(135deg, #ebd0a2, #c89d5e);
-      color: #0d1d16;
-    }
-    .btn-done {
-      background: rgba(46, 125, 91, 0.45);
-      color: #b7f7da;
-      border: 1px solid rgba(88, 214, 157, 0.55);
-    }
-    .btn-secondary {
-      background: var(--card-2);
-      color: var(--gold);
-      border: 1px solid var(--border);
-      padding: 11px 15px;
+    .juz-free { font-size: calc(var(--xetm-body-size) - 0.08rem); color: var(--muted); min-height: 2.3em; }
+    .btn { border: none; border-radius: 8px; padding: 8px 11px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+    .btn-take { background: linear-gradient(135deg, #ebd0a2, #c89d5e); color: #0d1d16; }
+    .btn-done { background: rgba(46, 125, 91, 0.45); color: #b7f7da; border: 1px solid rgba(88, 214, 157, 0.55); }
+    .btn-secondary, .btn-danger {
       border-radius: 10px;
+      padding: 11px 15px;
       cursor: pointer;
       margin-top: 10px;
       font-size: 0.95rem;
       font-weight: 600;
     }
-    .btn-secondary:hover {
-      border-color: var(--gold);
-    }
-    .btn-danger {
-      background: rgba(158, 59, 51, 0.28);
-      color: #ffb4ac;
-      border: 1px solid rgba(255, 130, 118, 0.4);
-      padding: 11px 15px;
-      border-radius: 10px;
-      cursor: pointer;
-      margin-top: 10px;
-      font-size: 0.95rem;
-      font-weight: 600;
-    }
-    .btn-small {
-      background: var(--card-2);
-      color: var(--gold);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 6px 10px;
-      font-size: 0.86rem;
-      cursor: pointer;
-    }
-    .btn-small-del {
-      background: rgba(158, 59, 51, 0.22);
-      color: #ffb4ac;
-      border: 1px solid rgba(255, 130, 118, 0.35);
-      border-radius: 7px;
-      padding: 6px 10px;
-      font-size: 0.86rem;
-      cursor: pointer;
-    }
+    .btn-secondary { background: var(--card-2); color: var(--gold); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--gold); }
+    .btn-danger { background: rgba(158, 59, 51, 0.28); color: #ffb4ac; border: 1px solid rgba(255, 130, 118, 0.4); }
+    .btn-small { background: var(--card-2); color: var(--gold); border: 1px solid var(--border); border-radius: 7px; padding: 6px 10px; font-size: 0.86rem; cursor: pointer; }
+    .btn-small-del { background: rgba(158, 59, 51, 0.22); color: #ffb4ac; border: 1px solid rgba(255, 130, 118, 0.35); border-radius: 7px; padding: 6px 10px; font-size: 0.86rem; cursor: pointer; }
     .admin-deceased-item {
       background: #0b1c15;
       border: 1px solid var(--border);
@@ -450,9 +251,7 @@
       align-items: flex-start;
       gap: 10px;
     }
-    .admin-deceased-item.expired {
-      border-color: rgba(255, 130, 118, 0.45);
-    }
+    .admin-deceased-item.expired { border-color: rgba(255, 130, 118, 0.45); }
     .admin-status-bar {
       display: flex;
       justify-content: space-between;
@@ -466,16 +265,8 @@
       margin-bottom: 14px;
       font-size: 0.94rem;
     }
-    .msg-err {
-      color: #ff9c92;
-      font-size: 0.95rem;
-      margin-top: 8px;
-    }
-    .msg-ok {
-      color: #7ee0b3;
-      font-size: 0.95rem;
-      margin-top: 8px;
-    }
+    .msg-err { color: #ff9c92; font-size: 0.95rem; margin-top: 8px; }
+    .msg-ok { color: #7ee0b3; font-size: 0.95rem; margin-top: 8px; }
     .site-footer {
       text-align: center;
       margin-top: 22px;
@@ -485,22 +276,10 @@
       font-size: 0.9rem;
       line-height: 1.65;
     }
-    .site-footer .address-line {
-      color: var(--gold-soft);
-      font-size: 0.96rem;
-    }
-    .site-footer span {
-      color: var(--gold);
-      font-weight: 600;
-    }
-    .hidden {
-      display: none !important;
-    }
-    @media (max-width: 600px) {
-      .form-row {
-        grid-template-columns: 1fr;
-      }
-    }
+    .site-footer .address-line { color: var(--gold-soft); font-size: 0.96rem; }
+    .site-footer span { color: var(--gold); font-weight: 600; }
+    .hidden { display: none !important; }
+    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -536,18 +315,9 @@
         </div>
       </div>
       <div class="stats-grid">
-        <div class="stat-box">
-          <div class="stat-label">Götürülüb</div>
-          <div class="stat-val" id="statTaken">0 / 30</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Tamamlanıb</div>
-          <div class="stat-val" id="statDone">0 / 30</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Boş cüz</div>
-          <div class="stat-val" id="statFree">30</div>
-        </div>
+        <div class="stat-box"><div class="stat-label">Götürülüb</div><div class="stat-val" id="statTaken">0 / 30</div></div>
+        <div class="stat-box"><div class="stat-label">Tamamlanıb</div><div class="stat-val" id="statDone">0 / 30</div></div>
+        <div class="stat-box"><div class="stat-label">Boş cüz</div><div class="stat-val" id="statFree">30</div></div>
       </div>
       <div class="form-row">
         <div>
@@ -600,7 +370,7 @@
             <input type="text" id="deceasedNameInput" placeholder="Məsələn: Mərhum Hacı İlham Hüseyn oğlunun ruhuna" />
           </div>
           <div>
-            <label for="deadlineInput">Xətm olunma tarixi (GG.AA.İİİİ)</label>
+            <label for="deadlineInput">Xətm olunma tarixi (GG.AA.İİİİ, / və ya -)</label>
             <input type="text" id="deadlineInput" placeholder="Məsələn: 16.12.2026" />
           </div>
         </div>
@@ -627,23 +397,14 @@
     function applyXetmFontSize(val) {
       xetmBodyRem = Math.min(1.65, Math.max(0.85, Number(val.toFixed(2))));
       document.documentElement.style.setProperty("--xetm-body-size", `${xetmBodyRem}rem`);
-      try {
-        localStorage.setItem(XETM_FONT_SIZE_KEY, String(xetmBodyRem));
-      } catch {}
+      try { localStorage.setItem(XETM_FONT_SIZE_KEY, String(xetmBodyRem)); } catch {}
     }
-    function changeXetmFontSize(delta) {
-      applyXetmFontSize(xetmBodyRem + delta);
-    }
-    function resetXetmFontSize() {
-      applyXetmFontSize(1.0);
-    }
+    function changeXetmFontSize(delta) { applyXetmFontSize(xetmBodyRem + delta); }
+    function resetXetmFontSize() { applyXetmFontSize(1.0); }
     function loadXetmFontSize() {
       try {
-        const raw = localStorage.getItem(XETM_FONT_SIZE_KEY);
-        const num = Number(raw);
-        if (num >= 0.85 && num <= 1.65) {
-          xetmBodyRem = num;
-        }
+        const num = Number(localStorage.getItem(XETM_FONT_SIZE_KEY));
+        if (num >= 0.85 && num <= 1.65) xetmBodyRem = num;
       } catch {}
       document.documentElement.style.setProperty("--xetm-body-size", `${xetmBodyRem}rem`);
     }
@@ -659,60 +420,32 @@
     loadXetmFontSize();
     if (window.parent && window.parent !== window) {
       const link = document.getElementById("backNavLink");
-      if (link) {
-        link.textContent = "← Qurani-Kərimə qayıt";
-        link.href = "./quran.html";
-      }
+      if (link) { link.textContent = "← Qurani-Kərimə qayıt"; link.href = "./quran.html"; }
     }
   </script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
     const ADMIN_EMAIL = "rasulullah2014@gmail.com";
     const LOCAL_KEY = "maarif_xetm_v2";
     const LEGACY_KEY = "maarif_xetm_v1";
     const GENERAL_INTENTION = "Ümumi mərhum və mərhumələrin ruhuna";
     const JUZ_RANGES = {
-      1: "Fatihə (1):1 – Bəqərə (2):141",
-      2: "Bəqərə (2):142 – Bəqərə (2):252",
-      3: "Bəqərə (2):253 – Ali-İmran (3):92",
-      4: "Ali-İmran (3):93 – Nisa (4):23",
-      5: "Nisa (4):24 – Nisa (4):147",
-      6: "Nisa (4):148 – Maidə (5):81",
-      7: "Maidə (5):82 – Ənam (6):110",
-      8: "Ənam (6):111 – Əraf (7):87",
-      9: "Əraf (7):88 – Ənfal (8):40",
-      10: "Ənfal (8):41 – Tövbə (9):92",
-      11: "Tövbə (9):93 – Hud (11):5",
-      12: "Hud (11):6 – Yusif (12):52",
-      13: "Yusif (12):53 – İbrahim (14):52",
-      14: "Hicr (15):1 – Nəhl (16):128",
-      15: "İsra (17):1 – Kəhf (18):74",
-      16: "Kəhf (18):75 – Taha (20):135",
-      17: "Ənbiya (21):1 – Həcc (22):78",
-      18: "Müminun (23):1 – Furqan (25):20",
-      19: "Furqan (25):21 – Nəml (27):55",
-      20: "Nəml (27):56 – Ənkəbut (29):45",
-      21: "Ənkəbut (29):46 – Əhzab (33):30",
-      22: "Əhzab (33):31 – Yasin (36):27",
-      23: "Yasin (36):28 – Zumər (39):31",
-      24: "Zumər (39):32 – Fussilət (41):46",
-      25: "Fussilət (41):47 – Casiyə (45):37",
-      26: "Əhqaf (46):1 – Zariyat (51):30",
-      27: "Zariyat (51):31 – Hədid (57):29",
-      28: "Mücadilə (58):1 – Təhrim (66):12",
-      29: "Mülk (67):1 – Mursəlat (77):50",
-      30: "Nəbə (78):1 – Nas (114):6"
+      1: "Fatihə (1):1 – Bəqərə (2):141", 2: "Bəqərə (2):142 – Bəqərə (2):252", 3: "Bəqərə (2):253 – Ali-İmran (3):92",
+      4: "Ali-İmran (3):93 – Nisa (4):23", 5: "Nisa (4):24 – Nisa (4):147", 6: "Nisa (4):148 – Maidə (5):81",
+      7: "Maidə (5):82 – Ənam (6):110", 8: "Ənam (6):111 – Əraf (7):87", 9: "Əraf (7):88 – Ənfal (8):40",
+      10: "Ənfal (8):41 – Tövbə (9):92", 11: "Tövbə (9):93 – Hud (11):5", 12: "Hud (11):6 – Yusif (12):52",
+      13: "Yusif (12):53 – İbrahim (14):52", 14: "Hicr (15):1 – Nəhl (16):128", 15: "İsra (17):1 – Kəhf (18):74",
+      16: "Kəhf (18):75 – Taha (20):135", 17: "Ənbiya (21):1 – Həcc (22):78", 18: "Müminun (23):1 – Furqan (25):20",
+      19: "Furqan (25):21 – Nəml (27):55", 20: "Nəml (27):56 – Ənkəbut (29):45", 21: "Ənkəbut (29):46 – Əhzab (33):30",
+      22: "Əhzab (33):31 – Yasin (36):27", 23: "Yasin (36):28 – Zumər (39):31", 24: "Zumər (39):32 – Fussilət (41):46",
+      25: "Fussilət (41):47 – Casiyə (45):37", 26: "Əhqaf (46):1 – Zariyat (51):30", 27: "Zariyat (51):31 – Hədid (57):29",
+      28: "Mücadilə (58):1 – Təhrim (66):12", 29: "Mülk (67):1 – Mursəlat (77):50", 30: "Nəbə (78):1 – Nas (114):6"
     };
-    const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const firebaseConfig = {
-      apiKey: FIREBASE_API_KEY,
+      apiKey: "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0",
       authDomain: "resulullah-klub.firebaseapp.com",
       databaseURL: DB_URL,
       projectId: "resulullah-klub"
@@ -720,184 +453,73 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     let currentUser = null;
-    function isAuthorizedAdmin(user) {
-      return Boolean(
-        user &&
-        user.email &&
-        user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()
-      );
+
+    function cloneData(obj) {
+      if (typeof structuredClone === "function") return structuredClone(obj);
+      return JSON.parse(JSON.stringify(obj));
     }
-    function cleanWhitespace(str) {
-      return String(str || "")
-        .trim()
-        .replace(/\s+/g, " ");
-    }
+    const isAuthorizedAdmin = (user) => Boolean(user?.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+    const cleanWhitespace = (str) => String(str || "").trim().replace(/\s+/g, " ");
     function validateFullName(rawStr) {
       const cleaned = cleanWhitespace(rawStr);
-      if (!cleaned) {
-        return { ok: false, message: "Zəhmət olmasa ad və soyadınızı yazın." };
-      }
-      const parts = cleaned.split(" ").filter(p => p.length >= 2);
-      if (parts.length < 2) {
-        return {
-          ok: false,
-          message: "Təkcə ad yazmaq olmaz. Ad və soyadınızı tam daxil edin (məsələn: Mirkazım Kazımlı)."
-        };
+      if (!cleaned) return { ok: false, message: "Zəhmət olmasa ad və soyadınızı yazın." };
+      const parts = cleaned.split(" ").filter(Boolean);
+      if (parts.length < 2 || parts.every(p => p.length < 2)) {
+        return { ok: false, message: "Ad və soyadınızı tam daxil edin (məsələn: Mirkazım Kazımlı)." };
       }
       return { ok: true, value: cleaned };
     }
     function canonicalNameKey(str) {
-      const map = {
-        "ə": "e",
-        "ı": "i",
-        "ö": "o",
-        "ü": "u",
-        "ğ": "g",
-        "ş": "s",
-        "ç": "c"
-      };
-      return cleanWhitespace(str)
-        .toLocaleLowerCase("az")
-        .split("")
-        .map(ch => map[ch] || ch)
-        .join("")
-        .replace(/[^a-z0-9\s]/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
+      const map = { "ə": "e", "ı": "i", "ö": "o", "ü": "u", "ğ": "g", "ş": "s", "ç": "c" };
+      return cleanWhitespace(str).toLocaleLowerCase("az").split("").map(ch => map[ch] || ch).join("").replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim();
     }
     function sortedIdentitySignature(str) {
       const canon = canonicalNameKey(str);
-      if (!canon) return "";
-      return canon.split(" ").filter(Boolean).sort().join("|");
+      return canon ? canon.split(" ").filter(Boolean).sort().join("|") : "";
     }
     function parseDeadlineDate(str) {
-      const clean = String(str || "").trim();
-      const match = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/.exec(clean);
+      const match = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/.exec(String(str || "").trim());
       if (!match) return null;
-      const day = Number(match[1]);
-      const month = Number(match[2]);
-      const year = Number(match[3]);
+      const day = Number(match[1]), month = Number(match[2]), year = Number(match[3]);
       if (month < 1 || month > 12 || day < 1 || day > 31) return null;
       const dt = new Date(year, month - 1, day, 23, 59, 59, 999);
-      if (
-        dt.getFullYear() !== year ||
-        dt.getMonth() !== month - 1 ||
-        dt.getDate() !== day
-      ) {
-        return null;
-      }
-      return dt;
+      return (dt.getFullYear() === year && dt.getMonth() === month - 1 && dt.getDate() === day) ? dt : null;
     }
     function isExpiredDeadline(deadlineStr) {
       const dt = parseDeadlineDate(deadlineStr);
-      if (!dt) return false;
-      return dt.getTime() < Date.now();
+      return dt ? dt.getTime() < Date.now() : false;
     }
     function createDefaultKhatm(id = "xetm_1", title = "Xətm Lövhəsi (30 Cüz)") {
-      return {
-        id,
-        title,
-        deceased: [],
-        juz: {}
-      };
+      return { id, title, deceased: [], juz: {} };
     }
-    let appData = {
-      activeId: "xetm_1",
-      khatms: {
-        xetm_1: createDefaultKhatm("xetm_1", "Xətm Lövhəsi (30 Cüz)")
-      }
-    };
-    function getPersonDeadline(person) {
-      if (!person || typeof person !== "object") return "";
-      return String(person.deadline || person.fortiethDay || "").trim();
-    }
-    function normalizeDeceasedList(list) {
-      if (!Array.isArray(list)) return [];
-      return list.map(person => ({
-        id: person.id || ("d_" + Math.random().toString(36).slice(2, 8)),
-        name: String(person.name || "").trim(),
-        deadline: getPersonDeadline(person)
-      })).filter(p => p.name);
-    }
-    function showErr(text) {
-      const errEl = document.getElementById("errBox");
-      const okEl = document.getElementById("okBox");
-      okEl.classList.add("hidden");
-      errEl.textContent = text;
-      errEl.classList.remove("hidden");
-    }
-    function showOk(text) {
-      const errEl = document.getElementById("errBox");
-      const okEl = document.getElementById("okBox");
-      errEl.classList.add("hidden");
-      okEl.textContent = text;
-      okEl.classList.remove("hidden");
-    }
-    function clearMessages() {
-      document.getElementById("errBox").classList.add("hidden");
-      document.getElementById("okBox").classList.add("hidden");
-    }
-    function showLoginErr(text) {
-      const el = document.getElementById("loginErr");
-      el.textContent = text;
-      el.classList.remove("hidden");
-    }
-    function clearLoginErr() {
-      document.getElementById("loginErr").classList.add("hidden");
-    }
-    function showAdminMsg(text) {
-      const el = document.getElementById("adminMsg");
-      el.textContent = text;
-      el.classList.remove("hidden");
-    }
+    let appData = { activeId: "xetm_1", khatms: { xetm_1: createDefaultKhatm() } };
+    const getPersonDeadline = (p) => (p && typeof p === "object") ? String(p.deadline || p.fortiethDay || "").trim() : "";
+    const normalizeDeceasedList = (list) => Array.isArray(list) ? list.map(p => ({ id: p.id || ("d_" + Math.random().toString(36).slice(2, 8)), name: String(p.name || "").trim(), deadline: getPersonDeadline(p) })).filter(p => p.name) : [];
+    const escapeHtml = (str) => String(str || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+
+    function showErr(text) { document.getElementById("okBox").classList.add("hidden"); const el = document.getElementById("errBox"); el.textContent = text; el.classList.remove("hidden"); }
+    function showOk(text) { document.getElementById("errBox").classList.add("hidden"); const el = document.getElementById("okBox"); el.textContent = text; el.classList.remove("hidden"); }
+    function clearMessages() { document.getElementById("errBox").classList.add("hidden"); document.getElementById("okBox").classList.add("hidden"); }
+    function showLoginErr(text) { const el = document.getElementById("loginErr"); el.textContent = text; el.classList.remove("hidden"); }
+    function clearLoginErr() { document.getElementById("loginErr").classList.add("hidden"); }
+    function showAdminMsg(text) { const el = document.getElementById("adminMsg"); el.textContent = text; el.classList.remove("hidden"); }
+
     function normalizeAppData(raw) {
-      if (!raw || typeof raw !== "object") {
-        return {
-          activeId: "xetm_1",
-          khatms: { xetm_1: createDefaultKhatm() }
-        };
-      }
+      if (!raw || typeof raw !== "object") return { activeId: "xetm_1", khatms: { xetm_1: createDefaultKhatm() } };
       if (raw.khatms && typeof raw.khatms === "object" && Object.keys(raw.khatms).length > 0) {
         const khatms = {};
         for (const [k, v] of Object.entries(raw.khatms)) {
-          if (v && typeof v === "object") {
-            khatms[k] = {
-              id: k,
-              title: String(v.title || "Xətm Lövhəsi (30 Cüz)"),
-              deceased: normalizeDeceasedList(v.deceased),
-              juz: v.juz && typeof v.juz === "object" ? v.juz : {}
-            };
-          }
+          if (v && typeof v === "object") khatms[k] = { id: k, title: String(v.title || "Xətm Lövhəsi (30 Cüz)"), deceased: normalizeDeceasedList(v.deceased), juz: v.juz && typeof v.juz === "object" ? v.juz : {} };
         }
         const keys = Object.keys(khatms);
-        const activeId = keys.includes(raw.activeId) ? raw.activeId : keys[0];
-        return { activeId, khatms };
+        return { activeId: keys.includes(raw.activeId) ? raw.activeId : keys[0], khatms };
       }
-      const legacyDeceased = [];
-      if (raw.dedication && String(raw.dedication).trim() && String(raw.dedication).trim() !== GENERAL_INTENTION) {
-        legacyDeceased.push({
-          id: "d_legacy",
-          name: String(raw.dedication).trim(),
-          deadline: ""
-        });
-      }
-      return {
-        activeId: "xetm_1",
-        khatms: {
-          xetm_1: {
-            id: "xetm_1",
-            title: String(raw.title || "Xətm Lövhəsi (30 Cüz)"),
-            deceased: legacyDeceased,
-            juz: raw.juz && typeof raw.juz === "object" ? raw.juz : {}
-          }
-        }
-      };
+      const legacyDeceased = (raw.dedication && String(raw.dedication).trim() !== GENERAL_INTENTION) ? [{ id: "d_legacy", name: String(raw.dedication).trim(), deadline: "" }] : [];
+      return { activeId: "xetm_1", khatms: { xetm_1: { id: "xetm_1", title: String(raw.title || "Xətm Lövhəsi (30 Cüz)"), deceased: legacyDeceased, juz: raw.juz && typeof raw.juz === "object" ? raw.juz : {} } } };
     }
     function getActiveKhatm() {
       const keys = Object.keys(appData.khatms);
-      if (!keys.includes(appData.activeId) && keys.length > 0) {
-        appData.activeId = keys[0];
-      }
+      if (!keys.includes(appData.activeId) && keys.length > 0) appData.activeId = keys[0];
       return appData.khatms[appData.activeId];
     }
     async function loadState() {
@@ -915,25 +537,21 @@
       } catch {}
       try {
         const cached = localStorage.getItem(LOCAL_KEY) || localStorage.getItem(LEGACY_KEY);
-        if (cached) {
-          appData = normalizeAppData(JSON.parse(cached));
-        }
+        if (cached) appData = normalizeAppData(JSON.parse(cached));
       } catch {}
       render();
     }
-    async function persistPublicJuzChange() {
+    async function patchJuzEntry(khatmId, key, entry) {
       localStorage.setItem(LOCAL_KEY, JSON.stringify(appData));
       try {
-        const url = isAuthorizedAdmin(currentUser)
-          ? `${DB_URL}/xetm.json?auth=${encodeURIComponent(await currentUser.getIdToken())}`
-          : `${DB_URL}/xetm.json`;
-        const res = await fetch(url, {
-          method: "PUT",
+        const authQuery = isAuthorizedAdmin(currentUser) ? `?auth=${encodeURIComponent(await currentUser.getIdToken())}` : "";
+        const res = await fetch(`${DB_URL}/xetm/khatms/${encodeURIComponent(khatmId)}/juz/${encodeURIComponent(key)}.json${authQuery}`, {
+          method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(appData)
+          body: JSON.stringify(entry)
         });
         if (!res.ok) {
-          showErr("Bazaya yazmaq mümkün olmadı. Firebase Realtime Database-də 'xetm' yolunun yazma icazəsini yoxlayın.");
+          showErr("Bazaya yazmaq mümkün olmadı. Firebase Realtime Database yazma icazəsini yoxlayın.");
           return false;
         }
         render();
@@ -945,7 +563,7 @@
     }
     async function saveAdminState() {
       if (!isAuthorizedAdmin(currentUser)) {
-        showErr("Bu idarəçi əməliyyatı yalnız daxil olmuş idarəçi (rasulullah2014@gmail.com) üçün icazəlidir.");
+        showErr("Bu idarəçi əməliyyatı yalnız daxil olmuş idarəçi üçün icazəlidir.");
         return false;
       }
       try {
@@ -955,28 +573,15 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(appData)
         });
-        if (!res.ok) {
-          showErr("Bazaya yazma zamanı icazə xətası baş verdi.");
-          return false;
-        }
+        if (!res.ok) { showErr("Bazaya yazma zamanı icazə xətası baş verdi."); return false; }
         localStorage.setItem(LOCAL_KEY, JSON.stringify(appData));
         render();
-        if (!document.getElementById("adminControls").classList.contains("hidden")) {
-          syncAdminInputs();
-        }
+        if (!document.getElementById("adminControls").classList.contains("hidden")) syncAdminInputs();
         return true;
       } catch {
         showErr("Şəbəkə və ya Firebase bağlantısında xəta baş verdi.");
         return false;
       }
-    }
-    function escapeHtml(str) {
-      return String(str || "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#39;");
     }
     function render() {
       const khatm = getActiveKhatm();
@@ -993,131 +598,78 @@
           appData.activeId = item.id;
           clearMessages();
           render();
-          if (!document.getElementById("adminControls").classList.contains("hidden")) {
-            syncAdminInputs();
-          }
+          if (!document.getElementById("adminControls").classList.contains("hidden")) syncAdminInputs();
         };
         tabsEl.appendChild(btn);
       });
       const deceasedListEl = document.getElementById("deceasedDisplayList");
       deceasedListEl.innerHTML = "";
-      if (!Array.isArray(khatm.deceased) || khatm.deceased.length === 0) {
-        deceasedListEl.innerHTML = `
-          <div class="deceased-card">
-            <div class="deceased-name">${escapeHtml(GENERAL_INTENTION)}</div>
-            <div class="deadline-text">İdarəçi panelindən mərhum/mərhumə və xətm olunma tarixini əlavə edə bilərsiniz.</div>
-          </div>
-        `;
+      const deceasedArr = Array.isArray(khatm.deceased) ? khatm.deceased : [];
+      if (!deceasedArr.length) {
+        deceasedListEl.innerHTML = `<div class="deceased-card"><div class="deceased-name">${escapeHtml(GENERAL_INTENTION)}</div><div class="deadline-text">İdarəçi panelindən mərhum/mərhumə və xətm olunma tarixini əlavə edə bilərsiniz.</div></div>`;
       } else {
-        khatm.deceased.forEach(person => {
+        deceasedArr.forEach(person => {
           const deadline = getPersonDeadline(person);
           const expired = isExpiredDeadline(deadline);
           const card = document.createElement("div");
           card.className = `deceased-card ${expired ? "expired" : ""}`;
-          card.innerHTML = `
-            <div class="deceased-name">${escapeHtml(person.name)}</div>
-            <div class="deadline-text">
-              ${deadline
-                ? `<strong>Xətm vaxtı:</strong> Quran ${escapeHtml(deadline)} tarixinə qədər xətm olunmalıdır.`
-                : `<strong>Xətm vaxtı:</strong> Tarix qeyd edilməyib.`
-              }
-            </div>
-            ${expired ? `<span class="expired-badge">⏳ Vaxtı keçmiş bildiriş</span>` : ""}
-          `;
+          card.innerHTML = `<div class="deceased-name">${escapeHtml(person.name)}</div><div class="deadline-text">${deadline ? `<strong>Xətm vaxtı:</strong> Quran ${escapeHtml(deadline)} tarixinə qədər xətm olunmalıdır.` : `<strong>Xətm vaxtı:</strong> Tarix qeyd edilməyib.`}</div>${expired ? `<span class="expired-badge">⏳ Vaxtı keçmiş bildiriş</span>` : ""}`;
           deceasedListEl.appendChild(card);
         });
       }
       const selectEl = document.getElementById("readerDedicationSelect");
       const prevSelectVal = selectEl.value;
       selectEl.innerHTML = "";
-      const deceasedArr = Array.isArray(khatm.deceased) ? khatm.deceased : [];
       deceasedArr.forEach(person => {
         const opt = document.createElement("option");
         opt.value = person.name;
         opt.textContent = person.name;
         selectEl.appendChild(opt);
       });
-      if (prevSelectVal && [...selectEl.options].some(o => o.value === prevSelectVal)) {
-        selectEl.value = prevSelectVal;
-      } else if (deceasedArr.length > 0) {
-        selectEl.value = deceasedArr[0].name;
-      }
+      if (prevSelectVal && [...selectEl.options].some(o => o.value === prevSelectVal)) selectEl.value = prevSelectVal;
+      else if (deceasedArr.length) selectEl.value = deceasedArr[0].name;
+
       const searchVal = document.getElementById("searchInput").value.trim().toLowerCase();
       const onlyFree = document.getElementById("onlyFreeCheck").checked;
       const grid = document.getElementById("juzGrid");
       grid.innerHTML = "";
-      let takenCount = 0;
-      let doneCount = 0;
+      let takenCount = 0, doneCount = 0;
       for (let i = 1; i <= 30; i++) {
         const key = String(i);
         const item = khatm.juz[key];
-        const isTaken = Boolean(item && item.name);
+        const isTaken = Boolean(item?.name);
         const isDone = Boolean(isTaken && item.done);
         const rangeText = JUZ_RANGES[i] || "";
         if (isTaken) takenCount++;
         if (isDone) doneCount++;
         if (onlyFree && isTaken) continue;
-        if (searchVal) {
-          const numMatch = `${i}-ci cüz`.includes(searchVal) || String(i) === searchVal;
-          const rangeMatch = rangeText.toLowerCase().includes(searchVal);
-          const holderMatch = isTaken && String(item.name).toLowerCase().includes(searchVal);
-          const dedMatch = isTaken && String(item.dedication || "").toLowerCase().includes(searchVal);
-          if (!numMatch && !rangeMatch && !holderMatch && !dedMatch) continue;
-        }
+        if (searchVal && !(`${i}-ci cüz`.includes(searchVal) || String(i) === searchVal || rangeText.toLowerCase().includes(searchVal) || (isTaken && (String(item.name).toLowerCase().includes(searchVal) || String(item.dedication || "").toLowerCase().includes(searchVal))))) continue;
         const card = document.createElement("div");
         card.className = "juz-card";
-        const numEl = document.createElement("div");
-        numEl.className = "juz-num";
-        numEl.textContent = `${i}-ci cüz`;
-        card.appendChild(numEl);
-        if (rangeText) {
-          const rangeEl = document.createElement("div");
-          rangeEl.className = "juz-range";
-          rangeEl.textContent = rangeText;
-          card.appendChild(rangeEl);
-        }
+        card.innerHTML = `<div class="juz-num">${i}-ci cüz</div>${rangeText ? `<div class="juz-range">${escapeHtml(rangeText)}</div>` : ""}`;
         if (!isTaken) {
-          const freeEl = document.createElement("div");
-          freeEl.className = "juz-free";
-          freeEl.textContent = "Boşdur";
-          card.appendChild(freeEl);
+          card.innerHTML += `<div class="juz-free">Boşdur</div>`;
           const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "btn btn-take";
-          btn.textContent = "Götür";
+          btn.type = "button"; btn.className = "btn btn-take"; btn.textContent = "Götür";
           btn.onclick = () => takeJuz(key);
           card.appendChild(btn);
         } else {
-          if (isDone) {
-            card.classList.add("done");
-          } else {
-            card.classList.add("taken");
-          }
-          const holderEl = document.createElement("div");
-          holderEl.className = "juz-holder";
-          holderEl.textContent = isDone ? `✓ ${item.name} (Oxundu)` : `📖 ${item.name}`;
-          card.appendChild(holderEl);
-          const tagEl = document.createElement("div");
-          tagEl.className = "juz-dedication-tag";
-          tagEl.textContent = item.dedication || GENERAL_INTENTION;
-          card.appendChild(tagEl);
+          card.classList.add(isDone ? "done" : "taken");
+          card.innerHTML += `<div class="juz-holder">${escapeHtml(isDone ? `✓ ${item.name} (Oxundu)` : `📖 ${item.name}`)}</div><div class="juz-dedication-tag">${escapeHtml(item.dedication || GENERAL_INTENTION)}</div>`;
           if (!isDone) {
             const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "btn btn-done";
-            btn.textContent = "Tamamladım";
+            btn.type = "button"; btn.className = "btn btn-done"; btn.textContent = "Tamamladım";
             btn.onclick = () => completeJuz(key);
             card.appendChild(btn);
           }
         }
         grid.appendChild(card);
       }
-      const takenPct = Math.round((takenCount / 30) * 100);
       const donePct = Math.round((doneCount / 30) * 100);
       document.getElementById("statTaken").textContent = `${takenCount} / 30`;
       document.getElementById("statDone").textContent = `${doneCount} / 30`;
       document.getElementById("statFree").textContent = String(30 - takenCount);
-      document.getElementById("progressTakenLabel").textContent = `Götürülmə: ${takenPct}%`;
+      document.getElementById("progressTakenLabel").textContent = `Götürülmə: ${Math.round((takenCount / 30) * 100)}%`;
       document.getElementById("progressDoneLabel").textContent = `Tamamlanma: ${donePct}%`;
       document.getElementById("progressBarFill").style.width = `${donePct}%`;
     }
@@ -1125,73 +677,35 @@
       clearMessages();
       const khatm = getActiveKhatm();
       if (!khatm) return;
-      if (khatm.juz[key] && khatm.juz[key].name) {
-        showErr(`${key}-ci cüz artıq ${khatm.juz[key].name} tərəfindən götürülüb.`);
-        return;
-      }
+      if (khatm.juz[key]?.name) return showErr(`${key}-ci cüz artıq ${khatm.juz[key].name} tərəfindən götürülüb.`);
       const nameInput = document.getElementById("readerName");
       const check = validateFullName(nameInput.value);
-      if (!check.ok) {
-        showErr(check.message);
-        nameInput.focus();
-        return;
-      }
-      const name = check.value;
-      const dedication = document.getElementById("readerDedicationSelect").value || GENERAL_INTENTION;
-      khatm.juz[key] = {
-        name,
-        dedication,
-        done: false,
-        nameKey: canonicalNameKey(name)
-      };
-      const saved = await persistPublicJuzChange();
-      if (saved) {
-        showOk(`✓ ${key}-ci cüz "${name}" adına qeyd olundu.`);
-      } else {
-        delete khatm.juz[key];
-        render();
-      }
+      if (!check.ok) { showErr(check.message); nameInput.focus(); return; }
+      const entry = { name: check.value, dedication: document.getElementById("readerDedicationSelect").value || GENERAL_INTENTION, done: false, nameKey: canonicalNameKey(check.value) };
+      khatm.juz[key] = entry;
+      if (await patchJuzEntry(khatm.id, key, entry)) showOk(`✓ ${key}-ci cüz "${check.value}" adına qeyd olundu.`);
+      else { delete khatm.juz[key]; render(); }
     }
     async function completeJuz(key) {
       clearMessages();
       const khatm = getActiveKhatm();
-      if (!khatm) return;
-      const current = khatm.juz[key];
-      if (!current || !current.name) return;
-      const isAdmin = isAuthorizedAdmin(currentUser);
-      if (!isAdmin) {
+      const current = khatm?.juz?.[key];
+      if (!current?.name) return;
+      if (!isAuthorizedAdmin(currentUser)) {
         const nameInput = document.getElementById("readerName");
         const check = validateFullName(nameInput.value);
-        if (!check.ok) {
-          showErr(check.message);
-          nameInput.focus();
-          return;
-        }
+        if (!check.ok) { showErr(check.message); nameInput.focus(); return; }
         const typedCanon = canonicalNameKey(check.value);
         const holderCanon = current.nameKey || canonicalNameKey(current.name);
-        const typedSig = sortedIdentitySignature(check.value);
-        const holderSig = sortedIdentitySignature(current.name);
         if (typedCanon !== holderCanon) {
-          if (typedSig && holderSig && typedSig === holderSig) {
-            showErr(
-              `Ad və soyadınızda dəyişiklik aşkarlandı. Bu cüz "${current.name}" adına qeyd olunub; eyni yazılışla daxil olun.`
-            );
-          } else {
-            showErr(
-              `Bu cüzü "${current.name}" götürüb. Ad və soyadınızda dəyişiklik edib başqasının cüzünü tamamlamaq mümkün deyil.`
-            );
-          }
-          return;
+          const sameParts = sortedIdentitySignature(check.value) === sortedIdentitySignature(current.name);
+          return showErr(sameParts ? `Ad və soyadınızda dəyişiklik aşkarlandı. Eyni yazılışla daxil olun: "${current.name}".` : `Bu cüzü "${current.name}" götürüb. Başqasının cüzünü tamamlamaq mümkün deyil.`);
         }
       }
-      khatm.juz[key] = { ...current, done: true };
-      const saved = await persistPublicJuzChange();
-      if (saved) {
-        showOk(`✓ ${key}-ci cüz tamamlandı kimi qeyd olundu.`);
-      } else {
-        khatm.juz[key] = current;
-        render();
-      }
+      const nextEntry = { ...current, done: true };
+      khatm.juz[key] = nextEntry;
+      if (await patchJuzEntry(khatm.id, key, nextEntry)) showOk(`✓ ${key}-ci cüz tamamlandı kimi qeyd olundu.`);
+      else { khatm.juz[key] = current; render(); }
     }
     function toggleAdminBox() {
       const box = document.getElementById("adminBox");
@@ -1201,35 +715,21 @@
         clearLoginErr();
         document.getElementById("adminMsg").classList.add("hidden");
         box.scrollIntoView({ behavior: "smooth", block: "start" });
-        if (!isAuthorizedAdmin(currentUser)) {
-          setTimeout(() => document.getElementById("adminPasswordInput").focus(), 120);
-        }
+        if (!isAuthorizedAdmin(currentUser)) setTimeout(() => document.getElementById("adminPasswordInput").focus(), 120);
       }
     }
     async function loginAdmin() {
       clearLoginErr();
       const email = document.getElementById("adminEmailInput").value.trim();
       const password = document.getElementById("adminPasswordInput").value;
-      if (!email || !password) {
-        showLoginErr("Zəhmət olmasa e-poçt və şifrəni daxil edin.");
-        return;
-      }
+      if (!email || !password) return showLoginErr("Zəhmət olmasa e-poçt və şifrəni daxil edin.");
       try {
         const cred = await signInWithEmailAndPassword(auth, email, password);
-        if (!isAuthorizedAdmin(cred.user)) {
-          await signOut(auth);
-          showLoginErr("Bu hesab idarəçi (rasulullah2014@gmail.com) deyil.");
-          return;
-        }
+        if (!isAuthorizedAdmin(cred.user)) { await signOut(auth); return showLoginErr("Bu hesab idarəçi deyil."); }
         document.getElementById("adminPasswordInput").value = "";
-      } catch {
-        showLoginErr("Giriş uğursuz oldu. E-poçt və ya şifrə yanlışdır.");
-      }
+      } catch { showLoginErr("Giriş uğursuz oldu. E-poçt və ya şifrə yanlışdır."); }
     }
-    async function logoutAdmin() {
-      clearLoginErr();
-      await signOut(auth);
-    }
+    async function logoutAdmin() { clearLoginErr(); await signOut(auth); }
     function syncAdminInputs() {
       const khatm = getActiveKhatm();
       if (!khatm) return;
@@ -1241,202 +741,110 @@
       if (!khatm) return;
       const prevTitle = khatm.title;
       const title = document.getElementById("xetmTitleInput").value.trim();
-      if (title) {
-        khatm.title = title;
-      }
-      const saved = await saveAdminState();
-      if (saved) {
-        showAdminMsg("✓ Xətm başlığı yadda saxlanıldı.");
-      } else {
-        khatm.title = prevTitle;
-      }
+      if (title) khatm.title = title;
+      if (await saveAdminState()) showAdminMsg("✓ Xətm başlığı yadda saxlanıldı.");
+      else khatm.title = prevTitle;
     }
     async function createNewKhatm() {
       const prevActiveId = appData.activeId;
-      const count = Object.keys(appData.khatms).length + 1;
       const newId = "xetm_" + Date.now().toString(36);
-      const customTitle = document.getElementById("xetmTitleInput").value.trim();
-      const newTitle = customTitle || `Xətm Lövhəsi — ${count} (30 Cüz)`;
+      const newTitle = document.getElementById("xetmTitleInput").value.trim() || `Xətm Lövhəsi — ${Object.keys(appData.khatms).length + 1} (30 Cüz)`;
       appData.khatms[newId] = createDefaultKhatm(newId, newTitle);
       appData.activeId = newId;
-      const saved = await saveAdminState();
-      if (saved) {
-        showAdminMsg(`✓ Yeni xətm yaradıldı: "${newTitle}"`);
-      } else {
-        delete appData.khatms[newId];
-        appData.activeId = prevActiveId;
-      }
+      if (await saveAdminState()) showAdminMsg(`✓ Yeni xətm yaradıldı: "${newTitle}"`);
+      else { delete appData.khatms[newId]; appData.activeId = prevActiveId; }
     }
     async function deleteCurrentKhatm() {
       const keys = Object.keys(appData.khatms);
-      if (keys.length <= 1) {
-        alert("Ən azı 1 xətm lövhəsi qalmalıdır.");
-        return;
-      }
+      if (keys.length <= 1) return alert("Ən azı 1 xətm lövhəsi qalmalıdır.");
       const khatm = getActiveKhatm();
-      if (!khatm) return;
-      if (!confirm(`"${khatm.title}" lövhəsini tamamilə silmək istəyirsiniz?`)) return;
-      const prevKhatms = structuredClone(appData.khatms);
-      const prevActiveId = appData.activeId;
+      if (!khatm || !confirm(`"${khatm.title}" lövhəsini tamamilə silmək istəyirsiniz?`)) return;
+      const prevKhatms = cloneData(appData.khatms), prevActiveId = appData.activeId;
       delete appData.khatms[khatm.id];
       appData.activeId = Object.keys(appData.khatms)[0];
-      const saved = await saveAdminState();
-      if (saved) {
-        showAdminMsg("✓ Seçilmiş xətm lövhəsi silindi.");
-      } else {
-        appData.khatms = prevKhatms;
-        appData.activeId = prevActiveId;
-      }
+      if (await saveAdminState()) showAdminMsg("✓ Seçilmiş xətm lövhəsi silindi.");
+      else { appData.khatms = prevKhatms; appData.activeId = prevActiveId; }
     }
     async function addOrUpdateDeceased() {
       const khatm = getActiveKhatm();
       if (!khatm) return;
       const name = document.getElementById("deceasedNameInput").value.trim();
-      if (!name) {
-        alert("Zəhmət olmasa mərhum və ya mərhumənin adını daxil edin.");
-        return;
-      }
+      if (!name) return alert("Zəhmət olmasa mərhum və ya mərhumənin adını daxil edin.");
       const deadline = document.getElementById("deadlineInput").value.trim();
-      const prevDeceased = Array.isArray(khatm.deceased) ? [...khatm.deceased] : [];
-      const record = {
-        id: "d_" + Date.now().toString(36),
-        name,
-        deadline
-      };
-      const nextDeceased = [...prevDeceased];
-      const existingIdx = nextDeceased.findIndex(
-        d => String(d.name || "").toLowerCase() === name.toLowerCase()
-      );
-      if (existingIdx >= 0) {
-        nextDeceased[existingIdx] = { ...nextDeceased[existingIdx], ...record };
-      } else {
-        nextDeceased.push(record);
-      }
-      khatm.deceased = nextDeceased;
-      const saved = await saveAdminState();
-      if (saved) {
+      const prevDeceased = [...(khatm.deceased || [])];
+      const record = { id: "d_" + Date.now().toString(36), name, deadline };
+      const idx = prevDeceased.findIndex(d => String(d.name || "").toLowerCase() === name.toLowerCase());
+      khatm.deceased = idx >= 0 ? prevDeceased.map((d, i) => i === idx ? { ...d, ...record } : d) : [...prevDeceased, record];
+      if (await saveAdminState()) {
         document.getElementById("deceasedNameInput").value = "";
         document.getElementById("deadlineInput").value = "";
         showAdminMsg(`✓ "${name}" siyahıya əlavə edildi / yeniləndi.`);
-      } else {
-        khatm.deceased = prevDeceased;
-      }
+      } else khatm.deceased = prevDeceased;
     }
     async function clearExpiredDeceased() {
       const khatm = getActiveKhatm();
-      if (!khatm || !Array.isArray(khatm.deceased)) return;
+      if (!Array.isArray(khatm?.deceased)) return;
       const expiredItems = khatm.deceased.filter(p => isExpiredDeadline(getPersonDeadline(p)));
-      if (expiredItems.length === 0) {
-        alert("Vaxtı keçmiş bildiriş tapılmadı (tarix GG.AA.İİİİ formatında qeyd olunmalıdır).");
-        return;
-      }
+      if (!expiredItems.length) return alert("Vaxtı keçmiş bildiriş tapılmadı.");
       if (!confirm(`${expiredItems.length} ədəd vaxtı keçmiş bildirişi silmək istəyirsiniz?`)) return;
       const prevDeceased = [...khatm.deceased];
       khatm.deceased = khatm.deceased.filter(p => !isExpiredDeadline(getPersonDeadline(p)));
-      const saved = await saveAdminState();
-      if (saved) {
-        showAdminMsg(`✓ ${expiredItems.length} vaxtı keçmiş bildiriş silindi.`);
-      } else {
-        khatm.deceased = prevDeceased;
-      }
+      if (await saveAdminState()) showAdminMsg(`✓ ${expiredItems.length} vaxtı keçmiş bildiriş silindi.`);
+      else khatm.deceased = prevDeceased;
     }
     function renderAdminDeceasedList() {
       const khatm = getActiveKhatm();
       const listEl = document.getElementById("adminDeceasedList");
       listEl.innerHTML = "";
-      if (!khatm || !Array.isArray(khatm.deceased) || khatm.deceased.length === 0) {
+      if (!khatm?.deceased?.length) {
         listEl.innerHTML = `<div style="color:var(--muted); font-size:0.92rem; margin-top:8px;">Hələ mərhum/mərhumə əlavə edilməyib.</div>`;
         return;
       }
       khatm.deceased.forEach((person, idx) => {
-        const deadline = getPersonDeadline(person);
-        const expired = isExpiredDeadline(deadline);
+        const deadline = getPersonDeadline(person), expired = isExpiredDeadline(deadline);
         const row = document.createElement("div");
         row.className = `admin-deceased-item ${expired ? "expired" : ""}`;
-        row.innerHTML = `
-          <div style="font-size:0.92rem;">
-            <strong style="color:var(--gold);">${escapeHtml(person.name)}</strong>
-            ${expired ? `<span class="expired-badge" style="margin-left:6px; margin-top:0;">Vaxtı keçib</span>` : ""}
-            <div style="color:var(--muted); margin-top:3px;">
-              ${deadline ? `Quran ${escapeHtml(deadline)} tarixinə qədər xətm olunmalıdır.` : "Tarix qeyd edilməyib."}
-            </div>
-          </div>
-          <div style="display:flex; gap:6px; flex-shrink:0;">
-            <button type="button" class="btn-small" onclick="fillDeceasedForEdit(${idx})">Dəyiş</button>
-            <button type="button" class="btn-small-del" onclick="removeDeceased(${idx})">Sil</button>
-          </div>
-        `;
+        row.innerHTML = `<div style="font-size:0.92rem;"><strong style="color:var(--gold);">${escapeHtml(person.name)}</strong>${expired ? `<span class="expired-badge" style="margin-left:6px; margin-top:0;">Vaxtı keçib</span>` : ""}<div style="color:var(--muted); margin-top:3px;">${deadline ? `Quran ${escapeHtml(deadline)} tarixinə qədər xətm olunmalıdır.` : "Tarix qeyd edilməyib."}</div></div><div style="display:flex; gap:6px; flex-shrink:0;"><button type="button" class="btn-small" onclick="fillDeceasedForEdit(${idx})">Dəyiş</button><button type="button" class="btn-small-del" onclick="removeDeceased(${idx})">Sil</button></div>`;
         listEl.appendChild(row);
       });
     }
     function fillDeceasedForEdit(idx) {
-      const khatm = getActiveKhatm();
-      const person = khatm && khatm.deceased ? khatm.deceased[idx] : null;
+      const person = getActiveKhatm()?.deceased?.[idx];
       if (!person) return;
       document.getElementById("deceasedNameInput").value = person.name || "";
       document.getElementById("deadlineInput").value = getPersonDeadline(person);
     }
     async function removeDeceased(idx) {
       const khatm = getActiveKhatm();
-      if (!khatm || !Array.isArray(khatm.deceased)) return;
+      if (!Array.isArray(khatm?.deceased)) return;
       const prevDeceased = [...khatm.deceased];
       khatm.deceased.splice(idx, 1);
-      const saved = await saveAdminState();
-      if (saved) {
-        showAdminMsg("✓ Qeyd siyahıdan silindi.");
-      } else {
-        khatm.deceased = prevDeceased;
-      }
+      if (await saveAdminState()) showAdminMsg("✓ Qeyd siyahıdan silindi.");
+      else khatm.deceased = prevDeceased;
     }
     async function resetCurrentJuz() {
       const khatm = getActiveKhatm();
-      if (!khatm) return;
-      if (!confirm("Bu xətmin bütün 30 cüzünü sıfırlayıb yenidən açmaq istəyirsiniz?")) return;
+      if (!khatm || !confirm("Bu xətmin bütün 30 cüzünü sıfırlayıb yenidən açmaq istəyirsiniz?")) return;
       const prevJuz = { ...khatm.juz };
       khatm.juz = {};
-      const saved = await saveAdminState();
-      if (saved) {
-        showAdminMsg("✓ Aktiv xətmin bütün 30 cüzü sıfırlandı.");
-      } else {
-        khatm.juz = prevJuz;
-      }
+      if (await saveAdminState()) showAdminMsg("✓ Aktiv xətmin bütün 30 cüzü sıfırlandı.");
+      else khatm.juz = prevJuz;
     }
     onAuthStateChanged(auth, (user) => {
       currentUser = isAuthorizedAdmin(user) ? user : null;
-      const loginStep = document.getElementById("loginStep");
-      const adminControls = document.getElementById("adminControls");
-      const topAdminBtn = document.getElementById("topAdminBtn");
-      const loggedEmailEl = document.getElementById("loggedAdminEmail");
+      const loginStep = document.getElementById("loginStep"), adminControls = document.getElementById("adminControls"), topAdminBtn = document.getElementById("topAdminBtn");
       if (currentUser) {
-        loginStep.classList.add("hidden");
-        adminControls.classList.remove("hidden");
-        loggedEmailEl.textContent = currentUser.email;
+        loginStep.classList.add("hidden"); adminControls.classList.remove("hidden");
+        document.getElementById("loggedAdminEmail").textContent = currentUser.email;
         topAdminBtn.textContent = "🔓 İdarəçi (Aktiv)";
         syncAdminInputs();
       } else {
-        loginStep.classList.remove("hidden");
-        adminControls.classList.add("hidden");
+        loginStep.classList.remove("hidden"); adminControls.classList.add("hidden");
         topAdminBtn.textContent = "🔒 İdarəçi";
       }
     });
-    document.getElementById("adminPasswordInput").addEventListener("keydown", function (e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        loginAdmin();
-      }
-    });
-    window.toggleAdminBox = toggleAdminBox;
-    window.loginAdmin = loginAdmin;
-    window.logoutAdmin = logoutAdmin;
-    window.saveCurrentKhatmMeta = saveCurrentKhatmMeta;
-    window.createNewKhatm = createNewKhatm;
-    window.deleteCurrentKhatm = deleteCurrentKhatm;
-    window.addOrUpdateDeceased = addOrUpdateDeceased;
-    window.clearExpiredDeceased = clearExpiredDeceased;
-    window.fillDeceasedForEdit = fillDeceasedForEdit;
-    window.removeDeceased = removeDeceased;
-    window.resetCurrentJuz = resetCurrentJuz;
-    window.render = render;
+    document.getElementById("adminPasswordInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); loginAdmin(); } });
+    Object.assign(window, { toggleAdminBox, loginAdmin, logoutAdmin, saveCurrentKhatmMeta, createNewKhatm, deleteCurrentKhatm, addOrUpdateDeceased, clearExpiredDeceased, fillDeceasedForEdit, removeDeceased, resetCurrentJuz, render });
     loadState();
   </script>
 </body>
