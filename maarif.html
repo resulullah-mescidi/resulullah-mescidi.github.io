@@ -176,8 +176,8 @@
         <p>Yarışmada iştirak etmək üçün ad və soyadınızı tam daxil edin (təkcə ad yazmaq olmaz). Hər sual toplusunda bir adla yalnız bir dəfə iştirak etmək mümkündür; yeni suallar açıldıqda yenidən qoşula bilərsiniz.</p>
       </div>
       <div class="stats-row">
-        <div class="stat-box"><div class="stat-label">Sual sayı</div><div class="stat-val" id="homeQCount">1 Sual</div></div>
-        <div class="stat-box"><div class="stat-label">Vaxt limiti</div><div class="stat-val" id="homeTimeLimit">35 san / sual</div></div>
+        <div class="stat-box"><div class="stat-label">Sual sayı</div><div class="stat-val" id="homeQCount">—</div></div>
+        <div class="stat-box"><div class="stat-label">Vaxt limiti</div><div class="stat-val" id="homeTimeLimit">—</div></div>
       </div>
       <label for="playerName">Ad və Soyadınız (məcburi)</label>
       <input type="text" id="playerName" placeholder="Məsələn: Mirkazım Kazımlı" />
@@ -277,6 +277,7 @@
       <button class="btn-primary" type="button" onclick="saveAdminSettings()">💾 Yadda saxla</button>
       <button class="btn-launch" type="button" onclick="launchStagedRound()">🚀 Yeni tur kimi işə sal</button>
       <div id="adminSaveMsg" class="msg-ok hidden"></div>
+      <div id="adminSaveErr" class="msg-err hidden"></div>
       <div class="info-box" style="margin-top: 22px; text-align: left;">
         <h2 style="text-align: center;">Ümumi xallar</h2>
         <div class="table-wrap"><table><thead><tr><th>#</th><th>Ad və Soyad</th><th>Xal</th><th>İştirak</th></tr></thead><tbody id="adminCumulativeBody"></tbody></table></div>
@@ -312,8 +313,8 @@
         question: "Qurani Kərimdə otuz cüzün hər biri adətən neçə hizbə bölünür?",
         options: ["İki hizbə", "Dörd hizbə", "Üç hizbə", "Altı hizbə"],
         correct: 0,
-        questionAudio: "./audio/questions/sual1.mp3",
-        explanationAudio: "./audio/explanations/izah1.mp3",
+        questionAudio: "./sual1.mp3",
+        explanationAudio: "./izah1.mp3",
         explanation: "Hər cüz 2 hizbdir (cəmi 60 hizb)."
       }
     ];
@@ -331,9 +332,10 @@
       stagedQuestions: cloneData(defaultQuestions)
     };
     function cleanSpaces(str) { return String(str || "").trim().replace(/\s+/g, " "); }
+    function normalizeExactNameKey(name) { return cleanSpaces(name).toLocaleLowerCase("az"); }
     function normalizePlayerKey(name) {
       return cleanSpaces(name)
-        .toLowerCase()
+        .toLocaleLowerCase("az")
         .split(" ")
         .filter(Boolean)
         .sort((a, b) => a.localeCompare(b, "az"))
@@ -344,6 +346,14 @@
     }
     function escapeHtml(str) {
       return String(str).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+    }
+    function isPastAutoCloseTime(timeStr) {
+      const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(timeStr || ""));
+      if (!m) return false;
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const closeMins = Number(m[1]) * 60 + Number(m[2]);
+      return nowMins >= closeMins;
     }
     function getLocalDateKey(dateObj = new Date()) {
       const d = String(dateObj.getDate()).padStart(2, "0");
@@ -399,10 +409,9 @@
       const clean = String(path || "").trim();
       if (!clean) return "";
       if (/^(https?:|data:|blob:)/i.test(clean)) return clean;
-      const ver = String(audioVersion || "").trim();
-      if (!ver) return clean;
+      if (!audioVersion || audioVersion === "v1") return clean;
       const sep = clean.includes("?") ? "&" : "?";
-      return `${clean}${sep}v=${encodeURIComponent(ver)}`;
+      return `${clean}${sep}v=${encodeURIComponent(audioVersion)}`;
     }
     function sanitizeQuestionItem(q, idx = 0) {
       if (!q || typeof q !== "object") return null;
@@ -413,8 +422,8 @@
         question,
         options,
         correct: [0, 1, 2, 3].includes(Number(q.correct)) ? Number(q.correct) : 0,
-        questionAudio: q.questionAudio !== undefined ? String(q.questionAudio).trim() : `./audio/questions/sual${idx + 1}.mp3`,
-        explanationAudio: q.explanationAudio !== undefined ? String(q.explanationAudio).trim() : `./audio/explanations/izah${idx + 1}.mp3`,
+        questionAudio: q.questionAudio !== undefined ? String(q.questionAudio).trim() : `./sual${idx + 1}.mp3`,
+        explanationAudio: q.explanationAudio !== undefined ? String(q.explanationAudio).trim() : `./izah${idx + 1}.mp3`,
         explanation: String(q.explanation || q.izah || "").trim()
       };
     }
@@ -582,14 +591,30 @@
         stopAdminIdleTimer();
       }
     }
+    function showAdminError(text) {
+      const el = document.getElementById("adminSaveErr");
+      const ok = document.getElementById("adminSaveMsg");
+      if (ok) ok.classList.add("hidden");
+      if (el) { el.textContent = text; el.classList.remove("hidden"); }
+    }
+    function showAdminSuccess(text) {
+      const err = document.getElementById("adminSaveErr");
+      const el = document.getElementById("adminSaveMsg");
+      if (err) err.classList.add("hidden");
+      if (el) { el.textContent = text; el.classList.remove("hidden"); }
+    }
     function handleAuthError(err, { silent = false } = {}) {
       if (err && (err.message === "AUTH_REQUIRED" || err.status === 401)) {
         stopAdminAutoRefresh();
         stopAdminIdleTimer();
         updateAdminVisibilityUi(false);
-        if (!silent) { alert("İdarəçi sessiyası bitib və ya 401 xətası qaytarıldı."); openAdminModal(); }
+        if (!silent) {
+          showAdminError("İdarəçi sessiyası bitib və ya icazə rədd edildi (401). Yenidən daxil olun.");
+          openAdminModal();
+        }
         return true;
       }
+      if (!silent) showAdminError(`Əməliyyat alınmadı: ${err?.message || "xəta"}`);
       return false;
     }
     async function buildDbUrl(path, useAuthToken = false) {
@@ -620,12 +645,22 @@
     async function dbPut(path, data, useAuthToken = false) {
       const url = await buildDbUrl(path, useAuthToken);
       const res = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      if (res.status === 401 && useAuthToken) {
+        const e = new Error("AUTH_REQUIRED");
+        e.status = 401;
+        throw e;
+      }
       if (!res.ok) throw new Error(`DB write ${res.status}`);
       return await res.json();
     }
     async function dbDelete(path, useAuthToken = false) {
       const url = await buildDbUrl(path, useAuthToken);
       const res = await fetch(url, { method: "DELETE" });
+      if (res.status === 401 && useAuthToken) {
+        const e = new Error("AUTH_REQUIRED");
+        e.status = 401;
+        throw e;
+      }
       if (!res.ok) throw new Error(`DB delete ${res.status}`);
     }
     let config = (() => {
@@ -684,8 +719,9 @@
       banner.textContent = cfg.newQuestionNotice || DEFAULT_NEW_QUESTION_NOTICE;
       banner.classList.toggle("gold-mode", cfg.noticeTheme !== "green");
       banner.classList.toggle("hidden", !cfg.notifyNewQuestions);
-      const adminCanTest = hasActiveAdminSession() && !cfg.isOpen;
-      if (cfg.isOpen) { closedBanner.classList.add("hidden"); previewBanner.classList.add("hidden"); startBtn.disabled = false; }
+      const adminCanTest = hasActiveAdminSession();
+      const effectivelyOpen = cfg.isOpen && !isPastAutoCloseTime(cfg.autoCloseTime);
+      if (effectivelyOpen) { closedBanner.classList.add("hidden"); previewBanner.classList.add("hidden"); startBtn.disabled = false; }
       else if (adminCanTest) { closedBanner.classList.add("hidden"); previewBanner.classList.remove("hidden"); startBtn.disabled = false; }
       else { previewBanner.classList.add("hidden"); closedBanner.classList.remove("hidden"); startBtn.disabled = true; }
     }
@@ -755,16 +791,18 @@
     }
     async function hasAlreadyPlayedCurrentRound(playerName, quizId) {
       const targetKey = normalizePlayerKey(playerName);
+      const targetExactKey = normalizeExactNameKey(playerName);
       const targetQuizId = String(quizId || "tur_aktiv_001");
       if (!targetKey || !targetQuizId) return false;
       try {
         const data = await dbGet("scores", false);
         if (!data || typeof data !== "object") return false;
-        return Object.values(data).some(item =>
-          item &&
-          normalizePlayerKey(item.name) === targetKey &&
-          String(item.quizId || "tur_aktiv_001") === targetQuizId
-        );
+        return Object.values(data).some(item => {
+          if (!item || String(item.quizId || "tur_aktiv_001") !== targetQuizId) return false;
+          const itemExact = item.exactNameKey || normalizeExactNameKey(item.name);
+          const itemKey = item.normalizedName || normalizePlayerKey(item.name);
+          return itemExact === targetExactKey || itemKey === targetKey;
+        });
       } catch {
         return false;
       }
@@ -840,10 +878,28 @@
         else if (i === choice) b.classList.add("wrong");
       });
       const fb = document.getElementById("feedbackBox");
-      const expAudioBtn = q.explanationAudio
-        ? `<div style="margin-top:8px;"><button type="button" class="btn-small" onclick="playAudioUrl('${escapeHtml(q.explanationAudio)}', 'İzah səsi')">🔊 İzahı dinlə</button></div>`
-        : "";
-      fb.innerHTML = `<strong>${isCorrect ? "✓ Düzgündür" : "✕ Yanlışdır"}</strong>${q.explanation ? `<div class="feedback-explanation">${escapeHtml(q.explanation)}</div>` : ""}${expAudioBtn}`;
+      fb.innerHTML = "";
+      const titleEl = document.createElement("strong");
+      titleEl.textContent = isCorrect ? "✓ Düzgündür" : "✕ Yanlışdır";
+      fb.appendChild(titleEl);
+      if (q.explanation) {
+        const expEl = document.createElement("div");
+        expEl.className = "feedback-explanation";
+        expEl.textContent = q.explanation;
+        fb.appendChild(expEl);
+      }
+      if (q.explanationAudio) {
+        const wrap = document.createElement("div");
+        wrap.style.marginTop = "8px";
+        const audioBtn = document.createElement("button");
+        audioBtn.type = "button";
+        audioBtn.className = "btn-small";
+        audioBtn.textContent = "🔊 İzahı dinlə";
+        audioBtn.dataset.audio = q.explanationAudio;
+        audioBtn.addEventListener("click", () => playAudioUrl(audioBtn.dataset.audio, "İzah səsi"));
+        wrap.appendChild(audioBtn);
+        fb.appendChild(wrap);
+      }
       fb.classList.remove("hidden");
       document.getElementById("nextBtn").classList.remove("hidden");
     }
@@ -877,6 +933,7 @@
         return;
       }
       const normalizedKey = normalizePlayerKey(name);
+      const exactKey = normalizeExactNameKey(name);
       const entryKey = sanitizeKeySegment(`${config.quizId}_${normalizedKey}`);
       const alreadyExists = await hasAlreadyPlayedCurrentRound(name, config.quizId);
       if (alreadyExists) {
@@ -889,6 +946,7 @@
         await dbPut(`scores/${entryKey}`, {
           name,
           normalizedName: normalizedKey,
+          exactNameKey: exactKey,
           quizId: config.quizId,
           score: quizScore,
           total,
@@ -960,12 +1018,12 @@
         const muted = document.getElementById("adminMuteQuestionAudio").checked;
         const inp = document.getElementById("adminAudioPath");
         if (muted) inp.value = "";
-        else if (!inp.value.trim()) inp.value = `./audio/questions/sual${editingIndex >= 0 ? editingIndex + 1 : 1}.mp3`;
+        else if (!inp.value.trim()) inp.value = `./sual${editingIndex >= 0 ? editingIndex + 1 : 1}.mp3`;
       } else {
         const muted = document.getElementById("adminMuteExpAudio").checked;
         const inp = document.getElementById("adminExpAudioPath");
         if (muted) inp.value = "";
-        else if (!inp.value.trim()) inp.value = `./audio/explanations/izah${editingIndex >= 0 ? editingIndex + 1 : 1}.mp3`;
+        else if (!inp.value.trim()) inp.value = `./izah${editingIndex >= 0 ? editingIndex + 1 : 1}.mp3`;
       }
     }
     function editQuestion(idx) {
@@ -1124,11 +1182,11 @@
     }
     async function allowReentry(key) {
       if (!key || !confirm("Silinsin?")) return;
-      try { await dbDelete(`scores/${key}`, true); await renderAdminLeaderboards(); } catch (err) { handleAuthError(err); }
+      try { await dbDelete(`scores/${key}`, true); await renderAdminLeaderboards(); showAdminSuccess("✓ Qeyd silindi."); } catch (err) { handleAuthError(err); }
     }
     async function clearLeaderboard() {
       if (!confirm("Hamısı silinsin?")) return;
-      try { await dbDelete("scores", true); await renderAdminLeaderboards(); } catch (err) { handleAuthError(err); }
+      try { await dbDelete("scores", true); await renderAdminLeaderboards(); showAdminSuccess("✓ Bütün nəticələr sıfırlandı."); } catch (err) { handleAuthError(err); }
     }
     async function saveAdminSettings() {
       const updated = normalizeConfig({
@@ -1145,9 +1203,7 @@
         config = updated;
         localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(updated));
         applyConfigToHome(updated);
-        const msg = document.getElementById("adminSaveMsg");
-        msg.textContent = "✓ Yadda saxlanıldı.";
-        msg.classList.remove("hidden");
+        showAdminSuccess("✓ Yadda saxlanıldı.");
       } catch (err) { handleAuthError(err); }
     }
     async function launchStagedRound() {
@@ -1174,9 +1230,7 @@
         localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(updated));
         applyConfigToHome(updated);
         switchEditorTarget("active");
-        const msg = document.getElementById("adminSaveMsg");
-        msg.textContent = `✓ Yeni tur işə salındı (${updated.questions.length} sual, ID: ${updated.quizId}).`;
-        msg.classList.remove("hidden");
+        showAdminSuccess(`✓ Yeni tur işə salındı (${updated.questions.length} sual, ID: ${updated.quizId}).`);
       } catch (err) { handleAuthError(err); }
     }
     function previewNoticeThemeFromAdmin() {
