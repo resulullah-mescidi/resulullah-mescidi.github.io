@@ -3,449 +3,459 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rəsulullah Məscidi</title>
-  <link rel="icon" type="image/x-icon" href="./favicon.ico" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>Birləşdirilmiş Təqvim — Miladi və Hicri</title>
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#1b140f" />
+  <meta name="theme-color" content="#081510" />
   <style>
     :root {
-      --bg: #110d0a; --card: #1b140f; --card-2: #241b14; --border: #463425;
-      --gold: #ebd0a2; --gold-soft: #cfa76b; --text: #f7efe2; --muted: #c2b099;
+      --bg: #081510;
+      --card: #0f241c;
+      --card-2: #163328;
+      --border: #285241;
+      --gold: #ebd0a2;
+      --gold-soft: #c9a76e;
+      --text: #f3f7f4;
+      --muted: #a6bdb2;
+      --ok: #7ee0b3;
+      --warn: #f7c773;
+      --err: #ff9c92;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-      background: radial-gradient(circle at top, #291c13 0%, var(--bg) 68%);
-      color: var(--text); min-height: 100vh; padding: 24px 14px 48px;
-      font-size: 17px; line-height: 1.55; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at top, #15382b 0%, var(--bg) 68%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 14px 56px;
+      font-size: 16px;
+      line-height: 1.5;
     }
-    .container { width: 100%; max-width: 760px; margin: 0 auto; }
-    .top-actions { display: flex; justify-content: flex-end; margin-bottom: 10px; min-height: 32px; }
-    .fullscreen-btn {
-      display: none; align-items: center; gap: 6px;
-      background: rgba(235, 208, 162, 0.12); color: var(--gold); border: 1px solid var(--border);
-      border-radius: 999px; padding: 6px 14px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    .container { width: 100%; max-width: 1280px; margin: 0 auto; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .top-nav-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .back-link, .admin-btn, .btn-pill, .btn-secondary, .btn-small, .btn-small-del, .btn-small-pub {
+      border-radius: 10px; font-weight: 600; cursor: pointer; transition: 0.2s; text-decoration: none;
     }
-    .fullscreen-btn:hover { background: rgba(235, 208, 162, 0.22); border-color: var(--gold-soft); }
-    .jummah-banner {
-      background: linear-gradient(135deg, rgba(235, 208, 162, 0.14), rgba(36, 27, 20, 0.96));
-      border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; margin-bottom: 18px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35); text-align: center;
+    .back-link, .admin-btn {
+      display: inline-flex; align-items: center; gap: 6px; border-radius: 999px;
+      background: rgba(235, 208, 162, 0.14); color: var(--gold); border: 1px solid var(--border);
+      padding: 8px 15px; font-size: 0.92rem; white-space: nowrap;
     }
-    .jummah-badge { font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-soft); margin-bottom: 4px; }
-    .jummah-title { font-size: 1.22rem; font-weight: 700; color: var(--gold); margin-bottom: 4px; }
-    .jummah-text { font-size: 0.98rem; color: var(--text); }
-    .occasion-banner { border-radius: 16px; padding: 16px 18px; margin-bottom: 18px; text-align: center; }
-    .occasion-banner.eid {
-      background: linear-gradient(135deg, rgba(255, 216, 117, 0.22), rgba(36, 27, 20, 0.96));
-      border: 1px solid #ffd875; color: #fff3cc;
-    }
-    .occasion-banner.martyrdom {
-      background: linear-gradient(135deg, rgba(207, 167, 107, 0.12), rgba(24, 18, 14, 0.98));
-      border: 1px solid rgba(235, 208, 162, 0.48); color: #ece0cb;
-    }
+    .back-link:hover, .admin-btn:hover { background: rgba(235, 208, 162, 0.25); border-color: var(--gold); }
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
-      padding: 26px 22px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 22px 18px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); margin-bottom: 18px;
     }
-    .hero-header { text-align: center; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid rgba(235, 208, 162, 0.16); }
-    .hero-title {
-      display: inline-flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
-      font-size: 1.65rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--gold);
+    .cal-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 16px;
     }
-    .hero-flag { display: inline-flex; border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 1px rgba(235, 208, 162, 0.35); }
-    .hero-flag svg { display: block; width: 36px; height: 24px; }
-    .section-subtitle { text-align: center; color: var(--muted); font-size: 0.95rem; margin: 4px 0 14px; }
-    .quick-status-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
-    .status-window {
-      display: flex; flex-direction: column; justify-content: space-between; gap: 8px; text-decoration: none;
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px 13px; color: var(--gold); min-width: 0;
+    h1 { font-size: 1.55rem; color: var(--gold); }
+    h2 { font-size: 1.2rem; color: var(--gold); margin-bottom: 10px; }
+    .subtitle { color: var(--muted); font-size: 0.94rem; }
+    .nav-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn-pill { background: var(--card-2); color: var(--gold); border: 1px solid var(--border); padding: 8px 14px; font-size: 0.9rem; }
+    .btn-pill:hover, .btn-pill.active { border-color: var(--gold); background: rgba(235, 208, 162, 0.2); }
+    .month-banner {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 16px; margin-bottom: 14px;
     }
-    .status-window:hover { background: rgba(235, 208, 162, 0.12); border-color: var(--gold-soft); }
-    .status-window-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .status-window-title { font-size: 0.8rem; font-weight: 700; color: var(--gold-soft); text-transform: uppercase; }
-    .status-chip-cta {
-      font-size: 0.74rem; font-weight: 700; color: var(--gold); background: rgba(235, 208, 162, 0.14);
-      border: 1px solid rgba(235, 208, 162, 0.35); border-radius: 999px; padding: 2px 8px;
+    .month-title { font-size: 1.25rem; font-weight: 700; color: var(--gold); }
+    .month-sub { font-size: 0.9rem; color: var(--muted); }
+    .cal-weekdays {
+      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px;
+      text-align: center; color: var(--gold-soft); font-weight: 700; font-size: 0.88rem;
     }
-    .status-window-value { font-size: 0.96rem; font-weight: 700; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .menu-btn {
-      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; text-decoration: none; background: var(--card-2); border: 1px solid var(--border);
-      border-radius: 15px; padding: 18px 16px; color: var(--gold); min-height: 112px;
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+    .day-cell {
+      min-height: 106px; background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+      cursor: pointer; text-align: left; color: inherit; transition: 0.15s;
     }
-    .menu-btn:hover { background: rgba(235, 208, 162, 0.12); border-color: var(--gold-soft); transform: translateY(-2px); }
-    .menu-badge {
-      position: absolute; top: 10px; right: 10px; font-size: 0.74rem; font-weight: 700; border-radius: 999px;
-      padding: 2px 9px; background: rgba(235, 208, 162, 0.2); color: var(--gold); border: 1px solid rgba(235, 208, 162, 0.5);
+    .day-cell:hover { border-color: var(--gold); transform: translateY(-1px); }
+    .day-cell.muted { opacity: 0.42; }
+    .day-cell.today { border-color: var(--ok); box-shadow: 0 0 0 1px rgba(126, 224, 179, 0.45); }
+    .day-cell.selected { background: rgba(235, 208, 162, 0.16); border-color: var(--gold); }
+    .day-top { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; }
+    .g-day { font-size: 1.22rem; font-weight: 700; color: var(--text); }
+    .h-day { font-size: 0.82rem; color: var(--gold); font-weight: 600; }
+    .day-ev {
+      font-size: 0.74rem; line-height: 1.25; padding: 3px 6px; border-radius: 7px;
+      background: rgba(235, 208, 162, 0.15); color: var(--gold); border: 1px solid rgba(235, 208, 162, 0.35);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
-    .menu-badge.urgent { background: rgba(224, 101, 90, 0.22); color: #ffb8b2; border-color: rgba(224, 101, 90, 0.55); }
-    .menu-icon { font-size: 1.55rem; margin-bottom: 7px; }
-    .menu-label { font-size: 1.12rem; font-weight: 700; color: var(--gold); margin-bottom: 4px; }
-    .menu-sub { font-size: 0.9rem; color: var(--muted); line-height: 1.42; }
-    .site-footer { text-align: center; margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(235, 208, 162, 0.16); }
-    .address-line { color: var(--gold-soft); font-size: 0.98rem; }
-    .author-line { color: var(--text); font-size: 0.94rem; margin-top: 4px; }
-    .author-line span { color: var(--gold); font-weight: 600; }
-    .copyright-line { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+    .day-ev.mourning { background: rgba(255, 156, 146, 0.15); color: #ffc5bf; border-color: rgba(255, 156, 146, 0.35); }
+    .day-ev.milli { background: rgba(126, 224, 179, 0.14); color: var(--ok); border-color: rgba(126, 224, 179, 0.35); }
+    .detail-box {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;
+    }
+    .detail-dates { font-size: 1.15rem; font-weight: 700; color: var(--gold); }
+    .detail-dua { margin-top: 8px; color: var(--gold); font-style: italic; }
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); margin-top: 12px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    label { display: block; font-size: 0.92rem; color: var(--gold); margin-top: 10px; margin-bottom: 5px; }
+    input, select {
+      width: 100%; background: #091812; border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 10px 12px; font-size: 0.96rem; font-family: inherit;
+    }
+    .btn-secondary { background: var(--card-2); color: var(--gold); border: 1px solid var(--border); padding: 10px 15px; font-size: 0.94rem; margin-top: 12px; }
+    .btn-small { background: var(--card-2); color: var(--gold); border: 1px solid var(--border); padding: 6px 10px; font-size: 0.85rem; }
+    .btn-small-pub { background: rgba(126, 224, 179, 0.14); color: var(--ok); border: 1px solid rgba(126, 224, 179, 0.45); padding: 6px 10px; font-size: 0.85rem; }
+    .btn-small-del { background: rgba(158, 59, 51, 0.22); color: #ffb4ac; border: 1px solid rgba(255, 130, 118, 0.35); padding: 6px 10px; font-size: 0.85rem; }
+    .admin-entry {
+      background: #0b1c15; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .msg-err { color: var(--err); font-size: 0.92rem; margin-top: 8px; }
+    .msg-ok { color: var(--ok); font-size: 0.92rem; margin-top: 8px; }
     .hidden { display: none !important; }
-    @media (min-width: 900px) {
-      body { padding: 24px 36px 40px; }
-      .container { max-width: 1360px; }
-      .fullscreen-btn { display: inline-flex; }
-      .card { padding: 32px 34px; }
-      .hero-title { font-size: 2.1rem; letter-spacing: 3px; }
-      .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-      .menu-btn { min-height: 138px; padding: 24px 20px; }
-    }
-    @media (max-width: 680px) { .quick-status-strip { grid-template-columns: 1fr; gap: 9px; } }
-    @media (max-width: 560px) {
-      .top-actions { display: none; }
-      .menu-grid { grid-template-columns: 1fr; gap: 12px; }
-      .hero-title { font-size: 1.38rem; }
+    @media (max-width: 820px) {
+      .cal-weekdays, .cal-grid { gap: 4px; }
+      .day-cell { min-height: 76px; padding: 6px; }
+      .g-day { font-size: 1rem; }
+      .h-day { font-size: 0.7rem; }
+      .day-ev { display: none; }
+      .form-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="top-actions">
-      <button type="button" class="fullscreen-btn" id="fullscreenBtn" onclick="toggleFullscreen()">⛶ Tam ekran</button>
+    <div class="top-bar">
+      <div class="top-nav-group">
+        <a class="back-link" href="./index.html">← Menyu</a>
+        <a class="back-link" href="./namaz-teqvim.html">🕰️ Namaz vaxtları</a>
+      </div>
+      <button class="admin-btn" id="topAdminBtn" type="button" onclick="toggleAdminBox()">🔒 İdarəçi</button>
     </div>
-    <main class="card">
-      <header class="hero-header">
-        <h1 class="hero-title">
-          <span class="hero-flag" aria-label="Azərbaycan bayrağı">
-            <svg viewBox="0 0 36 24" role="img" aria-hidden="true">
-              <rect width="36" height="8" y="0" fill="#00B5E2" />
-              <rect width="36" height="8" y="8" fill="#EF3340" />
-              <rect width="36" height="8" y="16" fill="#509E2F" />
-              <circle cx="17.2" cy="12" r="4.1" fill="#FFFFFF" />
-              <circle cx="18.5" cy="12" r="3.3" fill="#EF3340" />
-              <polygon fill="#FFFFFF" points="23.2,9.8 23.7,11.1 25,11.1 23.9,11.9 24.3,13.2 23.2,12.4 22.1,13.2 22.5,11.9 21.4,11.1 22.7,11.1" />
-            </svg>
-          </span>
-          <span>RƏSULULLAH MƏSCİDİ</span>
-        </h1>
-      </header>
-      <div id="occasionBanner" class="occasion-banner eid hidden" role="status" aria-live="polite">
-        <div class="jummah-badge" id="occasionBadge">✦ Xüsusi Gün ✦</div>
-        <div class="jummah-title" id="occasionTitle"></div>
-        <p class="jummah-text" id="occasionText"></p>
+
+    <section class="card">
+      <div class="cal-header">
+        <div>
+          <h1>Miladi və Hicri Təqvim</h1>
+          <p class="subtitle">Böyük aylıq cədvəl — hər xanada Miladi və Hicri tarix birlikdə</p>
+        </div>
+        <div class="nav-controls">
+          <button type="button" class="btn-pill" onclick="shiftMonth(-1)">← Əvvəlki ay</button>
+          <button type="button" class="btn-pill active" onclick="goToday()">Bugün</button>
+          <button type="button" class="btn-pill" onclick="shiftMonth(1)">Növbəti ay →</button>
+        </div>
       </div>
-      <div id="jummahGreetingBanner" class="jummah-banner hidden">
-        <div class="jummah-badge">✦ Mübarək Cümə Günü ✦</div>
-        <div class="jummah-title">Cüməniz mübarək olsun!</div>
-        <p class="jummah-text">Uca Allah ibadətlərinizi, dualarınızı və xeyirli əməllərinizi qəbul etsin, ailənizə bərəkət, qəlblərinizə aramlıq versin.</p>
+
+      <div class="month-banner">
+        <div>
+          <div class="month-title" id="monthTitle">—</div>
+          <div class="month-sub" id="monthHijriRange">—</div>
+        </div>
+        <div class="month-sub" id="clockDisplay">—</div>
       </div>
-      <div class="quick-status-strip" aria-label="Namaz vaxtları və təqvim pəncərələri">
-        <a class="status-window" id="stripNextPrayer" href="./namaz-teqvim.html">
-          <div class="status-window-head">
-            <span class="status-window-title">🕰️ Namaz vaxtları</span>
-            <span class="status-chip-cta">Aç ›</span>
-          </div>
-          <div class="status-window-value" id="stripNextPrayerText">Yüklənir...</div>
-        </a>
-        <a class="status-window" id="stripGregorian" href="./teqvim.html?tab=gregorian#gregorian">
-          <div class="status-window-head">
-            <span class="status-window-title">📅 Miladi təqvimi</span>
-            <span class="status-chip-cta">Aç ›</span>
-          </div>
-          <div class="status-window-value" id="stripGregorianText">—</div>
-        </a>
-        <a class="status-window" id="stripHijri" href="./teqvim.html?tab=hijri#hijri">
-          <div class="status-window-head">
-            <span class="status-window-title">🌙 Hicri təqvimi</span>
-            <span class="status-chip-cta">Aç ›</span>
-          </div>
-          <div class="status-window-value" id="stripHijriText">—</div>
-        </a>
+
+      <div class="cal-weekdays">
+        <div>B.e</div><div>Ç.a</div><div>Ç</div><div>C.a</div><div>C</div><div>Ş</div><div>B</div>
       </div>
-      <p class="section-subtitle">Bölmə seçin</p>
-      <nav class="menu-grid" aria-label="Əsas menyu">
-        <a class="menu-btn" href="./quran.html">
-          <span class="menu-icon">📖</span>
-          <span class="menu-label">Qurani-Kərim</span>
-          <span class="menu-sub">Surələr, cüzlər, tərcümə, audio tilavət, təcvid və xətm</span>
-        </a>
-        <a class="menu-btn" href="./xutbe.html">
-          <span class="menu-icon">🕌</span>
-          <span class="menu-label">Cümə xütbəsi</span>
-          <span class="menu-sub">Həftəlik xütbənin xülasəsi</span>
-        </a>
-        <a class="menu-btn" href="./meclisler.html">
-          <span class="menu-icon">📅</span>
-          <span class="menu-label">Məclislər</span>
-          <span class="menu-sub">Məclislər cədvəli</span>
-        </a>
-        <a class="menu-btn" href="./elanlar.html" id="announcementsMenuBtn">
-          <span class="menu-badge hidden" id="newAnnouncementBadge">Yeni</span>
-          <span class="menu-icon">📢</span>
-          <span class="menu-label">Elanlar</span>
-          <span class="menu-sub">Elanlar lövhəsi</span>
-        </a>
-        <a class="menu-btn" href="./maarif.html">
-          <span class="menu-icon">🎓</span>
-          <span class="menu-label">Maarif ocağı</span>
-          <span class="menu-sub">Bilik yarışması</span>
-        </a>
-      </nav>
-      <footer class="site-footer">
-        <p class="address-line">Ünvan: Abşeron rayonu, Güzdək qəsəbəsi</p>
-        <p class="author-line">Sayt tərtibatçısı: <span>Hacı Mirkazım Mirfazil oğlu Kazımlı</span></p>
-        <p class="copyright-line" id="copyrightLine">© 2026 Rəsulullah Məscidi. Müəllif hüquqları qorunur.</p>
-      </footer>
-    </main>
+      <div class="cal-grid" id="calendarGrid"></div>
+
+      <div class="legend">
+        <span>🟢 Yaşıl çərçivə: Bugün</span>
+        <span>🟡 Qızılı: Mövlud / Bayram</span>
+        <span>🔴 Qırmızı: Şəhadət / Hüzn</span>
+        <span>🟩 Yaşıl etiket: Milli gün</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Seçilmiş Günün Məlumatı</h2>
+      <div class="detail-box" id="selectedDayDetail">
+        <div>
+          <div class="detail-dates" id="detailDates">—</div>
+          <div class="subtitle" id="detailEvents">Əlamətdar gün seçilməyib.</div>
+          <div class="detail-dua" id="detailDua"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="adminBox" class="card hidden">
+      <h2>İdarəçi Paneli</h2>
+      <div id="loginStep">
+        <label for="adminEmailInput">İdarəçi E-poçtu</label>
+        <input type="email" id="adminEmailInput" value="rasulullah2014@gmail.com" autocomplete="username" />
+        <label for="adminPasswordInput">Şifrə</label>
+        <input type="password" id="adminPasswordInput" placeholder="Şifrənizi daxil edin" autocomplete="current-password" />
+        <div id="loginErr" class="msg-err hidden"></div>
+        <button class="btn-secondary" type="button" onclick="loginAdmin()">Daxil ol</button>
+      </div>
+      <div id="adminControls" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div>Daxil olundu: <strong id="loggedAdminEmail">rasulullah2014@gmail.com</strong></div>
+          <button type="button" class="btn-small-del" onclick="logoutAdmin()">Çıxış et</button>
+        </div>
+        <div class="form-row">
+          <div>
+            <label for="hijriOffsetSelect">Hicri gün düzəlişi (-1 / 0 / +1)</label>
+            <select id="hijriOffsetSelect" onchange="saveHijriOffset()">
+              <option value="-1">-1 gün</option>
+              <option value="0" selected>0 gün (standart)</option>
+              <option value="1">+1 gün</option>
+            </select>
+          </div>
+          <div>
+            <label for="evCategorySelect">Yeni günün növü</label>
+            <select id="evCategorySelect">
+              <option value="mövlud">Mövlud</option>
+              <option value="vəfat">Vəfat / Şəhadət</option>
+              <option value="bayram">Bayram və Xüsusi</option>
+              <option value="milli">Milli tarix</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div><label for="evTitleInput">Hadisə / Şəxsiyyət</label><input type="text" id="evTitleInput" /></div>
+          <div><label for="evHijriInput">Tarix (məs: 5 Şaban və ya 28 may)</label><input type="text" id="evHijriInput" /></div>
+        </div>
+        <label for="evDuaInput">Dua / Qeyd</label>
+        <input type="text" id="evDuaInput" />
+        <button type="button" class="btn-secondary" onclick="addCalendarEvent()">➕ Günü əlavə et</button>
+        <div id="adminEventList" style="margin-top:12px;"></div>
+        <div id="adminMsg" class="msg-ok hidden"></div>
+        <div id="adminErrMsg" class="msg-err hidden"></div>
+      </div>
+    </section>
   </div>
-  <script>
-    // Tam sərbəst/yerli rejim: xarici Firebase sorğuları söndürülüb
-    const ENABLE_LOCAL_JSON_SYNC = true;
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
+    const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
+    const META_PATH = "namazTeqvimi/calendarMeta";
+    const ADMIN_EMAIL = "rasulullah2014@gmail.com";
     const LOCAL_CAL_KEY = "resulullah_namaz_teqvim_v3";
-    const OCCASION_OVERRIDE_KEY = "resulullah_occasion_override_v1";
-    const ANN_CACHE_KEY = "resulullah_announcements_v2";
-    const SEEN_ANN_KEY = "resulullah_seen_announcement_id_v1";
-    const REGION_KEY = "resulullah_region_v1";
-    const HIDE_ASR_ISHA_KEY = "resulullah_hide_asr_isha_v1";
-    const LOCAL_SCHEDULE_KEY = "resulullah_monthly_schedule_v1";
 
+    const AZ_MONTHS = ["Yanvar","Fevral","Mart","Aprel","May","İyun","İyul","Avqust","Sentyabr","Oktyabr","Noyabr","Dekabr"];
+    const HIJRI_SHORT = {
+      "Məhərrəm":"Məh","Səfər":"Səf","Rəbiüləvvəl":"Rəb1","Rəbiülaxır":"Rəb2",
+      "Cəmadiyüləvvəl":"Cəm1","Cəmadiyüs-sani":"Cəm2","Rəcəb":"Rəc","Şaban":"Şəb",
+      "Ramazan":"Ram","Şəvval":"Şəv","Zilqədə":"Zilq","Zilhiccə":"Zilh"
+    };
     const DEC_2026_HIJRI = {
-      "12-01": "22 Cəmadiyülaxır 1448", "12-02": "23 Cəmadiyülaxır 1448", "12-03": "24 Cəmadiyülaxır 1448",
-      "12-04": "25 Cəmadiyülaxır 1448", "12-05": "26 Cəmadiyülaxır 1448", "12-06": "27 Cəmadiyülaxır 1448",
-      "12-07": "28 Cəmadiyülaxır 1448", "12-08": "29 Cəmadiyülaxır 1448", "12-09": "30 Cəmadiyülaxır 1448",
-      "12-10": "1 Rəcəb 1448", "12-11": "2 Rəcəb 1448", "12-12": "3 Rəcəb 1448",
-      "12-13": "4 Rəcəb 1448", "12-14": "5 Rəcəb 1448", "12-15": "6 Rəcəb 1448",
-      "12-16": "7 Rəcəb 1448", "12-17": "8 Rəcəb 1448", "12-18": "9 Rəcəb 1448",
-      "12-19": "10 Rəcəb 1448", "12-20": "11 Rəcəb 1448", "12-21": "12 Rəcəb 1448",
-      "12-22": "13 Rəcəb 1448", "12-23": "14 Rəcəb 1448", "12-24": "15 Rəcəb 1448",
-      "12-25": "16 Rəcəb 1448", "12-26": "17 Rəcəb 1448", "12-27": "18 Rəcəb 1448",
-      "12-28": "19 Rəcəb 1448", "12-29": "20 Rəcəb 1448", "12-30": "21 Rəcəb 1448",
-      "12-31": "22 Rəcəb 1448"
+      "12-01":{d:22,m:"Cəmadiyülaxır",y:1448},"12-02":{d:23,m:"Cəmadiyülaxır",y:1448},"12-03":{d:24,m:"Cəmadiyülaxır",y:1448},
+      "12-04":{d:25,m:"Cəmadiyülaxır",y:1448},"12-05":{d:26,m:"Cəmadiyülaxır",y:1448},"12-06":{d:27,m:"Cəmadiyülaxır",y:1448},
+      "12-07":{d:28,m:"Cəmadiyülaxır",y:1448},"12-08":{d:29,m:"Cəmadiyülaxır",y:1448},"12-09":{d:30,m:"Cəmadiyülaxır",y:1448},
+      "12-10":{d:1,m:"Rəcəb",y:1448},"12-11":{d:2,m:"Rəcəb",y:1448},"12-12":{d:3,m:"Rəcəb",y:1448},"12-13":{d:4,m:"Rəcəb",y:1448},
+      "12-14":{d:5,m:"Rəcəb",y:1448},"12-15":{d:6,m:"Rəcəb",y:1448},"12-16":{d:7,m:"Rəcəb",y:1448},"12-17":{d:8,m:"Rəcəb",y:1448},
+      "12-18":{d:9,m:"Rəcəb",y:1448},"12-19":{d:10,m:"Rəcəb",y:1448},"12-20":{d:11,m:"Rəcəb",y:1448},"12-21":{d:12,m:"Rəcəb",y:1448},
+      "12-22":{d:13,m:"Rəcəb",y:1448},"12-23":{d:14,m:"Rəcəb",y:1448},"12-24":{d:15,m:"Rəcəb",y:1448},"12-25":{d:16,m:"Rəcəb",y:1448},
+      "12-26":{d:17,m:"Rəcəb",y:1448},"12-27":{d:18,m:"Rəcəb",y:1448},"12-28":{d:19,m:"Rəcəb",y:1448},"12-29":{d:20,m:"Rəcəb",y:1448},
+      "12-30":{d:21,m:"Rəcəb",y:1448},"12-31":{d:22,m:"Rəcəb",y:1448}
     };
-
-    const HIJRI_OCCASIONS = {
-      "1-1": { type: "eid", badge: "✦ Mübarək Hicri İl ✦", title: "Yeni Hicri İliniz mübarək olsun!", text: "1 Məhərrəm — bərəkət və xeyir ili arzulayırıq." },
-      "1-10": { type: "martyrdom", badge: "✦ Aşura Günü ✦", title: "İmam Hüseynin (ə) şəhadət günü", text: "Salam olsun Hüseynə və onun vəfalı səhabələrinə." },
-      "2-20": { type: "martyrdom", badge: "✦ Ərbəin ✦", title: "İmam Hüseynin (ə) Ərbəini", text: "Ərbəin ziyarəti və ehsanlarınız qəbul olsun." },
-      "2-28": { type: "martyrdom", badge: "✦ Ehtiram Günü ✦", title: "Həzrət Rəsulullahın (s) vəfatı və İmam Həsənin (ə) şəhadəti", text: "Allahın salamı və rəhməti olsun onlara." },
-      "3-17": { type: "eid", badge: "✦ Mübarək Mövlud ✦", title: "Rəsulullahın (s) və İmam Sadiqin (ə) mövludu", text: "Bu mübarək gün münasibətilə sizi təbrik edirik." },
-      "6-3": { type: "martyrdom", badge: "✦ Ehtiram Günü ✦", title: "Xanım Zəhranın (s.ə) şəhadət günü", text: "Salam olsun Fatiməyi-Zəhraya (s.ə)." },
-      "7-13": { type: "eid", badge: "✦ Mübarək Mövlud ✦", title: "İmam Əlinin (ə) mövludu", text: "Mövludunuz mübarək olsun!" },
-      "7-27": { type: "eid", badge: "✦ Mübarək Bayram ✦", title: "Məbəs Bayramı", text: "Peyğəmbərlik missiyasının başlanğıcı münasibətilə təbrik edirik." },
-      "8-15": { type: "eid", badge: "✦ Mübarək Mövlud ✦", title: "İmam Zamanın (əc) mövludu", text: "Zühurunun tezləşməsi duası ilə təbrik edirik." },
-      "9-1": { type: "eid", badge: "✦ Mübarək Ay ✦", title: "Mübarək Ramazan ayı başladı", text: "Oruc və dualarınız qəbul olsun." },
-      "10-1": { type: "eid", badge: "✦ Mübarək Bayram ✦", title: "Ramazan Bayramınız mübarək!", text: "İbadət və xeyirxahlıqlarınız qəbul olsun." },
-      "12-10": { type: "eid", badge: "✦ Mübarək Bayram ✦", title: "Qurban Bayramınız mübarək!", text: "Qurbanlarınız və dualarınız qəbul olsun." },
-      "12-18": { type: "eid", badge: "✦ Mübarək Bayram ✦", title: "Qədir-Xum Bayramı", text: "Vilayət bayramınız mübarək olsun!" }
+    const JAN_2027_HIJRI = {
+      "01-01":{d:23,m:"Rəcəb",y:1448},"01-02":{d:24,m:"Rəcəb",y:1448},"01-03":{d:25,m:"Rəcəb",y:1448},"01-04":{d:26,m:"Rəcəb",y:1448},
+      "01-05":{d:27,m:"Rəcəb",y:1448},"01-06":{d:28,m:"Rəcəb",y:1448},"01-07":{d:29,m:"Rəcəb",y:1448},"01-08":{d:30,m:"Rəcəb",y:1448},
+      "01-09":{d:1,m:"Şaban",y:1448},"01-10":{d:2,m:"Şaban",y:1448},"01-11":{d:3,m:"Şaban",y:1448},"01-12":{d:4,m:"Şaban",y:1448},
+      "01-13":{d:5,m:"Şaban",y:1448},"01-14":{d:6,m:"Şaban",y:1448},"01-15":{d:7,m:"Şaban",y:1448},"01-16":{d:8,m:"Şaban",y:1448},
+      "01-17":{d:9,m:"Şaban",y:1448},"01-18":{d:10,m:"Şaban",y:1448},"01-19":{d:11,m:"Şaban",y:1448},"01-20":{d:12,m:"Şaban",y:1448},
+      "01-21":{d:13,m:"Şaban",y:1448},"01-22":{d:14,m:"Şaban",y:1448},"01-23":{d:15,m:"Şaban",y:1448},"01-24":{d:16,m:"Şaban",y:1448},
+      "01-25":{d:17,m:"Şaban",y:1448},"01-26":{d:18,m:"Şaban",y:1448},"01-27":{d:19,m:"Şaban",y:1448},"01-28":{d:20,m:"Şaban",y:1448},
+      "01-29":{d:21,m:"Şaban",y:1448},"01-30":{d:22,m:"Şaban",y:1448},"01-31":{d:23,m:"Şaban",y:1448}
     };
-
-    const FALLBACK_ABSH = {
-      "12-19": { fajr: "06:32", dhuhr: "12:38", asr: "15:36", maghrib: "17:33", isha: "18:38" },
-      "12-20": { fajr: "06:32", dhuhr: "12:38", asr: "15:36", maghrib: "17:33", isha: "18:38" },
-      "12-21": { fajr: "06:33", dhuhr: "12:38", asr: "15:37", maghrib: "17:33", isha: "18:39" },
-      "12-22": { fajr: "06:33", dhuhr: "12:39", asr: "15:37", maghrib: "17:34", isha: "18:40" },
-      "12-25": { fajr: "06:34", dhuhr: "12:40", asr: "15:39", maghrib: "17:35", isha: "18:41" },
-      "12-31": { fajr: "06:36", dhuhr: "12:43", asr: "15:43", maghrib: "17:39", isha: "18:45" }
+    const HIJRI_TO_GREGORIAN = {
+      "1 rəcəb":"10 dekabr 2026","3 rəcəb":"12 dekabr 2026","10 rəcəb":"19 dekabr 2026","13 rəcəb":"22 dekabr 2026",
+      "25 rəcəb":"3 yanvar 2027","27 rəcəb":"5 yanvar 2027","3 şaban":"11 yanvar 2027","4 şaban":"12 yanvar 2027",
+      "5 şaban":"13 yanvar 2027","14 şaban":"22 yanvar 2027","15 şaban":"23 yanvar 2027"
     };
+    const DEFAULT_EVENTS = [
+      { id:"e6", title:"İmam Musa Kazım (ə.) — Şəhadət", hijri:"25 Rəcəb", gregorianHint:"3 yanvar 2027", category:"vəfat", dua:"Əssalamu ələykə ya Babəl-Həvaic.", isPublished:true },
+      { id:"e7", title:"Məbəs Günü", hijri:"27 Rəcəb", gregorianHint:"5 yanvar 2027", category:"bayram", dua:"Əlhəmdulillahilləzi əkraməna bi-Muhəmmədin.", isPublished:true },
+      { id:"e8", title:"İmam Hüseyn (ə.) — Mövlud", hijri:"3 Şaban", gregorianHint:"11 yanvar 2027", category:"mövlud", dua:"Əssalamu ələykə ya Əba Əbdillah.", isPublished:true },
+      { id:"e26", title:"Həzrət Əbülfəzl Abbasın (ə) mövludu", hijri:"4 Şaban", gregorianHint:"12 yanvar 2027", category:"mövlud", dua:"Əssalamu ələykə ya Əbəl-Fəzlil-Abbas.", isPublished:true },
+      { id:"e28", title:"Həzrət İmam Zeynəlabidinin (ə.) mövludu", hijri:"5 Şaban", gregorianHint:"13 yanvar 2027", category:"mövlud", dua:"Əssalamu ələykə ya Zeynəl-Abidin.", isPublished:true },
+      { id:"m1", title:"20 Yanvar – Ümumxalq Hüzn Günü", hijri:"20 yanvar", gregorianHint:"20 yanvar 2027", category:"milli", dua:"Allah şəhidlərimizə rəhmət eləsin.", isPublished:true },
+      { id:"e27", title:"Bəraət gecəsi", hijri:"14 Şaban", gregorianHint:"22 yanvar 2027", category:"bayram", dua:"Allahummə rəhmətəkə ərcu.", isPublished:true },
+      { id:"e9", title:"İmam Mehdi (ə.f.) — Mövlud", hijri:"15 Şaban", gregorianHint:"23 yanvar 2027", category:"mövlud", dua:"Allahummə kən li-vəliyyikəl-Hüccətibnil-Həsən.", isPublished:true }
+    ];
 
-    let hijriOffset = 0;
-    let scheduleCache = null;
+    const app = initializeApp({
+      apiKey: FIREBASE_API_KEY, authDomain: "resulullah-klub.firebaseapp.com",
+      databaseURL: DB_URL, projectId: "resulullah-klub"
+    });
+    const auth = getAuth(app);
 
-    function safeJsonParse(raw, fallback) {
-      try { return JSON.parse(raw); } catch { return fallback; }
-    }
+    let currentUser = null;
+    let calState = { hijriOffset: 0, events: DEFAULT_EVENTS.map(e => ({ ...e })) };
+    const nowInit = new Date();
+    let viewYear = nowInit.getFullYear();
+    let viewMonth = nowInit.getMonth();
+    let selectedDate = new Date(nowInit.getFullYear(), nowInit.getMonth(), nowInit.getDate());
 
-    function syncCopyrightYear() {
-      const el = document.getElementById("copyrightLine");
-      if (!el) return;
-      const year = new Date().getFullYear();
-      const range = year > 2026 ? `2026–${year}` : "2026";
-      el.textContent = `© ${range} Rəsulullah Məscidi. Müəllif hüquqları qorunur.`;
-    }
+    const esc = s => String(s || "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+    const isAdmin = u => Boolean(u && u.email && u.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+    const pad2 = n => String(n).padStart(2, "0");
+    const mmdd = d => `${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+    const sameDay = (a, b) => a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
 
-    function getHijriParts(now) {
-      const target = new Date(now.getTime() + hijriOffset * 86400000);
-      const mmdd = `${String(target.getMonth() + 1).padStart(2, "0")}-${String(target.getDate()).padStart(2, "0")}`;
-      const months = [
-        "Məhərrəm", "Səfər", "Rəbiüləvvəl", "Rəbiülaxır",
-        "Cəmadiyüləvvəl", "Cəmadiyüs-sani", "Rəcəb", "Şaban",
-        "Ramazan", "Şəvval", "Zilqədə", "Zilhiccə"
-      ];
-      if (target.getFullYear() === 2026 && DEC_2026_HIJRI[mmdd]) {
-        const text = DEC_2026_HIJRI[mmdd];
-        const parts = text.split(" ");
-        const day = Number(parts[0]);
-        const year = Number(parts[parts.length - 1]);
-        const month = months.findIndex(m => m === parts.slice(1, -1).join(" ")) + 1;
-        return { day, month, year, text };
-      }
+    function getHijri(dateObj, offset = 0) {
+      const t = new Date(dateObj.getTime() + offset * 86400000);
+      const y = t.getFullYear(), k = mmdd(t);
+      if (y === 2026 && DEC_2026_HIJRI[k]) { const e = DEC_2026_HIJRI[k]; return { day:e.d, month:e.m, year:e.y, text:`${e.d} ${e.m} ${e.y}`, short:`${e.d} ${HIJRI_SHORT[e.m]||e.m}`, key:`${e.d} ${e.m}`.toLowerCase() }; }
+      if (y === 2027 && JAN_2027_HIJRI[k]) { const e = JAN_2027_HIJRI[k]; return { day:e.d, month:e.m, year:e.y, text:`${e.d} ${e.m} ${e.y}`, short:`${e.d} ${HIJRI_SHORT[e.m]||e.m}`, key:`${e.d} ${e.m}`.toLowerCase() }; }
       try {
-        const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
-          day: "numeric", month: "numeric", year: "numeric"
-        }).formatToParts(target);
-        const day = Number(parts.find(p => p.type === "day")?.value);
-        const month = Number(parts.find(p => p.type === "month")?.value);
-        const year = Number(parts.find(p => p.type === "year")?.value);
-        if (day && month && year && months[month - 1]) {
-          return { day, month, year, text: `${day} ${months[month - 1]} ${year}` };
-        }
+        const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric"}).formatToParts(t);
+        const d = Number(parts.find(p=>p.type==="day")?.value), m = Number(parts.find(p=>p.type==="month")?.value), yr = Number(parts.find(p=>p.type==="year")?.value);
+        const ms = ["Məhərrəm","Səfər","Rəbiüləvvəl","Rəbiülaxır","Cəmadiyüləvvəl","Cəmadiyüs-sani","Rəcəb","Şaban","Ramazan","Şəvval","Zilqədə","Zilhiccə"];
+        if (d && m && yr) return { day:d, month:ms[m-1], year:yr, text:`${d} ${ms[m-1]} ${yr}`, short:`${d} ${HIJRI_SHORT[ms[m-1]]||ms[m-1]}`, key:`${d} ${ms[m-1]}`.toLowerCase() };
       } catch {}
-      return null;
+      const fb = t.toLocaleDateString("az-AZ");
+      return { day:t.getDate(), month:"", year:t.getFullYear(), text:fb, short:fb, key:fb.toLowerCase() };
     }
 
-    function renderOccasionBanner() {
-      const banner = document.getElementById("occasionBanner");
-      const badgeEl = document.getElementById("occasionBadge");
-      const titleEl = document.getElementById("occasionTitle");
-      const textEl = document.getElementById("occasionText");
-      const jummahBanner = document.getElementById("jummahGreetingBanner");
-      if (!banner || !badgeEl || !titleEl || !textEl) return;
-
-      const override = safeJsonParse(localStorage.getItem(OCCASION_OVERRIDE_KEY) || "null", null);
-      let activeOccasion = null;
-      if (override?.mode === "off") {
-        activeOccasion = null;
-      } else if ((override?.mode === "eid" || override?.mode === "martyrdom") && override.title) {
-        activeOccasion = {
-          type: override.mode,
-          badge: override.badge || (override.mode === "eid" ? "✦ Mübarək Gün ✦" : "✦ Ehtiram Günü ✦"),
-          title: override.title,
-          text: override.text || ""
-        };
-      } else {
-        const h = getHijriParts(new Date());
-        if (h) activeOccasion = HIJRI_OCCASIONS[`${h.month}-${h.day}`] || null;
-      }
-
-      if (!activeOccasion) {
-        banner.classList.add("hidden");
-        return;
-      }
-      banner.classList.remove("eid", "martyrdom", "hidden");
-      banner.classList.add(activeOccasion.type === "martyrdom" ? "martyrdom" : "eid");
-      badgeEl.textContent = activeOccasion.badge;
-      titleEl.textContent = activeOccasion.title;
-      textEl.textContent = activeOccasion.text;
-      if (jummahBanner && new Date().getDay() === 5 && activeOccasion.type === "eid") {
-        jummahBanner.classList.add("hidden");
-      }
+    function eventsForDate(dateObj, h) {
+      const gShort = `${dateObj.getDate()} ${AZ_MONTHS[dateObj.getMonth()].toLowerCase()}`;
+      return calState.events.filter(ev => {
+        if (!isAdmin(currentUser) && ev.isPublished === false) return false;
+        const hMatch = String(ev.hijri || "").trim().toLowerCase() === h.key;
+        const gHint = String(ev.gregorianHint || HIJRI_TO_GREGORIAN[String(ev.hijri||"").trim().toLowerCase()] || "").toLowerCase();
+        return hMatch || (gHint && gHint.startsWith(gShort));
+      });
     }
 
-    function parseHm(hm) {
-      const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || "").trim());
-      return m ? Number(m[1]) * 60 + Number(m[2]) : null;
-    }
-
-    function renderStrip() {
+    function renderCalendar() {
       const now = new Date();
-      const dd = String(now.getDate()).padStart(2, "0");
-      const mm = String(now.getMonth() + 1).padStart(2, "0");
-      const mmdd = `${mm}-${dd}`;
-      const region = localStorage.getItem(REGION_KEY) || "absheron";
-      const hideAsrIsha = localStorage.getItem(HIDE_ASR_ISHA_KEY) === "1";
-      const regMap = scheduleCache?.[region] || FALLBACK_ABSH;
-      const times = regMap[mmdd] || FALLBACK_ABSH[mmdd] || FALLBACK_ABSH["12-25"];
-      const prayers = [
-        { name: "Sübh", time: times?.fajr, active: true },
-        { name: "Zöhr", time: times?.dhuhr, active: true },
-        { name: "Əsr", time: times?.asr, active: !hideAsrIsha },
-        { name: "Məğrib", time: times?.maghrib, active: true },
-        { name: "İşa", time: times?.isha, active: !hideAsrIsha }
-      ].filter(p => p.active && parseHm(p.time) !== null);
-      const nowMins = now.getHours() * 60 + now.getMinutes();
-      const next = prayers.find(p => parseHm(p.time) > nowMins) || prayers[0];
+      document.getElementById("clockDisplay").textContent = `${pad2(now.getDate())}.${pad2(now.getMonth()+1)}.${now.getFullYear()} · ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+      document.getElementById("monthTitle").textContent = `${AZ_MONTHS[viewMonth]} ${viewYear}`;
 
-      document.getElementById("stripNextPrayerText").textContent = next ? `${next.name} · ${next.time}` : "Vaxt seçin";
-      document.getElementById("stripGregorianText").textContent = `${dd}.${mm}.${now.getFullYear()}`;
-      const h = getHijriParts(now);
-      document.getElementById("stripHijriText").textContent = h?.text || "Hicri təqvim";
-    }
+      const first = new Date(viewYear, viewMonth, 1);
+      const last = new Date(viewYear, viewMonth + 1, 0);
+      const hFirst = getHijri(first, calState.hijriOffset);
+      const hLast = getHijri(last, calState.hijriOffset);
+      document.getElementById("monthHijriRange").textContent = `Hicri: ${hFirst.text} — ${hLast.text}`;
 
-    function normalizeAnnouncementList(data) {
-      if (!data) return [];
-      const arr = Array.isArray(data) ? data : (typeof data === "object" ? Object.values(data) : []);
-      return arr.filter(item => item && typeof item === "object" && (item.id || item.title || item.body));
-    }
+      const startOffset = (first.getDay() + 6) % 7;
+      const grid = document.getElementById("calendarGrid");
+      grid.innerHTML = "";
 
-    function renderAnnouncementBadge(list) {
-      const badge = document.getElementById("newAnnouncementBadge");
-      if (!badge) return;
-      const latest = list[0];
-      if (!latest?.id) {
-        badge.classList.add("hidden");
-        badge.classList.remove("urgent");
-        return;
+      for (let i = -startOffset; i < last.getDate() + ((7 - ((startOffset + last.getDate()) % 7)) % 7); i++) {
+        const d = new Date(viewYear, viewMonth, 1 + i);
+        const h = getHijri(d, calState.hijriOffset);
+        const evs = eventsForDate(d, h);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "day-cell" +
+          (d.getMonth() !== viewMonth ? " muted" : "") +
+          (sameDay(d, now) ? " today" : "") +
+          (sameDay(d, selectedDate) ? " selected" : "");
+        const evHtml = evs.slice(0, 2).map(ev => {
+          const cls = ev.category === "vəfat" ? "mourning" : (ev.category === "milli" ? "milli" : "");
+          return `<div class="day-ev ${cls}">${esc(ev.title)}</div>`;
+        }).join("");
+        btn.innerHTML = `<div class="day-top"><span class="g-day">${d.getDate()}</span><span class="h-day">${esc(h.short)}</span></div><div>${evHtml}</div>`;
+        btn.onclick = () => { selectedDate = d; renderCalendar(); renderDetail(); };
+        grid.appendChild(btn);
       }
-      const seenId = localStorage.getItem(SEEN_ANN_KEY) || "";
-      const isUnread = String(latest.id) !== String(seenId);
-      badge.textContent = latest.urgent ? "Vacib" : "Yeni";
-      badge.classList.toggle("urgent", Boolean(latest.urgent));
-      badge.classList.toggle("hidden", !isUnread);
+      renderDetail();
     }
 
-    function toggleFullscreen() {
-      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
-      else document.exitFullscreen?.().catch(() => {});
+    function renderDetail() {
+      const h = getHijri(selectedDate, calState.hijriOffset);
+      const evs = eventsForDate(selectedDate, h);
+      document.getElementById("detailDates").textContent = `${pad2(selectedDate.getDate())}.${pad2(selectedDate.getMonth()+1)}.${selectedDate.getFullYear()}  ·  ${h.text}`;
+      if (!evs.length) {
+        document.getElementById("detailEvents").textContent = "Bu gün üçün əlavə əlamətdar gün qeyd edilməyib.";
+        document.getElementById("detailDua").textContent = "";
+      } else {
+        document.getElementById("detailEvents").textContent = evs.map(e => e.title).join(" • ");
+        document.getElementById("detailDua").textContent = `🤲 ${evs[0].dua || "Allahummə səlli əla Muhəmmədin və Ali Muhəmməd."}`;
+      }
     }
 
-    document.addEventListener("fullscreenchange", () => {
-      const btn = document.getElementById("fullscreenBtn");
-      if (btn) btn.textContent = document.fullscreenElement ? "✕ Çıxış" : "⛶ Tam ekran";
+    function shiftMonth(delta) {
+      const d = new Date(viewYear, viewMonth + delta, 1);
+      viewYear = d.getFullYear(); viewMonth = d.getMonth();
+      renderCalendar();
+    }
+    function goToday() {
+      const now = new Date();
+      viewYear = now.getFullYear(); viewMonth = now.getMonth();
+      selectedDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      renderCalendar();
+    }
+
+    function normalizeState(raw) {
+      const map = new Map(DEFAULT_EVENTS.map(e => [e.id, { ...e }]));
+      (raw?.events || []).forEach(e => { if (e?.id) map.set(e.id, { ...(map.get(e.id)||{}), ...e, isPublished: e.isPublished !== false }); });
+      return { hijriOffset: Number(raw?.hijriOffset) || 0, events: Array.from(map.values()) };
+    }
+
+    async function loadState() {
+      try { const c = localStorage.getItem(LOCAL_CAL_KEY); if (c) calState = normalizeState(JSON.parse(c)); } catch {}
+      try {
+        const r = await fetch(`${DB_URL}/${META_PATH}.json?_t=${Date.now()}`, { cache: "no-store" });
+        if (r.ok) { const j = await r.json(); if (j) { calState = normalizeState(j); localStorage.setItem(LOCAL_CAL_KEY, JSON.stringify(calState)); } }
+      } catch {}
+      document.getElementById("hijriOffsetSelect").value = String(calState.hijriOffset);
+      renderCalendar();
+      renderAdminList();
+    }
+
+    async function patchMeta(patch, msg) {
+      if (!isAdmin(currentUser)) return;
+      const token = await currentUser.getIdToken();
+      const r = await fetch(`${DB_URL}/${META_PATH}.json?auth=${encodeURIComponent(token)}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch)
+      });
+      if (r.ok) {
+        calState = normalizeState({ ...calState, ...patch });
+        localStorage.setItem(LOCAL_CAL_KEY, JSON.stringify(calState));
+        renderCalendar(); renderAdminList();
+        const el = document.getElementById("adminMsg"); el.textContent = msg; el.classList.remove("hidden");
+      }
+    }
+
+    function renderAdminList() {
+      const box = document.getElementById("adminEventList");
+      box.innerHTML = calState.events.map(e => `
+        <div class="admin-entry">
+          <div><strong style="color:var(--gold)">${esc(e.title)}</strong> <span style="color:var(--muted)">(${esc(e.hijri)})</span></div>
+          <button type="button" class="btn-small-del" onclick="delEv('${esc(e.id)}')">Sil</button>
+        </div>
+      `).join("");
+    }
+
+    window.shiftMonth = shiftMonth;
+    window.goToday = goToday;
+    window.toggleAdminBox = () => document.getElementById("adminBox").classList.toggle("hidden");
+    window.saveHijriOffset = () => patchMeta({ hijriOffset: Number(document.getElementById("hijriOffsetSelect").value) || 0 }, "✓ Hicri düzəliş saxlanıldı.");
+    window.addCalendarEvent = () => {
+      const title = document.getElementById("evTitleInput").value.trim();
+      const hijri = document.getElementById("evHijriInput").value.trim();
+      const category = document.getElementById("evCategorySelect").value;
+      const dua = document.getElementById("evDuaInput").value.trim();
+      if (!title || !hijri) return;
+      patchMeta({ events: [...calState.events, { id:"ev_"+Date.now().toString(36), title, hijri, gregorianHint: HIJRI_TO_GREGORIAN[hijri.toLowerCase()]||"", category, dua, isPublished:true }] }, "✓ Gün əlavə edildi.");
+    };
+    window.delEv = id => patchMeta({ events: calState.events.filter(e => e.id !== id) }, "✓ Gün silindi.");
+    window.loginAdmin = async () => {
+      try {
+        const c = await signInWithEmailAndPassword(auth, document.getElementById("adminEmailInput").value.trim(), document.getElementById("adminPasswordInput").value);
+        if (!isAdmin(c.user)) await signOut(auth);
+      } catch { const el = document.getElementById("loginErr"); el.textContent = "Giriş alınmadı."; el.classList.remove("hidden"); }
+    };
+    window.logoutAdmin = () => signOut(auth);
+
+    onAuthStateChanged(auth, u => {
+      currentUser = isAdmin(u) ? u : null;
+      document.getElementById("loginStep").classList.toggle("hidden", Boolean(currentUser));
+      document.getElementById("adminControls").classList.toggle("hidden", !currentUser);
+      document.getElementById("topAdminBtn").textContent = currentUser ? "🔓 İdarəçi (Aktiv)" : "🔒 İdarəçi";
+      renderCalendar();
     });
 
-    try {
-      syncCopyrightYear();
-      const localCal = safeJsonParse(localStorage.getItem(LOCAL_CAL_KEY) || "null", null);
-      if (localCal && typeof localCal.hijriOffset === "number") hijriOffset = localCal.hijriOffset;
-      scheduleCache = safeJsonParse(localStorage.getItem(LOCAL_SCHEDULE_KEY) || "null", null);
-
-      const jummahBanner = document.getElementById("jummahGreetingBanner");
-      if (jummahBanner) jummahBanner.classList.toggle("hidden", new Date().getDay() !== 5);
-
-      renderOccasionBanner();
-      renderStrip();
-      setInterval(renderStrip, 30000);
-
-      const cachedAnn = normalizeAnnouncementList(safeJsonParse(localStorage.getItem(ANN_CACHE_KEY) || "[]", []));
-      renderAnnouncementBadge(cachedAnn);
-
-      if (ENABLE_LOCAL_JSON_SYNC) {
-        fetch("./data/schedule.json", { cache: "no-store" })
-          .then(r => r.ok ? r.json() : null)
-          .then(data => {
-            if (data?.schedule && typeof data.schedule === "object") {
-              scheduleCache = data.schedule;
-              renderStrip();
-            }
-            if (typeof data?.hijriOffset === "number") {
-              hijriOffset = data.hijriOffset;
-              renderStrip();
-              renderOccasionBanner();
-            }
-          })
-          .catch(() => {});
-
-        fetch("./data/announcements.json", { cache: "no-store" })
-          .then(r => r.ok ? r.json() : null)
-          .then(data => {
-            if (!data) return;
-            const list = normalizeAnnouncementList(data);
-            localStorage.setItem(ANN_CACHE_KEY, JSON.stringify(list));
-            renderAnnouncementBadge(list);
-          })
-          .catch(() => {});
-      }
-
-      window.addEventListener("storage", (e) => {
-        if (e.key === SEEN_ANN_KEY || e.key === ANN_CACHE_KEY) {
-          const list = normalizeAnnouncementList(safeJsonParse(localStorage.getItem(ANN_CACHE_KEY) || "[]", []));
-          renderAnnouncementBadge(list);
-        }
-      });
-    } catch {}
+    loadState();
+    setInterval(renderCalendar, 1000);
   </script>
-    <script src="./sw-register.js"></script>
+  <script src="./sw-register.js"></script>
 </body>
 </html>
