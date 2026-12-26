@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="az">
 <head>
   <meta charset="UTF-8" />
@@ -357,6 +357,7 @@
   <script>
     const FIREBASE_API_KEY = "AIzaSyALW0hM-ObvvcWdfTELDHusDWwbjX9t5bA";
     const DB_URL = "https://resulullah-mescidi-default-rtdb.firebaseio.com";
+    const DB_PATH = "elanlar";
     const ADMIN_EMAIL = "rasulullah2014@gmail.com";
     const STORAGE_ANN_KEY = "resulullah_announcements_v2";
     const STORAGE_SCALE_KEY = "resulullah_announcements_font_scale_v1";
@@ -481,7 +482,7 @@
     }
     async function fetchAnnouncements() {
       try {
-        const res = await fetch(`${DB_URL}/announcements.json?_t=${Date.now()}`, { cache: "no-store" });
+        const res = await fetch(`${DB_URL}/${DB_PATH}.json?_t=${Date.now()}`, { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
           if (data === null) {
@@ -519,13 +520,12 @@
       }
     }
     async function persistAnnouncements(list) {
-      saveLocalAnnouncements(list);
       let token = await getAdminToken(false);
       if (!token) {
         return { ok: false, reason: "Giriş sessiyası aktiv deyil. Yenidən daxil olun." };
       }
       try {
-        let res = await fetch(`${DB_URL}/announcements.json?auth=${encodeURIComponent(token)}`, {
+        let res = await fetch(`${DB_URL}/${DB_PATH}.json?auth=${encodeURIComponent(token)}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(list)
@@ -535,7 +535,7 @@
           if (!token) {
             return { ok: false, reason: "Sessiyanın vaxtı bitib, yenidən daxil olun." };
           }
-          res = await fetch(`${DB_URL}/announcements.json?auth=${encodeURIComponent(token)}`, {
+          res = await fetch(`${DB_URL}/${DB_PATH}.json?auth=${encodeURIComponent(token)}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(list)
@@ -549,6 +549,7 @@
           } catch {}
           return { ok: false, reason: `Firebase bazaya yazma xətası [${res.status}]${detail}.` };
         }
+        saveLocalAnnouncements(list);
         return { ok: true, reason: "" };
       } catch (e) {
         return { ok: false, reason: `Şəbəkə xətası: ${e && e.message ? e.message : ""}` };
@@ -708,7 +709,6 @@
       } else {
         announcements = prevList;
         editingAnnIdx = prevEditIdx;
-        saveLocalAnnouncements(announcements);
         renderAdminItems();
         renderBoard();
         showAdminStatus("", `✕ Bazaya yazılmadı: ${result.reason}`);
@@ -732,7 +732,6 @@
         showAdminStatus("✓ Sıra yeniləndi.");
       } else {
         announcements = prevList;
-        saveLocalAnnouncements(announcements);
         showAdminStatus("", `✕ Sıra yenilənmədi: ${result.reason}`);
       }
       renderAdminItems();
@@ -755,7 +754,6 @@
         showAdminStatus("✓ Elan silindi.");
       } else {
         announcements = prevList;
-        saveLocalAnnouncements(announcements);
         showAdminStatus("", `✕ Silinmədi: ${result.reason}`);
       }
       renderAdminItems();
@@ -802,6 +800,6 @@
     applyFontScale();
     fetchAnnouncements();
   </script>
-    <script src="./sw-register.js"></script>
+  <script src="./sw-register.js"></script>
 </body>
 </html>
