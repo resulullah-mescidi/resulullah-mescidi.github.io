@@ -78,11 +78,17 @@
     .alert-row.mourning {
       background: rgba(255, 156, 146, 0.08); border-color: rgba(255, 156, 146, 0.35);
     }
-    .alert-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .alert-meta { display: flex; flex-direction: column; gap: 6px; flex: 1 1 320px; min-width: 0; }
+    .alert-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .badge-left {
-      font-size: 0.8rem; font-weight: 700; color: var(--ok);
+      font-size: 0.78rem; font-weight: 700; color: var(--ok);
       background: rgba(126, 224, 179, 0.12); border: 1px solid rgba(126, 224, 179, 0.35);
-      border-radius: 999px; padding: 3px 10px;
+      border-radius: 999px; padding: 2px 10px; white-space: nowrap;
+    }
+    .badge-milli {
+      font-size: 0.78rem; font-weight: 700; color: var(--gold);
+      background: rgba(235, 208, 162, 0.14); border: 1px solid rgba(235, 208, 162, 0.38);
+      border-radius: 999px; padding: 2px 10px; white-space: nowrap;
     }
     .dua-drawer {
       width: 100%; margin-top: 10px; padding-top: 10px;
@@ -108,15 +114,18 @@
       min-height: 104px; background: var(--card-2); border: 1px solid var(--border);
       border-radius: 12px; padding: 9px 10px; display: flex; flex-direction: column;
       justify-content: space-between; gap: 6px; text-align: left; color: inherit;
-      cursor: pointer; transition: 0.15s;
+      cursor: pointer; transition: 0.15s; min-width: 0; overflow: hidden;
     }
     .day-cell:hover { border-color: var(--gold); }
     .day-cell.muted { opacity: 0.42; }
     .day-cell.today { border-color: var(--ok); box-shadow: inset 0 0 0 1px rgba(126, 224, 179, 0.4); }
     .day-cell.selected { border-color: var(--gold); background: rgba(235, 208, 162, 0.15); }
-    .day-top { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; }
-    .g-num { font-size: 1.15rem; font-weight: 700; color: var(--text); }
-    .h-num { font-size: 0.78rem; font-weight: 600; color: var(--gold); text-align: right; }
+    .day-top { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; min-width: 0; }
+    .g-num { font-size: 0.98rem; font-weight: 700; color: var(--text); white-space: nowrap; }
+    .h-num {
+      font-size: 0.76rem; font-weight: 600; color: var(--gold); text-align: right;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
     .ev-tag {
       font-size: 0.72rem; padding: 2px 6px; border-radius: 6px;
       background: rgba(235, 208, 162, 0.15); color: var(--gold);
@@ -176,11 +185,35 @@
       .events-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 720px) {
-      .weekdays, .cal-grid { gap: 4px; }
-      .day-cell { min-height: 72px; padding: 6px; }
-      .g-num { font-size: 0.98rem; }
-      .h-num { font-size: 0.68rem; }
+      body { padding: 12px 8px 40px; }
+      .card { padding: 14px 10px; border-radius: 14px; }
+      .weekdays, .cal-grid { gap: 3px; }
+      .weekdays div { font-size: 0.7rem; }
+
+      .day-cell {
+        min-height: 66px;
+        padding: 5px 4px;
+        border-radius: 9px;
+        justify-content: flex-start;
+        gap: 3px;
+      }
+      .day-top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1px;
+      }
+      .g-num { font-size: 0.74rem; line-height: 1.1; }
+      .h-num {
+        font-size: 0.62rem;
+        line-height: 1.1;
+        text-align: left;
+        max-width: 100%;
+      }
       .ev-tag { display: none; }
+
+      .alert-row { padding: 10px 12px; gap: 8px; }
+      .alert-meta { font-size: 0.88rem; }
+      .btn, .nav-link { padding: 6px 10px; font-size: 0.8rem; }
       .form-row { grid-template-columns: 1fr; }
     }
   </style>
@@ -220,8 +253,8 @@
 
       <div id="upcomingBanner" class="alert-row hidden">
         <div class="alert-meta">
-          <span id="upcomingText"></span>
-          <span id="upcomingBadge" class="badge-left hidden"></span>
+          <div class="alert-line" id="upcomingHijriLine"></div>
+          <div class="alert-line" id="upcomingMilliLine"></div>
         </div>
         <button type="button" class="btn" id="toggleDuaBtn" onclick="toggleDuaDrawer()">📖 Təfərrüat / Dua</button>
         <div id="duaDrawer" class="dua-drawer hidden"></div>
@@ -322,6 +355,7 @@
     const LOCAL_CAL_KEY = "resulullah_namaz_teqvim_v3";
 
     const AZ_MONTHS = ["Yanvar","Fevral","Mart","Aprel","May","İyun","İyul","Avqust","Sentyabr","Oktyabr","Noyabr","Dekabr"];
+    const G_SHORT = ["Yan","Fev","Mar","Apr","May","İyn","İyl","Avq","Sen","Okt","Noy","Dek"];
     const CAT_LABELS = { mövlud:"Mövlud", vəfat:"Şəhadət", bayram:"Bayram", milli:"Milli tarix" };
     const H_SHORT = {
       "Məhərrəm":"Məh","Səfər":"Səf","Rəbiüləvvəl":"Rəb1","Rəbiülaxır":"Rəb2",
@@ -458,21 +492,23 @@
       return { text:fb, short:fb, key:fb.toLowerCase() };
     }
 
-    function eventsForDate(dateObj, h) {
+    function eventsForDate(dateObj, h, onlyCategory = null) {
       const gShort = `${dateObj.getDate()} ${AZ_MONTHS[dateObj.getMonth()].toLowerCase()}`;
       return calState.events.filter(ev => {
         if (!isAdmin(currentUser) && ev.isPublished === false) return false;
+        if (onlyCategory === "milli" && ev.category !== "milli") return false;
+        if (onlyCategory === "hijri" && ev.category === "milli") return false;
         const hMatch = String(ev.hijri || "").trim().toLowerCase() === h.key;
         const gHint = String(ev.gregorianHint || HIJRI_TO_GREG[String(ev.hijri||"").trim().toLowerCase()] || "").toLowerCase();
         return hMatch || (gHint && gHint.startsWith(gShort));
       });
     }
 
-    function findNextEvent(now) {
+    function findNextEventByType(now, type) {
       const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      for (let i = 1; i <= 120; i++) {
+      for (let i = 0; i <= 365; i++) {
         const cand = new Date(start.getTime() + i * 86400000);
-        const evs = eventsForDate(cand, getHijri(cand, calState.hijriOffset));
+        const evs = eventsForDate(cand, getHijri(cand, calState.hijriOffset), type);
         if (evs.length) return { days: i, events: evs };
       }
       return null;
@@ -487,29 +523,34 @@
       document.getElementById("hijriOffsetNote").textContent = calState.hijriOffset === 0
         ? "Qəməri təqvim" : `Düzəliş: ${calState.hijriOffset > 0 ? "+" : ""}${calState.hijriOffset} gün`;
 
-      const todayEvs = eventsForDate(now, hNow);
-      const next = findNextEvent(now);
+      const nextHijri = findNextEventByType(now, "hijri");
+      const nextMilli = findNextEventByType(now, "milli");
       const banner = document.getElementById("upcomingBanner");
-      const textEl = document.getElementById("upcomingText");
-      const badgeEl = document.getElementById("upcomingBadge");
+      const hijriLine = document.getElementById("upcomingHijriLine");
+      const milliLine = document.getElementById("upcomingMilliLine");
 
-      if (todayEvs.length) {
-        bannerEvents = todayEvs;
-        textEl.innerHTML = `✦ <strong>Bugün:</strong> ${todayEvs.map(e => esc(e.title)).join(" • ")}`;
-        if (next) { badgeEl.textContent = `Növbəti: ${next.days} gün`; badgeEl.classList.remove("hidden"); }
-        else badgeEl.classList.add("hidden");
-        banner.classList.toggle("mourning", todayEvs.some(e => e.category === "vəfat"));
-        banner.classList.remove("hidden");
-      } else if (next) {
-        bannerEvents = next.events;
-        textEl.innerHTML = `✦ <strong>Yaxınlaşan:</strong> ${next.events.map(e => esc(e.title)).join(" • ")}`;
-        badgeEl.textContent = `${next.days} gün qalıb`;
-        badgeEl.classList.remove("hidden");
-        banner.classList.toggle("mourning", next.events.some(e => e.category === "vəfat"));
-        banner.classList.remove("hidden");
+      bannerEvents = [];
+      if (nextHijri) {
+        bannerEvents.push(...nextHijri.events);
+        const lbl = nextHijri.days === 0 ? "Bugün" : `${nextHijri.days} gün qalıb`;
+        hijriLine.innerHTML = `<span>🌙 <strong>Hicri:</strong> ${nextHijri.events.map(e => esc(e.title)).join(" • ")}</span><span class="badge-left">${lbl}</span>`;
+        hijriLine.classList.remove("hidden");
       } else {
-        banner.classList.add("hidden");
+        hijriLine.classList.add("hidden");
       }
+
+      if (nextMilli) {
+        bannerEvents.push(...nextMilli.events);
+        const lbl = nextMilli.days === 0 ? "Bugün" : `${nextMilli.days} gün qalıb`;
+        milliLine.innerHTML = `<span>🇦🇿 <strong>Milli/Miladi:</strong> ${nextMilli.events.map(e => esc(e.title)).join(" • ")}</span><span class="badge-milli">${lbl}</span>`;
+        milliLine.classList.remove("hidden");
+      } else {
+        milliLine.classList.add("hidden");
+      }
+
+      const hasMourning = bannerEvents.some(e => e.category === "vəfat" || e.id === "m1" || e.id === "m1b");
+      banner.classList.toggle("mourning", hasMourning);
+      banner.classList.toggle("hidden", bannerEvents.length === 0);
       if (duaOpen) renderDuaDrawer();
     }
 
@@ -525,6 +566,7 @@
 
     function renderCalendar() {
       const now = new Date();
+      const isMobile = window.innerWidth <= 720;
       document.getElementById("monthTitle").textContent = `${AZ_MONTHS[viewMonth]} ${viewYear}`;
       const first = new Date(viewYear, viewMonth, 1);
       const last = new Date(viewYear, viewMonth + 1, 0);
@@ -546,11 +588,13 @@
           (d.getMonth() !== viewMonth ? " muted" : "") +
           (sameDay(d, now) ? " today" : "") +
           (sameDay(d, selectedDate) ? " selected" : "");
+        const gLabel = `${d.getDate()} ${G_SHORT[d.getMonth()]}`;
+        const hLabel = isMobile ? String(h.short || "").slice(0, 7) : h.short;
         const tags = evs.slice(0, 2).map(ev => {
           const cls = ev.category === "vəfat" ? "mourning" : (ev.category === "milli" ? "milli" : "");
           return `<div class="ev-tag ${cls}">${esc(ev.title)}</div>`;
         }).join("");
-        btn.innerHTML = `<div class="day-top"><span class="g-num">${d.getDate()}</span><span class="h-num">${esc(h.short)}</span></div><div>${tags}</div>`;
+        btn.innerHTML = `<div class="day-top"><span class="g-num">${esc(gLabel)}</span><span class="h-num">${esc(hLabel)}</span></div><div>${tags}</div>`;
         btn.onclick = () => { selectedDate = d; renderCalendar(); renderSelected(); };
         grid.appendChild(btn);
       }
@@ -693,6 +737,7 @@
       renderTopAndBanner(); renderCalendar(); renderEventsList();
     });
 
+    window.addEventListener("resize", renderCalendar);
     loadState();
     setInterval(renderTopAndBanner, 1000);
   </script>
