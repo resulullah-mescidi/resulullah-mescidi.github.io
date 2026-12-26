@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="az">
 <head>
   <meta charset="UTF-8" />
@@ -308,7 +308,7 @@
       <div class="summary-grid">
         <div class="summary-box">
           <div class="summary-label">Bölgə</div>
-          <div class="summary-val" id="regionDisplay">Abşeron</div>
+          <div class="summary-val" id="regionDisplay">Bakı</div>
           <div class="summary-sub" id="clockDisplay">—</div>
         </div>
         <div class="summary-box">
@@ -319,8 +319,7 @@
       </div>
       <div class="toolbar">
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn-pill active" data-region="absheron" onclick="selectRegion('absheron')">Abşeron</button>
-          <button type="button" class="btn-pill" data-region="baku" onclick="selectRegion('baku')">Bakı</button>
+          <button type="button" class="btn-pill active" data-region="baku" onclick="selectRegion('baku')">Bakı</button>
           <button type="button" class="btn-pill" data-region="sumqayit" onclick="selectRegion('sumqayit')">Sumqayıt</button>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -378,7 +377,6 @@
           <div>
             <label for="editRegionSelect">Bölgə</label>
             <select id="editRegionSelect" onchange="loadDayIntoEditor()">
-              <option value="absheron">Abşeron</option>
               <option value="baku">Bakı</option>
               <option value="sumqayit">Sumqayıt</option>
             </select>
@@ -409,7 +407,7 @@
           <button type="button" class="btn-small-pub" onclick="exportScheduleJson()">Cari cədvəli JSON kimi göstər</button>
         </div>
         <label for="bulkJsonTextarea">Aylıq JSON Cədvəl</label>
-        <textarea id="bulkJsonTextarea" placeholder='{"absheron":{"12-19":{"imsak":"06:27","fajr":"06:32","sunrise":"07:59","dhuhr":"12:38","asr":"15:36","sunset":"17:17","maghrib":"17:33","isha":"18:38","midnight":"23:54"}}}'></textarea>
+        <textarea id="bulkJsonTextarea" placeholder='{"baku":{"12-19":{"imsak":"06:27","fajr":"06:32","sunrise":"07:59","dhuhr":"12:38","asr":"15:36","sunset":"17:17","maghrib":"17:33","isha":"18:38","midnight":"23:54"}}}'></textarea>
         <button type="button" class="btn-secondary" onclick="importBulkScheduleJson()">JSON cədvəli bazaya yüklə (PATCH)</button>
         <div id="adminMsg" class="msg-ok hidden"></div>
         <div id="adminErrMsg" class="msg-err hidden"></div>
@@ -437,8 +435,8 @@
     const LOCAL_SCHEDULE_KEY = "resulullah_monthly_schedule_v1";
     const LAST_AZAN_KEY = "resulullah_last_azan_stamp_v1";
 
+    const REGIONS = ["baku", "sumqayit"];
     const REGION_LABELS = {
-      absheron: "Abşeron",
       baku: "Bakı",
       sumqayit: "Sumqayıt"
     };
@@ -447,11 +445,6 @@
       "./azan-sunni.mp3": "Sünni azanı"
     };
     const BUILTIN_SCHEDULE = {
-      absheron: {
-        "12-01": { imsak: "06:14", fajr: "06:19", sunrise: "07:45", dhuhr: "12:30", asr: "15:34", sunset: "17:15", maghrib: "17:30", isha: "18:35", midnight: "23:47" },
-        "12-19": { imsak: "06:27", fajr: "06:32", sunrise: "07:59", dhuhr: "12:38", asr: "15:36", sunset: "17:17", maghrib: "17:33", isha: "18:38", midnight: "23:54" },
-        "12-31": { imsak: "06:31", fajr: "06:36", sunrise: "08:03", dhuhr: "12:43", asr: "15:43", sunset: "17:23", maghrib: "17:39", isha: "18:45", midnight: "00:00" }
-      },
       baku: {
         "12-01": { imsak: "06:14", fajr: "06:19", sunrise: "07:45", dhuhr: "12:30", asr: "15:34", sunset: "17:15", maghrib: "17:30", isha: "18:35", midnight: "23:47" },
         "12-19": { imsak: "06:27", fajr: "06:32", sunrise: "07:59", dhuhr: "12:38", asr: "15:36", sunset: "17:17", maghrib: "17:33", isha: "18:38", midnight: "23:54" },
@@ -470,11 +463,6 @@
           "19": { imsak: "06:30", fajr: "06:35", sunrise: "08:00", dhuhr: "12:51", asr: "16:02", sunset: "17:43", maghrib: "17:58", isha: "19:02", midnight: "00:09" },
           "31": { imsak: "06:23", fajr: "06:28", sunrise: "07:51", dhuhr: "12:54", asr: "16:16", sunset: "17:57", maghrib: "18:12", isha: "19:15", midnight: "00:12" }
         },
-        absheron: {
-          "01": { imsak: "06:32", fajr: "06:37", sunrise: "08:04", dhuhr: "12:44", asr: "15:44", sunset: "17:24", maghrib: "17:40", isha: "18:46", midnight: "00:01" },
-          "19": { imsak: "06:30", fajr: "06:35", sunrise: "08:00", dhuhr: "12:51", asr: "16:02", sunset: "17:43", maghrib: "17:58", isha: "19:02", midnight: "00:09" },
-          "31": { imsak: "06:23", fajr: "06:28", sunrise: "07:51", dhuhr: "12:54", asr: "16:16", sunset: "17:57", maghrib: "18:12", isha: "19:15", midnight: "00:12" }
-        },
         sumqayit: {
           "01": { imsak: "06:33", fajr: "06:38", sunrise: "08:05", dhuhr: "12:45", asr: "15:44", sunset: "17:25", maghrib: "17:41", isha: "18:46", midnight: "00:01" },
           "19": { imsak: "06:31", fajr: "06:36", sunrise: "08:01", dhuhr: "12:52", asr: "16:02", sunset: "17:43", maghrib: "17:58", isha: "19:03", midnight: "00:09" },
@@ -485,19 +473,17 @@
 
     function cloneDefaultSchedule() {
       return {
-        absheron: { ...(BUILTIN_SCHEDULE.absheron || {}) },
         baku: { ...(BUILTIN_SCHEDULE.baku || {}) },
         sumqayit: { ...(BUILTIN_SCHEDULE.sumqayit || {}) }
       };
     }
     function mergeSchedules(baseSch, overrideSch) {
       const merged = {
-        absheron: { ...(baseSch.absheron || {}) },
         baku: { ...(baseSch.baku || {}) },
         sumqayit: { ...(baseSch.sumqayit || {}) }
       };
       if (!overrideSch || typeof overrideSch !== "object") return merged;
-      ["absheron", "baku", "sumqayit"].forEach(reg => {
+      REGIONS.forEach(reg => {
         if (overrideSch[reg] && typeof overrideSch[reg] === "object") {
           Object.entries(overrideSch[reg]).forEach(([key, entry]) => {
             if (entry && typeof entry === "object") {
@@ -518,7 +504,7 @@
     const auth = getAuth(app);
 
     let currentUser = null;
-    let remoteSchedule = { absheron: {}, baku: {}, sumqayit: {} };
+    let remoteSchedule = { baku: {}, sumqayit: {} };
     let scheduleData = cloneDefaultSchedule();
     let scheduleSourceNote = "Yerləşdirilmiş ehtiyat cədvəl";
 
@@ -526,14 +512,17 @@
       const savedLocal = localStorage.getItem(LOCAL_SCHEDULE_KEY);
       if (savedLocal) {
         const parsedLocal = JSON.parse(savedLocal);
-        remoteSchedule = mergeSchedules({ absheron: {}, baku: {}, sumqayit: {} }, parsedLocal);
+        remoteSchedule = mergeSchedules({ baku: {}, sumqayit: {} }, parsedLocal);
         scheduleData = mergeSchedules(BUILTIN_SCHEDULE, remoteSchedule);
         scheduleSourceNote = "Yerli keş cədvəli (Firebase yoxlanılır)";
       }
     } catch {}
 
-    let selectedRegion = localStorage.getItem(REGION_PREF_KEY) || "absheron";
-    if (!REGION_LABELS[selectedRegion]) selectedRegion = "absheron";
+    let selectedRegion = localStorage.getItem(REGION_PREF_KEY) || "baku";
+    if (!REGION_LABELS[selectedRegion]) {
+      selectedRegion = "baku";
+      try { localStorage.setItem(REGION_PREF_KEY, selectedRegion); } catch {}
+    }
     let hideAsrIsha = localStorage.getItem(HIDE_ASR_ISHA_KEY) === "1";
     const savedAzan = localStorage.getItem(AZAN_CHOICE_KEY);
     let azanSrc = Object.prototype.hasOwnProperty.call(AZAN_FILES, savedAzan) ? savedAzan : "./azan-shia.mp3";
@@ -698,7 +687,7 @@
       document.getElementById("clockDisplay").textContent =
         `Saat: ${currentHM}:${pad(now.getSeconds())}`;
       document.getElementById("currentDateLine").textContent = formatDotDate(now);
-      document.getElementById("regionDisplay").textContent = REGION_LABELS[selectedRegion] || "Abşeron";
+      document.getElementById("regionDisplay").textContent = REGION_LABELS[selectedRegion] || "Bakı";
       document.querySelectorAll(".btn-pill[data-region]").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.region === selectedRegion);
       });
@@ -805,7 +794,7 @@
         if (res.ok) {
           const remoteSch = await res.json();
           if (remoteSch && typeof remoteSch === "object") {
-            remoteSchedule = mergeSchedules({ absheron: {}, baku: {}, sumqayit: {} }, remoteSch);
+            remoteSchedule = mergeSchedules({ baku: {}, sumqayit: {} }, remoteSch);
             scheduleData = mergeSchedules(BUILTIN_SCHEDULE, remoteSchedule);
             localStorage.setItem(LOCAL_SCHEDULE_KEY, JSON.stringify(remoteSchedule));
             scheduleSourceNote = "Firebase bazası (prioritetli)";
@@ -921,7 +910,7 @@
       try {
         const parsed = JSON.parse(raw);
         const reg = document.getElementById("editRegionSelect").value || selectedRegion;
-        const hasRegionKeys = parsed && (parsed.absheron || parsed.baku || parsed.sumqayit);
+        const hasRegionKeys = parsed && (parsed.baku || parsed.sumqayit);
         const patchObj = hasRegionKeys ? parsed : { [reg]: parsed };
         if (await patchSchedulePath("", patchObj)) {
           loadDayIntoEditor();
@@ -1020,6 +1009,6 @@
     reloadScheduleFromDb();
     setInterval(renderClockAndPrayers, 1000);
   </script>
-    <script src="./sw-register.js"></script>
+  <script src="./sw-register.js"></script>
 </body>
 </html>
