@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="az">
 <head>
   <meta charset="UTF-8" />
@@ -185,7 +185,7 @@
       <button class="btn-primary" type="button" id="startBtn" onclick="startQuiz()">Yarışmaya başla</button>
     </section>
     <section id="quizScreen" class="card hidden">
-      <div class="quiz-header"><span id="qProgress">Sual 1 / 1</span><span class="timer-pill" id="timerDisplay">35 san</span></div>
+      <div class="quiz-header"><span id="qProgress">Sual 1 / 14</span><span class="timer-pill" id="timerDisplay">35 san</span></div>
       <div class="audio-bar" id="questionAudioBar">
         <button class="audio-btn" type="button" id="playQuestionAudioBtn" onclick="toggleQuestionAudio()">🔊 Sualı dinlə</button>
         <span class="audio-status" id="questionAudioStatus">Səs hazır gözləyir</span>
@@ -199,7 +199,7 @@
       <div class="badge">✦ Nəticə ✦</div>
       <h1>Yarışma başa çatdı</h1>
       <div class="info-box">
-        <h2 id="finalScoreTitle">0 / 1 xal</h2>
+        <h2 id="finalScoreTitle">0 / 14 xal</h2>
         <p id="finalScoreSub">Cavabınız qeydə alındı.</p>
         <div id="syncStatusNote" class="msg-ok hidden" style="margin-top:10px;"></div>
       </div>
@@ -308,16 +308,191 @@
     const STORAGE_AUTH_KEY = "resulullah_mescidi_auth_session_v1";
     const LETTERS = ["A", "B", "C", "D"];
     const DEFAULT_NEW_QUESTION_NOTICE = "✨ Yeni suallar əlavə olundu! Uğurlar arzulayırıq.";
-    const defaultQuestions = [
+    const new14Questions = [
       {
-        question: "Qurani Kərimdə otuz cüzün hər biri adətən neçə hizbə bölünür?",
-        options: ["İki hizbə", "Dörd hizbə", "Üç hizbə", "Altı hizbə"],
-        correct: 0,
+        question: "“Kövsər” sözünün ərəb dilindən tərcüməsi nə deməkdir və şiə mənbələrində İmam Əliyə (ə) bu mövzu ilə bağlı hansı ləqəb verilir?",
+        options: [
+          "Elm və hikmət qapısı — “Babul-İlm”",
+          "Bolluq, çoxluq — “Saqiyi-Kövsər” (Kövsər hovuzunun su paylayanı)",
+          "Vəsilərin ağası — “Seyyidül-Vəsiyyin”",
+          "Allahın aslanı — “Əsədullah”"
+        ],
+        correct: 1,
         questionAudio: "./sual1.mp3",
         explanationAudio: "./izah1.mp3",
-        explanation: "Hər cüz 2 hizbdir (cəmi 60 hizb)."
+        explanation: "Kövsər bolluq, çoxluq deməkdir və Cənnətdəki eyniadlı bulağın töküldüyü hovuzun adıdır. Şiə mənbələrinə görə, Cənnətdə tərəfdarlarına bu hovuzdan su içirmək səlahiyyəti verildiyi üçün İmam Əli (ə) “Saqiyi-Kövsər” adlanır."
+      },
+      {
+        question: "Aşağıdakı hallardan hansında şəriət baxımından qəbri açmağa icazə verilir?",
+        options: [
+          "Mərhumun şəxsi əşyalarını xatirə üçün götürmək məqsədilə",
+          "Qəbiristanlığın landşaft dizaynını dəyişmək üçün",
+          "Meyitin üzü qibləyə dəfn edilmədiyi, qəsbi torpaqda basdırıldığı və ya sel kimi fəlakət təhlükəsi olduğu dəqiq məlum olduqda",
+          "Qohumların istəyi ilə başqa qəbirlərin yanına köçürmək üçün (heç bir zərurət olmadan)"
+        ],
+        correct: 2,
+        questionAudio: "./sual2.mp3",
+        explanationAudio: "./izah2.mp3",
+        explanation: "Səbəbsiz qəbri açmaq haram və günahdır. Yalnız qüsl, kəfən və ya qiblə səhvi, qəsbi əşya/torpaq, təbii fəlakət və ya vəhşi heyvan təhlükəsi, müqəddəs yerdə dəfn vəsiyyəti və ya haqqın sübutu hallarında icazə verilir."
+      },
+      {
+        question: "İt bir adamın yemək qabına toxunarsa və ya ağız suyu qaba tökülərsə, şəriətə görə həmin qab necə pak edilir?",
+        options: [
+          "Qabı yalnız bir dəfə quru dəsmalla silməklə",
+          "Qüsl və dəstəmaz almaqla",
+          "Yalnız qaynar su ilə yumaqla",
+          "Əvvəlcə torpaqla sürtüb sonra torpağı yumaq və ardınca üç dəfə su axıtmaqla"
+        ],
+        correct: 3,
+        questionAudio: "./sual3.mp3",
+        explanationAudio: "./izah3.mp3",
+        explanation: "İtlə yalnız nəm təmas murdarlığı ötürür; quru təmasda murdarlıq keçmir. Yemək qabı əvvəl torpaqla sürtülür, torpaq yuyulur və üç dəfə su axıdılaraq pak edilir."
+      },
+      {
+        question: "İslam şəriətinə görə qoyun və ev quşları saxlayan şəxs nə vaxt zəkat verməlidir?",
+        options: [
+          "Qoyunların sayı 40 başa çatanda 1 qoyun zəkat düşür, ev quşlarına isə zəkat verilmir",
+          "Həm qoyun, həm də ev quşlarının sayı 40-a çatanda",
+          "Qoyunların sayı 20 başa çatanda",
+          "Bütün ev quşları üçün hər il 10% zəkat verilir"
+        ],
+        correct: 0,
+        questionAudio: "./sual4.mp3",
+        explanationAudio: "./izah4.mp3",
+        explanation: "Heyvan zəkatı yalnız qoyun (keçi daxil), inək və dəvəyə aiddir; ev quşlarına zəkat düşmür. Qoyunlarda ilk nisab 40 başdır (1 qoyun), sonra 121, 201, 301 və 400-dən sonra hər yüz başa bir qoyun hesablanır."
+      },
+      {
+        question: "Qurani-Kərimin “Müddəssir” surəsində (43–48) şəfaətdən məhrum qalanların əsas səbəbləri arasında hansı xüsusiyyətlər çəkilir?",
+        options: [
+          "Səfərdə olmaq və ticarətlə məşğul olmaq",
+          "Namaz qılmamaq, yoxsulu yedirtməmək, batilə dalmaq və haqq-hesab gününü yalan saymaq",
+          "Yalnız az sədəqə vermək",
+          "Çox yatmaq və susmaq"
+        ],
+        correct: 1,
+        questionAudio: "./sual5.mp3",
+        explanationAudio: "./izah5.mp3",
+        explanation: "Şəfaət Allahın razılığı və icazəsi ilə günahkar möminlərə şamil olur. Zalımlar, namaz qılmayanlar, yoxsula əl tutmayanlar, Qiyaməti yalan sayanlar və dini dəyərlərə lağ edənlər şəfaətdən məhrum qalır."
+      },
+      {
+        question: "Qurani-Kərimin rahat oxunması və əzbərlənməsi üçün bölündüyü 30 bərabər hissədən biri (cüz) müasir nüsxələrdə təqribən neçə səhifədir?",
+        options: [
+          "10 səhifə",
+          "15 səhifə",
+          "20 səhifə",
+          "30 səhifə"
+        ],
+        correct: 2,
+        questionAudio: "./sual6.mp3",
+        explanationAudio: "./izah6.mp3",
+        explanation: "“Cüz” ərəbcə hissə, parça deməkdir. Hazırkı Quran nüsxələrində hər cüz təqribən 20 səhifədir və iki hizbə bölünür; məscid və yas məclislərində cüzləri paylaşaraq xətm etmək ənənəsi var."
+      },
+      {
+        question: "İmam Musa Kazımın (ə) izahına görə, Allahın iradəsi ilə bəndənin iradəsi arasındakı əsas fərq nədir?",
+        options: [
+          "Allahın iradəsi insanın iradəsi kimi əvvəlcə düşünüb-daşınmağa möhtacdır",
+          "Hər ikisi eyni mexanizmlə işləyir",
+          "Allahın iradəsi yalnız gələcək zamana aiddir",
+          "Bəndənin iradəsi niyyət və hazırlıq tələb edir, Allahın iradəsi isə elə yaratmağın özüdür (“Ol!” deməklə dərhal olar)"
+        ],
+        correct: 3,
+        questionAudio: "./sual7.mp3",
+        explanationAudio: "./izah7.mp3",
+        explanation: "Mürid (iradə sahibi) olmaq Allahın sübutiyyə sifətlərindəndir. Allah hazırlıqsız, təlaşsız və sözsüz iradə edir; Onun iradəsi yaratmağın özüdür (Ya-Sin, 82)."
+      },
+      {
+        question: "Qurani-Kərimdə oxunması və ya canlı eşidilməsi zamanı səcdə etmək vacib olan dörd surə hansılardır?",
+        options: [
+          "Səcdə, Fussilət, Nəcm və Ələq",
+          "Fatihə, Bəqərə, Kəhf və Yasin",
+          "Mülk, Vaqiə, Rəhman və İxlas",
+          "Nəsr, Kövsər, Qədr və Şəms"
+        ],
+        correct: 0,
+        questionAudio: "./sual8.mp3",
+        explanationAudio: "./izah8.mp3",
+        explanation: "Səcdə (15), Fussilət (37), Nəcm (62) və Ələq (19) surələrinin bu ayələrini oxuyanda və ya canlı eşidəndə dərhal səcdə vacibdir. Lent/telefon səsi buna daxil deyil; dəstəmaz və qiblə şərti yoxdur."
+      },
+      {
+        question: "Hədislərə görə aşağıdakı əməl sahiblərindən hansının qəbir əzabından azad olması və ya əzabının yüngülləşməsi mümkündür?",
+        options: [
+          "Söz gəzdirən və qeybət edən",
+          "Paklığa riayət etməyən",
+          "Bol sədəqə verən, İmam Hüseyni (ə) səmimiyyətlə ziyarət edən və ya cümə axşamı günortadan cümə günortaya qədər vəfat edən",
+          "Ailə üzvlərinə pis davranan"
+        ],
+        correct: 2,
+        questionAudio: "./sual9.mp3",
+        explanationAudio: "./izah9.mp3",
+        explanation: "Rəvayətlərdə Yasin, Zuxruf və cümə günləri Nisa surəsini oxuyanların, bol sədəqə verənlərin, Kərbəla zəvvarlarının, dəfələrlə həcc edənlərin və Əhli-Beytə (ə) sevgisi olanların qəbir əzabından qorunacağı qeyd olunur."
+      },
+      {
+        question: "İmam Mehdinin (ə) ləqəblərindən olan “Bəqiyyətullah” və “Qaim” ifadələrinin mənası nədir?",
+        options: [
+          "“İntizarı çəkilən” və “Vəd edilmiş”",
+          "“Allahın diri saxladığı şəxs” və “qiyam edən, haqqı dirçəldən”",
+          "“Zamanın sahibi” və “Qeybdə olan”",
+          "“İntiqam alan” və “Övlad, canişin”"
+        ],
+        correct: 1,
+        questionAudio: "./sual10.mp3",
+        explanationAudio: "./izah10.mp3",
+        explanation: "İmam Mehdinin (ə) məşhur ləqəblərinə Müntəzər, Qaim, Sahibəz-zaman, Bəqiyyətullah, Vəliyyi-əsr, Hüccətullah, Mövud və Qaib daxildir."
+      },
+      {
+        question: "İslam fiqhində “fərzi-kifayə” anlayışı nəyi ifadə edir?",
+        options: [
+          "Bəzi şəxslərin yerinə yetirməsi ilə digərlərinin məsuliyyətdən azad olduğu vacib əməli (məsələn, cənazə namazı)",
+          "Yalnız varlı müsəlmanlara aid olan ibadəti",
+          "Yalnız Ramazan ayında icra olunan əməli",
+          "Yerinə yetirilməsi ixtiyari olan müstəhəb işi"
+        ],
+        correct: 0,
+        questionAudio: "./sual11.mp3",
+        explanationAudio: "./izah11.mp3",
+        explanation: "Fərz iki növdür: fərzi-eyn (namaz, oruc) və fərzi-kifayə (cənazə namazı). Cəfəri məzhəbində fərz və vacib eyni anlayışdır."
+      },
+      {
+        question: "Ginnesin Rekordlar Kitabına görə dünyada davamlı fəaliyyət göstərən ilk ali təhsil ocağı (mədrəsə) hansıdır və nə vaxt təsis edilib?",
+        options: [
+          "Bağdaddakı Nizamiyyə mədrəsəsi (1065-ci il)",
+          "Qahirədəki əl-Əzhər (970-ci il)",
+          "Bolonya Universiteti (1088-ci il)",
+          "Mərakeşin Fəs şəhərindəki Qərəviyyin mədrəsəsi (859-cu il)"
+        ],
+        correct: 3,
+        questionAudio: "./sual12.mp3",
+        explanationAudio: "./izah12.mp3",
+        explanation: "Mədinədəki “süffə” ilk tədris ocağı sayılsa da, davamlı ali təhsil ocağı kimi 859-cu ildə açılan Qərəviyyin mədrəsəsi Bolonya Universitetindən (1088) 230 il əvvəl fəaliyyətə başlayıb."
+      },
+      {
+        question: "İslam hüququnda “əhli-zimmə” termini kimlərə şamil edilir?",
+        options: [
+          "Müsəlman məmləkətində cizyə və ya hərbi xidmət qarşılığında müsəlmanların himayəsində yaşayan əhli-kitaba",
+          "Yalnız səyahət edən tacirlərə",
+          "Dini kitab oxumaqdan imtina edənlərə",
+          "Yalnız Məkkə şəhərində yaşayanlara"
+        ],
+        correct: 0,
+        questionAudio: "./sual13.mp3",
+        explanationAudio: "./izah13.mp3",
+        explanation: "Səmavi kitabı olan yəhudi və xristianlar “əhli-kitab”dır; müsəlman dövlətinin himayəsində yaşadıqda can, mal, namus və inancları qorunan “əhli-zimmə” sayılırlar."
+      },
+      {
+        question: "Qurana və İslam inancına görə mələklərin insanlardan və cinlərdən əsas fərqi nədir?",
+        options: [
+          "Alovdan yaradılıblar və iradə azadlığına malikdirlər",
+          "Torpaqdan yaradılıblar və günah edə bilirlər",
+          "Nurdan yaradılıblar, iradə azadlıqları yoxdur, bütün əməlləri xeyirdir və məsumdurlar",
+          "İnsandan sonra yaradılıblar və ölümlüdürlər"
+        ],
+        correct: 2,
+        questionAudio: "./sual14.mp3",
+        explanationAudio: "./izah14.mp3",
+        explanation: "Mələklər nurdan yaradılıb, məsumdurlar və günah etmirlər. Allahın izni ilə insan cildinə girə bilsələr də, it və donuz kimi murdar heyvanların şəklinə düşmək onlara qadağandır."
       }
     ];
+    const defaultQuestions = cloneData(new14Questions);
     const defaultConfig = {
       quizId: "tur_aktiv_001",
       updateTag: "init_001",
@@ -329,7 +504,7 @@
       noticeTheme: "gold",
       newQuestionNotice: DEFAULT_NEW_QUESTION_NOTICE,
       questions: cloneData(defaultQuestions),
-      stagedQuestions: cloneData(defaultQuestions)
+      stagedQuestions: cloneData(new14Questions)
     };
     function cleanSpaces(str) { return String(str || "").trim().replace(/\s+/g, " "); }
     function normalizeExactNameKey(name) { return cleanSpaces(name).toLocaleLowerCase("az"); }
@@ -442,7 +617,7 @@
         noticeTheme: parsed.noticeTheme === "green" ? "green" : "gold",
         newQuestionNotice: cleanSpaces(parsed.newQuestionNotice || "") || DEFAULT_NEW_QUESTION_NOTICE,
         questions: qArr.length > 0 ? qArr : cloneData(defaultQuestions),
-        stagedQuestions: stagedArr.length > 0 ? stagedArr : cloneData(defaultQuestions)
+        stagedQuestions: stagedArr.length > 0 ? stagedArr : cloneData(new14Questions)
       };
     }
     let adminSession = loadAdminSession();
@@ -1258,6 +1433,6 @@
     }
     initApp();
   </script>
-    <script src="./sw-register.js"></script>
+  <script src="./sw-register.js"></script>
 </body>
 </html>
