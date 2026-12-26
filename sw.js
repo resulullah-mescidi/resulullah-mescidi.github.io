@@ -1,11 +1,8 @@
-const CACHE_NAME = "resulullah-maarif-v25";
+const CACHE_NAME = "resulullah-maarif-v24";
 const AUDIO_CACHE_NAME = "resulullah-audio-v1";
-const OFFLINE_PAGE = "./offline.html";
-
 const STATIC_ASSETS = [
   "./",
   "./index.html",
-  "./offline.html",
   "./elanlar.html",
   "./meclisler.html",
   "./namaz-teqvim.html",
@@ -15,8 +12,6 @@ const STATIC_ASSETS = [
   "./xutbe.html",
   "./maarif.html",
   "./manifest.json",
-  "./favicon-16x16.png",
-  "./favicon-32x32.png",
   "./apple-touch-icon.png",
   "./android-chrome-192x192.png",
   "./android-chrome-512x512.png"
@@ -27,12 +22,13 @@ self.addEventListener("install", (event) => {
     caches.open(CACHE_NAME).then(async (cache) => {
       for (const asset of STATIC_ASSETS) {
         try {
-          const res = await fetch(new Request(asset, { cache: "reload" }));
+          const req = new Request(asset, { cache: "reload" });
+          const res = await fetch(req);
           if (res && res.ok) {
             await cache.put(asset, res);
           }
         } catch {
-          // Mövcud olmayan fayl digərlərinin keşlənməsini bloklamasın
+          // Mövcud olmayan və ya müvəqqəti əlçatmaz fayl quraşdırmanı dayandırmasın
         }
       }
     })
@@ -45,7 +41,9 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
-        keys.filter((key) => !keepCaches.has(key)).map((key) => caches.delete(key))
+        keys
+          .filter((key) => !keepCaches.has(key))
+          .map((key) => caches.delete(key))
       )
     )
   );
@@ -58,14 +56,14 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
 
-  // Audio faylları: əvvəl şəbəkə, alınmasa ayrı audio keşindən oxu
-  if (/\.(mp3|wav|ogg)$/i.test(url.pathname)) {
+  // Səs faylları: əvvəl şəbəkə, alınmasa ayrı audio keşindən oxu
+  if (url.pathname.endsWith(".mp3") || url.pathname.endsWith(".wav") || url.pathname.endsWith(".ogg")) {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          if (res && res.status === 200) {
+          if (res && res.status === 200 && res.type === "basic") {
             const copy = res.clone();
-            caches.open(AUDIO_CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+            caches.open(AUDIO_CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
           }
           return res;
         })
@@ -74,39 +72,35 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Firebase / xarici sorğulara müdaxilə etmə (səhifədəki localStorage keşləri işləyəcək)
+  // Firebase RTDB/Auth və xarici CDN sorğularına qarışma
   if (url.origin !== self.location.origin) return;
 
-  // HTML naviqasiya: network-first, alınmasa keş, o da yoxdursa offline.html
+  // HTML və naviqasiya: əvvəl şəbəkə (no-store), alınmasa keşdən götür
   if (req.mode === "navigate" || url.pathname.endsWith(".html")) {
     event.respondWith(
       fetch(new Request(req, { cache: "no-store" }))
         .then((res) => {
           if (res && res.status === 200 && res.type === "basic") {
             const clone = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
           }
           return res;
         })
         .catch(async () => {
-          return (
-            (await caches.match(req)) ||
-            (await caches.match("./index.html")) ||
-            (await caches.match(OFFLINE_PAGE))
-          );
+          return (await caches.match(req)) || (await caches.match("./index.html"));
         })
     );
     return;
   }
 
-  // Digər eyni-mənşəli fayllar: stale-while-revalidate
+  // Digər eyni-mənşəli statik resurslar: cache-first + arxa planda yeniləmə
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)
         .then((res) => {
           if (res && res.status === 200 && res.type === "basic") {
             const clone = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
           }
           return res;
         })
