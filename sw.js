@@ -1,4 +1,4 @@
-const CACHE_NAME = "resulullah-maarif-v24";
+const CACHE_NAME = "resulullah-maarif-v25";
 const AUDIO_CACHE_NAME = "resulullah-audio-v1";
 const STATIC_ASSETS = [
   "./",
@@ -7,11 +7,15 @@ const STATIC_ASSETS = [
   "./meclisler.html",
   "./namaz-teqvim.html",
   "./quran.html",
+  "./tecvid.html",
   "./teqvim.html",
   "./xetm.html",
   "./xutbe.html",
   "./maarif.html",
+  "./offline.html",
   "./manifest.json",
+  "./sw-register.js",
+  "./data/schedule.json",
   "./apple-touch-icon.png",
   "./android-chrome-192x192.png",
   "./android-chrome-512x512.png"
@@ -75,6 +79,22 @@ self.addEventListener("fetch", (event) => {
   // Firebase RTDB/Auth və xarici CDN sorğularına qarışma
   if (url.origin !== self.location.origin) return;
 
+  // JSON məlumatları: əvvəl şəbəkə (no-store), alınmasa keşdən götür
+  if (url.pathname.endsWith(".json")) {
+    event.respondWith(
+      fetch(new Request(req, { cache: "no-store" }))
+        .then((res) => {
+          if (res && res.status === 200 && res.type === "basic") {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
   // HTML və naviqasiya: əvvəl şəbəkə (no-store), alınmasa keşdən götür
   if (req.mode === "navigate" || url.pathname.endsWith(".html")) {
     event.respondWith(
@@ -87,7 +107,7 @@ self.addEventListener("fetch", (event) => {
           return res;
         })
         .catch(async () => {
-          return (await caches.match(req)) || (await caches.match("./index.html"));
+          return (await caches.match(req)) || (await caches.match("./offline.html")) || (await caches.match("./index.html"));
         })
     );
     return;
