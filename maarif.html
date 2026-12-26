@@ -245,6 +245,7 @@
         <option value="green">Yaşıl</option>
       </select>
       <button type="button" class="btn-secondary" onclick="previewNewRoundBanner()">👁️ Bildirişi önizlə</button>
+      <button type="button" class="btn-secondary" id="toggleAudioSystemBtn" onclick="toggleAudioSystem()">🔊 Səs sistemi: Açıq</button>
       <div class="mode-tabs">
         <button type="button" id="tabActiveQuestions" class="mode-tab active" onclick="switchEditorTarget('active')">▶ Aktiv tur</button>
         <button type="button" id="tabStagedQuestions" class="mode-tab" onclick="switchEditorTarget('staged')">📝 Gözləmədə</button>
@@ -308,6 +309,7 @@
     const STORAGE_AUTH_KEY = "resulullah_mescidi_auth_session_v1";
     const LETTERS = ["A", "B", "C", "D"];
     const DEFAULT_NEW_QUESTION_NOTICE = "✨ Yeni suallar əlavə olundu! Uğurlar arzulayırıq.";
+
     const new14Questions = [
       {
         question: "“Kövsər” sözünün ərəb dilindən tərcüməsi nə deməkdir və şiə mənbələrində İmam Əliyə (ə) bu mövzu ilə bağlı hansı ləqəb verilir?",
@@ -497,6 +499,7 @@
       quizId: "tur_aktiv_001",
       updateTag: "init_001",
       audioVersion: "v1",
+      audioEnabled: true,
       isOpen: true,
       autoCloseTime: "23:59",
       timeLimit: 35,
@@ -580,7 +583,11 @@
         return String(b._key || "").localeCompare(String(a._key || ""));
       });
     }
+    function isAudioSystemEnabled() {
+      return config.audioEnabled !== false;
+    }
     function getAudioSrc(path, audioVersion = "") {
+      if (!isAudioSystemEnabled()) return "";
       const clean = String(path || "").trim();
       if (!clean) return "";
       if (/^(https?:|data:|blob:)/i.test(clean)) return clean;
@@ -610,6 +617,7 @@
         quizId: String(parsed.quizId || "tur_aktiv_001"),
         updateTag: String(parsed.updateTag || parsed.quizId || "init_001"),
         audioVersion: String(parsed.audioVersion || "v1"),
+        audioEnabled: typeof parsed.audioEnabled === "boolean" ? parsed.audioEnabled : true,
         isOpen: typeof parsed.isOpen === "boolean" ? parsed.isOpen : true,
         autoCloseTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(parsed.autoCloseTime || "")) ? String(parsed.autoCloseTime) : "23:59",
         timeLimit: Number(parsed.timeLimit) >= 5 ? Number(parsed.timeLimit) : 35,
@@ -847,6 +855,7 @@
       if (mainScreens.includes(id)) currentMainScreen = id;
       mainScreens.forEach(s => document.getElementById(s).classList.toggle("hidden", s !== id));
       updateAdminVisibilityUi(hasActiveAdminSession());
+      updateAudioSystemUi();
     }
     async function signInAdmin() {
       const email = document.getElementById("authEmail").value.trim() || QUICK_ADMIN_EMAIL;
@@ -884,6 +893,48 @@
       document.getElementById("authErr").classList.add("hidden");
       showScreen("authScreen");
     }
+    function updateAudioSystemUi() {
+      const enabled = isAudioSystemEnabled();
+      const btn = document.getElementById("toggleAudioSystemBtn");
+      if (btn) {
+        btn.textContent = enabled ? "🔊 Səs sistemi: Açıq" : "🔇 Səs sistemi: Bağlı";
+      }
+      const adminStatus = document.getElementById("adminAudioTestStatus");
+      if (adminStatus && !adminStatus.textContent.includes("oxunur") && !adminStatus.textContent.includes("bitdi") && !adminStatus.textContent.includes("404")) {
+        adminStatus.textContent = enabled ? "Səs hazırdır" : "Səs sistemi bağlıdır";
+      }
+      const bar = document.getElementById("questionAudioBar");
+      if (bar) {
+        const q = sessionQuestions[quizIndex];
+        bar.classList.toggle("hidden", !enabled || !q?.questionAudio);
+      }
+      const statusEl = document.getElementById("questionAudioStatus");
+      if (statusEl && !enabled) {
+        statusEl.textContent = "Səs sistemi bağlıdır";
+      }
+    }
+    async function toggleAudioSystem() {
+      const nextState = !isAudioSystemEnabled();
+      const updated = normalizeConfig({
+        ...config,
+        audioEnabled: nextState
+      });
+      if (!nextState) {
+        stopAudio();
+        stopAdminPreviewAudio();
+      }
+      try {
+        await dbPut("config", updated, true);
+        config = updated;
+        localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(updated));
+        updateAudioSystemUi();
+        renderQuestionsEditorList();
+        if (currentMainScreen === "quizScreen") renderQuestion();
+        showAdminSuccess(nextState ? "✓ Səs sistemi açıldı." : "✓ Səs sistemi bağlandı.");
+      } catch (err) {
+        handleAuthError(err);
+      }
+    }
     function applyConfigToHome(cfg) {
       document.getElementById("homeQCount").textContent = `${cfg.questions.length} Sual`;
       document.getElementById("homeTimeLimit").textContent = `${cfg.timeLimit} san / sual`;
@@ -899,6 +950,7 @@
       if (effectivelyOpen) { closedBanner.classList.add("hidden"); previewBanner.classList.add("hidden"); startBtn.disabled = false; }
       else if (adminCanTest) { closedBanner.classList.add("hidden"); previewBanner.classList.remove("hidden"); startBtn.disabled = false; }
       else { previewBanner.classList.add("hidden"); closedBanner.classList.remove("hidden"); startBtn.disabled = true; }
+      updateAudioSystemUi();
     }
     async function fetchRemoteConfig() {
       try {
@@ -915,12 +967,17 @@
     function goHome() { stopAudio(); clearInterval(quizTimer); isTestMode = false; refreshHome(); showScreen("homeScreen"); }
     function stopAudio() {
       if (activeAudio) { activeAudio.pause(); activeAudio = null; }
-      document.getElementById("questionAudioStatus").textContent = "Səs hazır gözləyir";
+      document.getElementById("questionAudioStatus").textContent = isAudioSystemEnabled() ? "Səs hazır gözləyir" : "Səs sistemi bağlıdır";
     }
     function stopAdminPreviewAudio() {
       if (adminPreviewAudio) { adminPreviewAudio.pause(); adminPreviewAudio = null; }
     }
     function playAudioUrl(path, statusPrefix = "Səs") {
+      if (!isAudioSystemEnabled()) {
+        stopAudio();
+        document.getElementById("questionAudioStatus").textContent = "Səs sistemi bağlıdır";
+        return;
+      }
       const src = getAudioSrc(path, config.audioVersion);
       if (!src) {
         document.getElementById("questionAudioStatus").textContent = `${statusPrefix} faylı bağlıdır`;
@@ -942,9 +999,14 @@
       playAudioUrl(q?.questionAudio, "Sual səsi");
     }
     function testEditorAudio(idx, kind) {
+      const statusEl = document.getElementById("adminAudioTestStatus");
+      if (!isAudioSystemEnabled()) {
+        stopAdminPreviewAudio();
+        if (statusEl) statusEl.textContent = "Səs sistemi bağlıdır";
+        return;
+      }
       const list = editorTarget === "staged" ? config.stagedQuestions : config.questions;
       const q = list[idx];
-      const statusEl = document.getElementById("adminAudioTestStatus");
       if (!q) return;
       const rawPath = kind === "explanation" ? q.explanationAudio : q.questionAudio;
       const label = kind === "explanation" ? `Sual ${idx + 1} izah səsi` : `Sual ${idx + 1} səsi`;
@@ -1022,6 +1084,7 @@
       document.getElementById("questionText").textContent = q.question;
       document.getElementById("feedbackBox").classList.add("hidden");
       document.getElementById("nextBtn").classList.add("hidden");
+      updateAudioSystemUi();
       const box = document.getElementById("optionsBox");
       box.innerHTML = "";
       q.options.forEach((opt, idx) => {
@@ -1063,7 +1126,7 @@
         expEl.textContent = q.explanation;
         fb.appendChild(expEl);
       }
-      if (q.explanationAudio) {
+      if (isAudioSystemEnabled() && q.explanationAudio) {
         const wrap = document.createElement("div");
         wrap.style.marginTop = "8px";
         const audioBtn = document.createElement("button");
@@ -1145,6 +1208,7 @@
       document.getElementById("adminNewQuestionNotice").value = config.newQuestionNotice;
       document.getElementById("adminNotifyNewQuestions").checked = config.notifyNewQuestions;
       document.getElementById("adminNoticeTheme").value = config.noticeTheme;
+      updateAudioSystemUi();
       renderQuestionsEditorList();
       updateAdminVisibilityUi(true);
       await renderAdminLeaderboards();
@@ -1163,12 +1227,13 @@
     }
     function renderQuestionsEditorList() {
       const list = editorTarget === "staged" ? config.stagedQuestions : config.questions;
+      const sysEnabled = isAudioSystemEnabled();
       document.getElementById("adminQTotal").textContent = String(list.length);
       document.getElementById("adminQuestionsList").innerHTML = list.map((q, i) => `
         <div class="q-item">
           <div style="flex:1; min-width:200px;">
             <div>${i + 1}. ${escapeHtml(q.question)}</div>
-            <div style="font-size:0.8rem; color:#b9a892;">Səs: ${escapeHtml(q.questionAudio || "yoxdur")} | İzah səsi: ${escapeHtml(q.explanationAudio || "yoxdur")}</div>
+            <div style="font-size:0.8rem; color:#b9a892;">Səs: ${!sysEnabled ? "bağlıdır" : escapeHtml(q.questionAudio || "yoxdur")} | İzah səsi: ${!sysEnabled ? "bağlıdır" : escapeHtml(q.explanationAudio || "yoxdur")}</div>
           </div>
           <div class="q-item-actions">
             <button type="button" class="btn-small" onclick="testEditorAudio(${i}, 'question')">🔊 Sual</button>
@@ -1366,6 +1431,7 @@
     async function saveAdminSettings() {
       const updated = normalizeConfig({
         ...config,
+        audioEnabled: isAudioSystemEnabled(),
         isOpen: document.getElementById("adminStatus").value === "open",
         autoCloseTime: document.getElementById("adminAutoCloseTime").value || "23:59",
         timeLimit: Number(document.getElementById("adminTime").value) || 35,
@@ -1390,6 +1456,7 @@
         quizId: `tur_${now}`,
         updateTag: `round_${now}`,
         audioVersion: `v_${now}`,
+        audioEnabled: isAudioSystemEnabled(),
         isOpen: document.getElementById("adminStatus").value === "open",
         autoCloseTime: document.getElementById("adminAutoCloseTime").value || "23:59",
         timeLimit: Number(document.getElementById("adminTime").value) || 35,
