@@ -623,16 +623,23 @@
       });
       const grid = document.getElementById("eventsGrid");
       grid.innerHTML = list.map(ev => {
-        const g = ev.gregorianHint || HIJRI_TO_GREG[String(ev.hijri||"").toLowerCase()] || "";
+        const hText = String(ev.hijri || "").trim();
+        const gText = String(ev.gregorianHint || HIJRI_TO_GREG[hText.toLowerCase()] || "").trim();
+        const showSecond = Boolean(
+          gText &&
+          gText.toLowerCase() !== hText.toLowerCase() &&
+          !gText.toLowerCase().startsWith(hText.toLowerCase() + " ")
+        );
+        const primaryDate = hText || gText;
         return `
-          <button type="button" class="ev-card" onclick="focusEventDate('${esc(g)}')">
+          <button type="button" class="ev-card" onclick="focusEventDate('${esc(gText)}')">
             <div>
               <div class="ev-title">${esc(ev.title)}</div>
               ${ev.dua ? `<div class="ev-note">${esc(ev.dua)}</div>` : ""}
             </div>
             <div class="ev-right">
-              <div><strong>${esc(ev.hijri)}</strong></div>
-              ${g ? `<div class="date-sub">${esc(g)}</div>` : ""}
+              <div><strong>${esc(primaryDate)}</strong></div>
+              ${showSecond ? `<div class="date-sub">${esc(gText)}</div>` : ""}
               <span class="ev-chip">${esc(CAT_LABELS[ev.category] || ev.category)}</span>
             </div>
           </button>
