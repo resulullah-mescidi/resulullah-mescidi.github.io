@@ -275,6 +275,7 @@
     let examSelections = {};
     let remainingSeconds = EXAM_DURATION_SECONDS;
     let timerInterval = null;
+    let pendingCodeConfirmed = false;
 
     const readJson = (k, fb) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fb; } catch { return fb; } };
     const writeJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -393,6 +394,7 @@
       currentTicket = buildTicketForStudent(norm);
       examSelections = {};
       remainingSeconds = EXAM_DURATION_SECONDS;
+      pendingCodeConfirmed = false;
       notice.classList.add("hidden");
       document.getElementById("examEntryBox").classList.add("hidden");
       document.getElementById("examActiveBox").classList.remove("hidden");
@@ -433,15 +435,51 @@
       if (st) st.textContent = "Kopyalandı.";
     }
 
-    window.copyResultCode = function (code) {
+    window.markCodeCopiedAndConfirm = function () {
+      const box = document.getElementById("resultCodeBox");
+      const chk = document.getElementById("confirmCodeSentChk");
       const st = document.getElementById("copyStatus");
+      const code = box ? box.value : "";
+      if (!code) return;
+
+      const finishCopy = () => {
+        if (chk) {
+          chk.disabled = false;
+          chk.checked = true;
+        }
+        pendingCodeConfirmed = true;
+        if (st) st.innerHTML = `<span class="ok">✓ Kod kopyalandı və təsdiqləndi. İndi müəllimə/adminə göndərə bilərsiniz.</span>`;
+      };
+
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(() => {
-          if (st) st.textContent = "Kopyalandı.";
-        }).catch(() => fallbackCopy(code, st));
+        navigator.clipboard.writeText(code).then(finishCopy).catch(() => {
+          fallbackCopy(code, st);
+          finishCopy();
+        });
       } else {
         fallbackCopy(code, st);
+        finishCopy();
       }
+    };
+
+    window.toggleCodeConfirmCheckbox = function () {
+      const chk = document.getElementById("confirmCodeSentChk");
+      const st = document.getElementById("copyStatus");
+      pendingCodeConfirmed = Boolean(chk && chk.checked);
+      if (st && !pendingCodeConfirmed) {
+        st.innerHTML = `<span class="bad">✕ Kodu kopyalayıb göndərdiyinizi təsdiqləməlisiniz.</span>`;
+      }
+    };
+
+    window.finishExamNotice = function () {
+      const chk = document.getElementById("confirmCodeSentChk");
+      const st = document.getElementById("copyStatus");
+      if (!pendingCodeConfirmed || !(chk && chk.checked)) {
+        if (st) st.innerHTML = `<span class="bad">✕ Əvvəlcə nəticə kodunu kopyalayın və göndərdiyinizi təsdiqləyin.</span>`;
+        return;
+      }
+      const notice = document.getElementById("examResultNotice");
+      if (notice) notice.classList.add("hidden");
     };
 
     function submitExam(timedOut = false) {
@@ -484,8 +522,12 @@
       subs.unshift(payload);
       writeJson(STORAGE_KEYS.submissions, subs);
 
-      const encodedResult = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const bytes = new TextEncoder().encode(JSON.stringify(payload));
+      let bin = "";
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      const encodedResult = btoa(bin);
 
+      pendingCodeConfirmed = false;
       currentStudent = null;
       currentTicket = [];
       examSelections = {};
@@ -498,11 +540,22 @@
       const notice = document.getElementById("examResultNotice");
       notice.classList.remove("hidden");
       notice.innerHTML = `
-        <div>${timedOut ? "İmtahan vaxtı bitdi və cavablarınız avtomatik təhvil verildi." : "Cavablarınız qeydə alındı."} Nəticə və bal yalnız rəhbərlik tərəfindən yoxlanılıb sizə bildiriləcək.</div>
-        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <button type="button" class="mini-btn active" onclick="copyResultCode('${encodedResult}')">📋 Nəticə kodunu kopyala</button>
-          <span id="copyStatus" class="subtitle"></span>
+        <div style="font-weight:700;margin-bottom:6px;">
+          ${timedOut ? "İmtahan vaxtı bitdi və cavablarınız avtomatik təhvil verildi." : "Cavablarınız qeydə alındı."}
         </div>
+        <div class="subtitle" style="color:var(--text);margin-bottom:8px;">
+          <strong>Məcburi addım:</strong> Aşağıdakı nəticə kodunu kopyalayıb rəhbərliyə/adminə göndərin. Adınız və nəticəniz yalnız bu kod əsasında admin paneldə qeydə alınacaq.
+        </div>
+        <input id="resultCodeBox" class="input-field" type="text" readonly value="${esc(encodedResult)}" onclick="this.select()" />
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="mini-btn active" onclick="markCodeCopiedAndConfirm()">📋 Kodu kopyala və təsdiqlə</button>
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:0.9rem;">
+            <input type="checkbox" id="confirmCodeSentChk" disabled onchange="toggleCodeConfirmCheckbox()" />
+            Kodu kopyalayıb adminə göndərəcəyəm
+          </label>
+          <button type="button" class="mini-btn" onclick="finishExamNotice()">✓ Tamamla</button>
+        </div>
+        <div id="copyStatus" class="subtitle" style="margin-top:8px;"></div>
       `;
     }
 
