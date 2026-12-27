@@ -1,4 +1,4 @@
-const CACHE_NAME = "resulullah-maarif-v25";
+const CACHE_NAME = "resulullah-maarif-v26";
 const AUDIO_CACHE_NAME = "resulullah-audio-v1";
 const STATIC_ASSETS = [
   "./",
