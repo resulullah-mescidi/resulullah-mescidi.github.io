@@ -234,22 +234,32 @@
         "12-01": { imsak: "06:14", fajr: "06:19", sunrise: "07:45", dhuhr: "12:30", asr: "15:34", sunset: "17:15", maghrib: "17:30", isha: "18:35", midnight: "23:47" },
         "12-19": { imsak: "06:27", fajr: "06:32", sunrise: "07:59", dhuhr: "12:38", asr: "15:36", sunset: "17:17", maghrib: "17:33", isha: "18:38", midnight: "23:54" },
         "12-26": { imsak: "06:30", fajr: "06:35", sunrise: "08:02", dhuhr: "12:41", asr: "15:39", sunset: "17:19", maghrib: "17:36", isha: "18:42", midnight: "23:58" },
+        "12-27": { imsak: "06:30", fajr: "06:35", sunrise: "08:03", dhuhr: "12:42", asr: "15:40", sunset: "17:21", maghrib: "17:37", isha: "18:43", midnight: "23:58" },
         "12-31": { imsak: "06:31", fajr: "06:36", sunrise: "08:03", dhuhr: "12:43", asr: "15:43", sunset: "17:23", maghrib: "17:39", isha: "18:45", midnight: "00:00" }
       },
       sumqayit: {
         "12-01": { imsak: "06:15", fajr: "06:20", sunrise: "07:46", dhuhr: "12:30", asr: "15:34", sunset: "17:15", maghrib: "17:31", isha: "18:36", midnight: "23:48" },
         "12-19": { imsak: "06:28", fajr: "06:33", sunrise: "08:01", dhuhr: "12:39", asr: "15:36", sunset: "17:17", maghrib: "17:33", isha: "18:39", midnight: "23:55" },
         "12-26": { imsak: "06:31", fajr: "06:36", sunrise: "08:04", dhuhr: "12:42", asr: "15:40", sunset: "17:20", maghrib: "17:37", isha: "18:43", midnight: "23:58" },
-        "12-27": { imsak: "06:31", fajr: "06:36", sunrise: "08:04", dhuhr: "12:42", asr: "15:40", sunset: "17:20", maghrib: "17:37", isha: "18:43", midnight: "23:58" },
+        "12-27": { imsak: "06:31", fajr: "06:36", sunrise: "08:04", dhuhr: "12:43", asr: "15:40", sunset: "17:21", maghrib: "17:37", isha: "18:43", midnight: "23:58" },
         "12-31": { imsak: "06:32", fajr: "06:37", sunrise: "08:05", dhuhr: "12:44", asr: "15:43", sunset: "17:24", maghrib: "17:40", isha: "18:45", midnight: "00:01" }
       }
     };
 
-        async function loadAprDecScheduleJson() {
+    async function loadAprDecScheduleJson() {
       try {
         const res = await fetch('./schedule-2027-apr-dec.json', { cache: 'no-store' });
         if (!res.ok) return null;
-        return await res.json();
+        const data = await res.json();
+        if (data && typeof data === 'object') {
+          Object.entries(data).forEach(([ym, regions]) => {
+            if (!YEARLY_SCHEDULE[ym]) YEARLY_SCHEDULE[ym] = { baku: {}, sumqayit: {} };
+            if (regions?.baku) Object.assign(YEARLY_SCHEDULE[ym].baku, regions.baku);
+            if (regions?.sumqayit) Object.assign(YEARLY_SCHEDULE[ym].sumqayit, regions.sumqayit);
+          });
+          renderClockAndPrayers();
+        }
+        return data;
       } catch (e) {
         return null;
       }
@@ -519,27 +529,40 @@
     function getTodayTimesForRegion(dateObj, regKey) {
       const mmdd = getMonthDayKey(dateObj);
       const ym = getYearMonthKey(dateObj);
+      const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
       const dd = String(dateObj.getDate()).padStart(2, "0");
       const fullKey = `${ym}-${dd}`;
 
-      if (YEARLY_SCHEDULE[ym]?.[regKey]?.[dd]) return { times: YEARLY_SCHEDULE[ym][regKey][dd], source: "QMİ 2027 cədvəli" };
+      // 1) Dəqiq il-ay-gün üzrə QMİ cədvəli (bütün ayların hər günü üçün)
+      if (YEARLY_SCHEDULE[ym]?.[regKey]?.[dd]) {
+        return { times: YEARLY_SCHEDULE[ym][regKey][dd], source: `QMİ ${dateObj.getFullYear()} cədvəli` };
+      }
 
+      // 2) Firebase-də dəqiq il-ay-gün və ya ay-gün qeydi
       const fbReg = remoteSchedule[regKey] || {};
       if (fbReg[fullKey]) return { times: fbReg[fullKey], source: "Firebase" };
       if (fbReg[mmdd]) return { times: fbReg[mmdd], source: "Firebase" };
 
+      // 3) Keşdə dəqiq il-ay-gün və ya ay-gün qeydi
       const localReg = scheduleData[regKey] || {};
       if (localReg[fullKey]) return { times: localReg[fullKey], source: "Keş" };
       if (localReg[mmdd]) return { times: localReg[mmdd], source: "Keş" };
 
+      // 4) Ehtiyat cədvəl: əvvəlcə dəqiq MM-DD, sonra eyni ayda ən yaxın əvvəlki gün (<= MM-DD)
       const builtinReg = BUILTIN_SCHEDULE[regKey] || {};
       if (builtinReg[mmdd]) return { times: builtinReg[mmdd], source: "Standart ehtiyat" };
 
-      const monthPrefix = `${mmdd.slice(0, 2)}-`;
+      const monthPrefix = `${mm}-`;
       const sameMonthKeys = Object.keys(builtinReg).filter(k => k.startsWith(monthPrefix)).sort();
       if (sameMonthKeys.length) {
         const closestKey = [...sameMonthKeys].reverse().find(k => k <= mmdd) || sameMonthKeys[0];
         return { times: builtinReg[closestKey], source: "Standart ehtiyat" };
+      }
+
+      // 5) Əgər cari ay ümumiyyətlə yoxdursa, YEARLY_SCHEDULE içində eyni ay-günü (başqa il olsa belə) axtar
+      const matchingYearMonth = Object.keys(YEARLY_SCHEDULE).find(k => k.endsWith(`-${mm}`) && YEARLY_SCHEDULE[k]?.[regKey]?.[dd]);
+      if (matchingYearMonth) {
+        return { times: YEARLY_SCHEDULE[matchingYearMonth][regKey][dd], source: `QMİ ehtiyat (${matchingYearMonth})` };
       }
       return null;
     }
@@ -841,6 +864,7 @@
 
     syncAzanUi();
     renderClockAndPrayers();
+    loadAprDecScheduleJson();
     reloadScheduleFromDb();
     setInterval(renderClockAndPrayers, 1000);
   </script>
