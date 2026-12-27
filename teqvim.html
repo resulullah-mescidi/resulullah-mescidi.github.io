@@ -347,12 +347,14 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { loadQmiPrayerTimes } from "./prayer-qmi.js";
 
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
     const META_PATH = "namazTeqvimi/calendarMeta";
     const ADMIN_EMAIL = "rasulullah2014@gmail.com";
     const LOCAL_CAL_KEY = "resulullah_namaz_teqvim_v3";
+    const REGION_KEY = "resulullah_region_v1";
 
     const AZ_MONTHS = ["Yanvar","Fevral","Mart","Aprel","May","İyun","İyul","Avqust","Sentyabr","Oktyabr","Noyabr","Dekabr"];
     const G_SHORT = ["Yan","Fev","Mar","Apr","May","İyn","İyl","Avq","Sen","Okt","Noy","Dek"];
@@ -455,6 +457,7 @@
     let activeFilter = "all";
     let duaOpen = false;
     let bannerEvents = [];
+    const qmiHijriCache = new Map();
 
     const nowInit = new Date();
     let viewYear = nowInit.getFullYear();
@@ -466,7 +469,26 @@
     const p2 = n => String(n).padStart(2, "0");
     const sameDay = (a, b) => a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
 
-    function getHijri(dateObj, offset = 0) {
+    function normalizeRegionKey(raw) {
+      const val = String(raw || "").trim().toLowerCase();
+      return (val === "baki" || val === "baku") ? "baku" : "sumqayit";
+    }
+
+    function parseHijriText(text) {
+      const clean = String(text || "").trim();
+      const m = /^(\d{1,2})\s+(.+?)\s+(\d{4})$/.exec(clean);
+      if (!m) return null;
+      const d = Number(m[1]);
+      const monthName = m[2].trim();
+      const y = Number(m[3]);
+      return {
+        text: clean,
+        short: `${d} ${H_SHORT[monthName] || monthName}`,
+        key: `${d} ${monthName}`.toLowerCase()
+      };
+    }
+
+    function getHijriFallback(dateObj, offset = 0) {
       const t = new Date(dateObj.getTime() + offset * 86400000);
       const k = `${p2(t.getMonth()+1)}-${p2(t.getDate())}`;
       if (t.getFullYear() === 2026 && DEC_2026_HIJRI[k]) {
@@ -485,6 +507,36 @@
       } catch {}
       const fb = t.toLocaleDateString("az-AZ");
       return { text:fb, short:fb, key:fb.toLowerCase() };
+    }
+
+    function getHijri(dateObj, offset = 0) {
+      const t = new Date(dateObj.getTime() + offset * 86400000);
+      const iso = `${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}`;
+      const cached = qmiHijriCache.get(iso);
+      if (cached) return cached;
+      return getHijriFallback(dateObj, offset);
+    }
+
+    async function hydrateQmiHijriForDates(dates) {
+      const region = normalizeRegionKey(localStorage.getItem(REGION_KEY));
+      let changed = false;
+      for (const d of dates) {
+        const t = new Date(d.getTime() + (Number(calState.hijriOffset) || 0) * 86400000);
+        const iso = `${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}`;
+        if (qmiHijriCache.has(iso)) continue;
+        try {
+          const res = await loadQmiPrayerTimes(region, t);
+          const parsed = res?.ok ? parseHijriText(res.hijri) : null;
+          if (parsed) {
+            qmiHijriCache.set(iso, parsed);
+            changed = true;
+          }
+        } catch {}
+      }
+      if (changed) {
+        renderTopAndBanner();
+        renderCalendar();
+      }
     }
 
     function eventsForDate(dateObj, h, onlyCategory = null) {
@@ -516,7 +568,7 @@
       document.getElementById("clockText").textContent = `Saat: ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
       document.getElementById("hijriToday").textContent = hNow.text;
       document.getElementById("hijriOffsetNote").textContent = calState.hijriOffset === 0
-        ? "Qəməri təqvim" : `Düzəliş: ${calState.hijriOffset > 0 ? "+" : ""}${calState.hijriOffset} gün`;
+        ? "Qəməri təqvim (QMİ)" : `Düzəliş: ${calState.hijriOffset > 0 ? "+" : ""}${calState.hijriOffset} gün`;
 
       const nextHijri = findNextEventByType(now, "hijri");
       const nextMilli = findNextEventByType(now, "milli");
@@ -573,8 +625,10 @@
       const grid = document.getElementById("calGrid");
       grid.innerHTML = "";
 
+      const visibleDates = [now];
       for (let i = 0; i < totalCells; i++) {
         const d = new Date(viewYear, viewMonth, 1 - startOffset + i);
+        visibleDates.push(d);
         const h = getHijri(d, calState.hijriOffset);
         const evs = eventsForDate(d, h);
         const btn = document.createElement("button");
@@ -594,6 +648,7 @@
         grid.appendChild(btn);
       }
       renderSelected();
+      hydrateQmiHijriForDates(visibleDates);
     }
 
     function renderSelected() {
@@ -672,6 +727,7 @@
       if (!r.ok) { errEl.textContent = `Xəta [${r.status}]`; errEl.classList.remove("hidden"); return; }
       calState = normalizeState({ ...calState, ...patch });
       localStorage.setItem(LOCAL_CAL_KEY, JSON.stringify(calState));
+      qmiHijriCache.clear();
       renderTopAndBanner(); renderCalendar(); renderEventsList();
       msgEl.textContent = okText; msgEl.classList.remove("hidden");
     }
@@ -692,6 +748,7 @@
       const next = Math.max(-1, Math.min(1, (Number(calState.hijriOffset) || 0) + delta));
       calState.hijriOffset = next;
       localStorage.setItem(LOCAL_CAL_KEY, JSON.stringify(calState));
+      qmiHijriCache.clear();
       renderTopAndBanner(); renderCalendar();
       if (isAdmin(currentUser)) patchMeta({ hijriOffset: next }, "✓ Hicri düzəliş saxlanıldı.");
     };
