@@ -203,6 +203,11 @@
         <h2 id="finalScoreTitle">0 / 14 xal</h2>
         <p id="finalScoreSub">Cavabınız qeydə alındı.</p>
         <div id="syncStatusNote" class="msg-ok hidden" style="margin-top:10px;"></div>
+        <div id="backupCodeBoxWrap" class="hidden" style="margin-top:12px; text-align:left;">
+          <label for="backupResultCodeArea" style="margin-top:0;">Ehtiyat nəticə kodu (yalnız baza yazısı alınmadıqda)</label>
+          <textarea id="backupResultCodeArea" rows="3" readonly style="font-size:0.82rem;"></textarea>
+          <button type="button" class="btn-small" style="margin-top:6px;" onclick="copyBackupResultCode()">📋 Kodu kopyala</button>
+        </div>
       </div>
       <div id="reviewBox" class="review-list"></div>
       <button class="btn-primary" type="button" onclick="goHome()">Əsas səhifəyə qayıt</button>
@@ -226,8 +231,17 @@
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn-small" onclick="renderAdminLeaderboards()">🔄 Nəticələri yenilə</button>
           <button type="button" class="btn-small" onclick="exportScoresJson()">📥 JSON ixrac</button>
+          <button type="button" class="btn-small" onclick="exportScoresCsv()">📄 CSV ixrac</button>
           <button type="button" class="btn-small" onclick="signOutAdmin()">Çıxış et</button>
         </div>
+      </div>
+      <div class="info-box" style="margin-top: 12px; margin-bottom: 14px; text-align: left;">
+        <h3 style="margin-bottom: 6px;">Ehtiyat nəticə kodu idxalı (Base64)</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="backupCodeInput" placeholder="İştirakçının ehtiyat nəticə kodunu bura yapışdırın" style="flex:1; min-width:220px;" />
+          <button type="button" class="btn-small" onclick="importBackupResultCode()">Kodu əlavə et</button>
+        </div>
+        <div id="backupCodeStatus" style="margin-top:6px; font-size:0.86rem; color:#b9a892;"></div>
       </div>
       <label for="adminStatus">Yarışma vəziyyəti</label>
       <select id="adminStatus">
@@ -531,6 +545,112 @@
     }
     function sanitizeKeySegment(str) {
       return String(str || "").replace(/[.#$[\]/]/g, "_").replace(/\s+/g, "_");
+    }
+    function encodeResultCode(payload) {
+      const bytes = new TextEncoder().encode(JSON.stringify(payload));
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+    function normalizeBase64Code(raw) {
+      let clean = String(raw || "").trim().replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/");
+      const pad = clean.length % 4;
+      if (pad) clean += "=".repeat(4 - pad);
+      return clean;
+    }
+    function decodeBackupResultCode(raw) {
+      const normalized = normalizeBase64Code(raw);
+      if (!/^[A-Za-z0-9+/=]+$/.test(normalized)) throw new Error("invalid_base64");
+      const bin = atob(normalized);
+      const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+      const parsed = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("invalid_payload");
+      const name = cleanSpaces(parsed.name || parsed.student || "");
+      if (!name) throw new Error("missing_name");
+      const total = Number(parsed.total);
+      const score = Number(parsed.score);
+      if (!Number.isFinite(total) || total <= 0 || !Number.isFinite(score) || score < 0 || score > total) {
+        throw new Error("invalid_score");
+      }
+      const quizId = String(parsed.quizId || config.quizId || "tur_aktiv_001");
+      const normalizedName = normalizePlayerKey(parsed.normalizedName || name);
+      const exactNameKey = normalizeExactNameKey(parsed.exactNameKey || name);
+      const createdAt = Number(parsed.createdAt) || Date.now();
+      return {
+        name,
+        normalizedName,
+        exactNameKey,
+        quizId,
+        score: Math.round(score),
+        total: Math.round(total),
+        date: String(parsed.date || getLocalDateKey(new Date(createdAt))),
+        createdAt,
+        answers: Array.isArray(parsed.answers) ? parsed.answers : [],
+        _key: sanitizeKeySegment(parsed._key || `${quizId}_${normalizedName}`)
+      };
+    }
+    function copyBackupResultCode() {
+      const ta = document.getElementById("backupResultCodeArea");
+      if (!ta?.value) return;
+      navigator.clipboard?.writeText(ta.value).catch(() => {});
+      ta.select();
+    }
+    function setBackupCodeStatus(msg, cls = "muted") {
+      const el = document.getElementById("backupCodeStatus");
+      if (!el) return;
+      el.className = cls === "ok" ? "msg-ok" : cls === "err" ? "msg-err" : "muted";
+      el.textContent = msg;
+    }
+    async function importBackupResultCode() {
+      const input = document.getElementById("backupCodeInput");
+      const raw = (input?.value || "").trim();
+      if (!raw) {
+        setBackupCodeStatus("Zəhmət olmasa, nəticə kodunu yapışdırın.", "err");
+        return;
+      }
+      try {
+        const item = decodeBackupResultCode(raw);
+        const payload = {
+          name: item.name,
+          normalizedName: item.normalizedName,
+          exactNameKey: item.exactNameKey,
+          quizId: item.quizId,
+          score: item.score,
+          total: item.total,
+          date: item.date,
+          createdAt: item.createdAt,
+          answers: item.answers
+        };
+        await dbPut(`scores/${item._key}`, payload, true);
+        markNameUsedLocally(item.quizId, item.exactNameKey, item.normalizedName);
+        input.value = "";
+        setBackupCodeStatus(`Əlavə edildi: ${item.name} (${item.score}/${item.total}).`, "ok");
+        await renderAdminLeaderboards();
+      } catch (err) {
+        if (handleAuthError(err)) return;
+        setBackupCodeStatus("Kod düzgün deyil, zədələnib və ya baza yazısı alınmadı.", "err");
+      }
+    }
+    function exportScoresCsv() {
+      const rows = [
+        ["Tur ID", "Ad ve Soyad", "Xal", "Cemi", "Tarix", "Timestamp"],
+        ...latestAdminScores.map(s => [
+          s.quizId || config.quizId || "",
+          s.name || "",
+          s.score ?? "",
+          s.total ?? "",
+          formatDisplayDate(s.date) || s.date || "",
+          getScoreTimestamp(s) || ""
+        ])
+      ];
+      const csv = rows.map(r => r.map(v => `"${String(v ?? "").replaceAll('"', '""')}"`).join(",")).join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `maarif-neticeler-${config.quizId}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
     function escapeHtml(str) {
       return String(str).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
@@ -1223,6 +1343,10 @@
           ${a.explanation ? `<div class="review-exp">${escapeHtml(a.explanation)}</div>` : ""}
         </div>
       `).join("");
+      const backupWrap = document.getElementById("backupCodeBoxWrap");
+      const backupArea = document.getElementById("backupResultCodeArea");
+      if (backupWrap) backupWrap.classList.add("hidden");
+      if (backupArea) backupArea.value = "";
       const note = document.getElementById("syncStatusNote");
       if (isTestMode) {
         note.textContent = "ℹ Sınaq rejimi olduğu üçün nəticə ümumi siyahıya salınmadı.";
@@ -1246,24 +1370,29 @@
         correct: a.correct,
         ok: a.chosen === a.correct
       }));
+      const scorePayload = {
+        name,
+        normalizedName: normalizedKey,
+        exactNameKey: exactKey,
+        quizId: config.quizId,
+        score: quizScore,
+        total,
+        date: dateStr,
+        createdAt,
+        answers: compactAnswers
+      };
       try {
-        await dbPut(`scores/${entryKey}`, {
-          name,
-          normalizedName: normalizedKey,
-          exactNameKey: exactKey,
-          quizId: config.quizId,
-          score: quizScore,
-          total,
-          date: dateStr,
-          createdAt,
-          answers: compactAnswers
-        }, false);
+        await dbPut(`scores/${entryKey}`, scorePayload, false);
         note.className = "msg-ok";
         note.textContent = "✓ Nəticə və cavablar bazada saxlanıldı.";
         note.classList.remove("hidden");
       } catch (err) {
+        if (backupArea && backupWrap) {
+          backupArea.value = encodeResultCode(scorePayload);
+          backupWrap.classList.remove("hidden");
+        }
         note.className = "msg-err";
-        note.textContent = `Nəticə bazaya yazılmadı: ${err?.message || "xəta"}`;
+        note.textContent = `Nəticə bazaya yazılmadı (${err?.message || "xəta"}). Aşağıdakı ehtiyat kodu idarəçiyə göndərin.`;
         note.classList.remove("hidden");
       }
     }
