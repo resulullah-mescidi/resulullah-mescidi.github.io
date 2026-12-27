@@ -355,7 +355,7 @@
     </section>
   </div>
   <script>
-    const FIREBASE_API_KEY = "AIzaSyALW0hM-ObvvcWdfTELDHusDWwbjX9t5bA";
+    const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-mescidi-default-rtdb.firebaseio.com";
     const DB_PATH = "elanlar";
     const ADMIN_EMAIL = "rasulullah2014@gmail.com";
@@ -533,6 +533,7 @@
         if (res.status === 401) {
           token = await getAdminToken(true);
           if (!token) {
+            clearAdminSession();
             return { ok: false, reason: "Sessiyanın vaxtı bitib, yenidən daxil olun." };
           }
           res = await fetch(`${DB_URL}/${DB_PATH}.json?auth=${encodeURIComponent(token)}`, {
@@ -547,6 +548,7 @@
             const errData = await res.json();
             detail = errData && errData.error ? ` (${errData.error})` : "";
           } catch {}
+          if (res.status === 401) clearAdminSession();
           return { ok: false, reason: `Firebase bazaya yazma xətası [${res.status}]${detail}.` };
         }
         saveLocalAnnouncements(list);
