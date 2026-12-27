@@ -146,6 +146,7 @@
     .new-round-banner:not(.hidden):not(.gold-mode) { animation: ledPulseGreen 1.4s ease-in-out infinite; }
     .preview-banner { background: rgba(230, 195, 140, 0.14); border: 1px solid var(--gold-soft); color: var(--gold); padding: 11px 15px; border-radius: 12px; text-align: center; margin-bottom: 14px; font-size: 0.94rem; }
     .stage-note { background: rgba(230, 195, 140, 0.08); border: 1px dashed var(--gold-soft); border-radius: 10px; padding: 11px 13px; font-size: 0.92rem; color: #f3e5c8; margin-bottom: 10px; }
+    .detail-box { background: var(--card-2); border: 1px solid var(--gold-soft); border-radius: 12px; padding: 14px; margin-top: 12px; }
     .hidden { display: none !important; }
     .msg-ok { color: #7ee0b3; font-size: 0.96rem; margin-top: 8px; }
     .msg-err { color: #ff9c92; font-size: 0.96rem; margin-top: 8px; }
@@ -185,7 +186,7 @@
       <button class="btn-primary" type="button" id="startBtn" onclick="startQuiz()">Yarışmaya başla</button>
     </section>
     <section id="quizScreen" class="card hidden">
-      <div class="quiz-header"><span id="qProgress">Sual 1 / 14</span><span class="timer-pill" id="timerDisplay">35 san</span></div>
+      <div class="quiz-header"><span id="qProgress">Sual 1 / 14</span><span class="timer-pill" id="timerDisplay">40 san</span></div>
       <div class="audio-bar" id="questionAudioBar">
         <button class="audio-btn" type="button" id="playQuestionAudioBtn" onclick="toggleQuestionAudio()">🔊 Sualı dinlə</button>
         <span class="audio-status" id="questionAudioStatus">Səs hazır gözləyir</span>
@@ -224,6 +225,7 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn-small" onclick="renderAdminLeaderboards()">🔄 Nəticələri yenilə</button>
+          <button type="button" class="btn-small" onclick="exportScoresJson()">📥 JSON ixrac</button>
           <button type="button" class="btn-small" onclick="signOutAdmin()">Çıxış et</button>
         </div>
       </div>
@@ -235,7 +237,7 @@
       <label for="adminAutoCloseTime">Avtomatik bağlanma saatı</label>
       <input type="time" id="adminAutoCloseTime" value="23:59" />
       <label for="adminTime">Vaxt limiti (san)</label>
-      <input type="number" id="adminTime" min="5" max="300" value="35" />
+      <input type="number" id="adminTime" min="5" max="300" value="40" />
       <label for="adminNewQuestionNotice">Yeni sual bildirişi</label>
       <input type="text" id="adminNewQuestionNotice" />
       <label class="check-row"><input type="checkbox" id="adminNotifyNewQuestions" checked /><span>Bildiriş göstər</span></label>
@@ -279,6 +281,13 @@
       <button class="btn-launch" type="button" onclick="launchStagedRound()">🚀 Yeni tur kimi işə sal</button>
       <div id="adminSaveMsg" class="msg-ok hidden"></div>
       <div id="adminSaveErr" class="msg-err hidden"></div>
+      <div id="participantDetailBox" class="detail-box hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <h3 id="participantDetailTitle" style="margin-bottom:0;">İştirakçı cavabları</h3>
+          <button type="button" class="btn-small" onclick="closeParticipantDetail()">Bağla</button>
+        </div>
+        <div id="participantDetailBody" style="font-size:0.9rem;"></div>
+      </div>
       <div class="info-box" style="margin-top: 22px; text-align: left;">
         <h2 style="text-align: center;">Ümumi xallar</h2>
         <div class="table-wrap"><table><thead><tr><th>#</th><th>Ad və Soyad</th><th>Xal</th><th>İştirak</th></tr></thead><tbody id="adminCumulativeBody"></tbody></table></div>
@@ -295,7 +304,7 @@
           <span>Təkrarları gizlət (eyni tur üzrə ən yüksək nəticə)</span>
         </label>
         <div id="dailyFilterCount" class="filter-count"></div>
-        <div class="table-wrap"><table><thead><tr><th>#</th><th>Ad və Soyad</th><th>Xal</th><th>Tarix</th><th>Giriş</th></tr></thead><tbody id="adminLeaderboardBody"></tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>#</th><th>Ad və Soyad</th><th>Xal</th><th>Tarix</th><th>Əməliyyat</th></tr></thead><tbody id="adminLeaderboardBody"></tbody></table></div>
       </div>
       <button class="btn-danger" type="button" onclick="clearLeaderboard()">🗑️ Nəticələri sıfırla</button>
     </section>
@@ -498,11 +507,12 @@
     const defaultConfig = {
       quizId: "tur_aktiv_001",
       updateTag: "init_001",
+      updatedAt: 0,
       audioVersion: "v1",
       audioEnabled: true,
       isOpen: true,
       autoCloseTime: "23:59",
-      timeLimit: 35,
+      timeLimit: 40,
       notifyNewQuestions: true,
       noticeTheme: "gold",
       newQuestionNotice: DEFAULT_NEW_QUESTION_NOTICE,
@@ -524,6 +534,31 @@
     }
     function escapeHtml(str) {
       return String(str).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+    }
+    function getUsedNamesKey(quizId) {
+      return `resulullah_maarif_used_${sanitizeKeySegment(quizId || "tur_aktiv_001")}`;
+    }
+    function loadUsedNamesLocally(quizId) {
+      try {
+        const arr = JSON.parse(localStorage.getItem(getUsedNamesKey(quizId)) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch { return []; }
+    }
+    function markNameUsedLocally(quizId, exactKey, normKey) {
+      const set = new Set(loadUsedNamesLocally(quizId));
+      if (exactKey) set.add(exactKey);
+      if (normKey) set.add(normKey);
+      localStorage.setItem(getUsedNamesKey(quizId), JSON.stringify([...set]));
+    }
+    function clearNameUsedLocally(quizId, exactKey, normKey) {
+      const set = new Set(loadUsedNamesLocally(quizId));
+      if (exactKey) set.delete(exactKey);
+      if (normKey) set.delete(normKey);
+      localStorage.setItem(getUsedNamesKey(quizId), JSON.stringify([...set]));
+    }
+    function isNameUsedLocally(quizId, exactKey, normKey) {
+      const set = new Set(loadUsedNamesLocally(quizId));
+      return (exactKey && set.has(exactKey)) || (normKey && set.has(normKey));
     }
     function isPastAutoCloseTime(timeStr) {
       const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(timeStr || ""));
@@ -616,11 +651,12 @@
       return {
         quizId: String(parsed.quizId || "tur_aktiv_001"),
         updateTag: String(parsed.updateTag || parsed.quizId || "init_001"),
+        updatedAt: Number(parsed.updatedAt) || 0,
         audioVersion: String(parsed.audioVersion || "v1"),
         audioEnabled: typeof parsed.audioEnabled === "boolean" ? parsed.audioEnabled : true,
         isOpen: typeof parsed.isOpen === "boolean" ? parsed.isOpen : true,
         autoCloseTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(parsed.autoCloseTime || "")) ? String(parsed.autoCloseTime) : "23:59",
-        timeLimit: Number(parsed.timeLimit) >= 5 ? Number(parsed.timeLimit) : 35,
+        timeLimit: Number(parsed.timeLimit) >= 5 ? Number(parsed.timeLimit) : 40,
         notifyNewQuestions: typeof parsed.notifyNewQuestions === "boolean" ? parsed.notifyNewQuestions : true,
         noticeTheme: parsed.noticeTheme === "green" ? "green" : "gold",
         newQuestionNotice: cleanSpaces(parsed.newQuestionNotice || "") || DEFAULT_NEW_QUESTION_NOTICE,
@@ -644,7 +680,7 @@
     let quizScore = 0;
     let quizAnswers = [];
     let quizTimer = null;
-    let quizRemaining = 35;
+    let quizRemaining = 40;
     let activeAudio = null;
     let adminPreviewAudio = null;
     function loadAdminSession() {
@@ -878,7 +914,7 @@
         errEl.classList.remove("hidden");
       } finally { loginBtn.disabled = false; }
     }
-    function signOutAdmin() { stopAdminIdleTimer(); stopAdminAutoRefresh(); stopAdminPreviewAudio(); clearAdminSession(); updateAdminVisibilityUi(false); applyConfigToHome(config); }
+    function signOutAdmin() { stopAdminIdleTimer(); stopAdminAutoRefresh(); stopAdminPreviewAudio(); closeParticipantDetail(); clearAdminSession(); updateAdminVisibilityUi(false); applyConfigToHome(config); }
     function cancelAdminAuth() { showScreen(currentMainScreen === "authScreen" ? "homeScreen" : currentMainScreen); }
     async function openAdminModal() {
       const token = await refreshAdminTokenIfNeeded();
@@ -917,22 +953,24 @@
       const nextState = !isAudioSystemEnabled();
       const updated = normalizeConfig({
         ...config,
+        updatedAt: Date.now(),
         audioEnabled: nextState
       });
       if (!nextState) {
         stopAudio();
         stopAdminPreviewAudio();
       }
+      config = updated;
+      localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(updated));
+      updateAudioSystemUi();
+      renderQuestionsEditorList();
+      if (currentMainScreen === "quizScreen") renderQuestion();
       try {
         await dbPut("config", updated, true);
-        config = updated;
-        localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(updated));
-        updateAudioSystemUi();
-        renderQuestionsEditorList();
-        if (currentMainScreen === "quizScreen") renderQuestion();
-        showAdminSuccess(nextState ? "✓ Səs sistemi açıldı." : "✓ Səs sistemi bağlandı.");
+        showAdminSuccess(nextState ? "✓ Səs sistemi açıldı və yadda saxlanıldı." : "✓ Səs sistemi bağlandı və yadda saxlanıldı.");
       } catch (err) {
-        handleAuthError(err);
+        showAdminSuccess(nextState ? "✓ Səs sistemi lokalda açıldı (baza sinxronu gözləyir)." : "✓ Səs sistemi lokalda bağlandı (baza sinxronu gözləyir).");
+        handleAuthError(err, { silent: true });
       }
     }
     function applyConfigToHome(cfg) {
@@ -955,15 +993,25 @@
     async function fetchRemoteConfig() {
       try {
         const data = await dbGet("config", false);
-        if (data) {
-          const cfg = normalizeConfig(data);
-          localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(cfg));
-          return cfg;
+        if (data && typeof data === "object") {
+          const remoteCfg = normalizeConfig(data);
+          const localTs = Number(config?.updatedAt) || 0;
+          const remoteTs = Number(remoteCfg?.updatedAt) || 0;
+          if (localTs > remoteTs) {
+            return config;
+          }
+          localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(remoteCfg));
+          return remoteCfg;
         }
       } catch {}
       return config;
     }
-    async function refreshHome() { applyConfigToHome(config); config = await fetchRemoteConfig(); applyConfigToHome(config); }
+    async function refreshHome() {
+      applyConfigToHome(config);
+      const synced = await fetchRemoteConfig();
+      config = synced;
+      applyConfigToHome(config);
+    }
     function goHome() { stopAudio(); clearInterval(quizTimer); isTestMode = false; refreshHome(); showScreen("homeScreen"); }
     function stopAudio() {
       if (activeAudio) { activeAudio.pause(); activeAudio = null; }
@@ -1031,17 +1079,20 @@
       const targetExactKey = normalizeExactNameKey(playerName);
       const targetQuizId = String(quizId || "tur_aktiv_001");
       if (!targetKey || !targetQuizId) return false;
+      if (isNameUsedLocally(targetQuizId, targetExactKey, targetKey)) return true;
       try {
         const data = await dbGet("scores", false);
         if (!data || typeof data !== "object") return false;
-        return Object.values(data).some(item => {
+        const found = Object.values(data).some(item => {
           if (!item || String(item.quizId || "tur_aktiv_001") !== targetQuizId) return false;
           const itemExact = item.exactNameKey || normalizeExactNameKey(item.name);
           const itemKey = item.normalizedName || normalizePlayerKey(item.name);
           return itemExact === targetExactKey || itemKey === targetKey;
         });
+        if (found) markNameUsedLocally(targetQuizId, targetExactKey, targetKey);
+        return found;
       } catch {
-        return false;
+        return isNameUsedLocally(targetQuizId, targetExactKey, targetKey);
       }
     }
     async function startQuiz() {
@@ -1095,7 +1146,7 @@
         btn.onclick = () => selectAnswer(idx);
         box.appendChild(btn);
       });
-      quizRemaining = config.timeLimit;
+      quizRemaining = Number(config.timeLimit) >= 5 ? Number(config.timeLimit) : 40;
       document.getElementById("timerDisplay").textContent = `${quizRemaining} san`;
       quizTimer = setInterval(() => {
         quizRemaining -= 1;
@@ -1108,7 +1159,15 @@
       const q = sessionQuestions[quizIndex];
       const isCorrect = choice === q.correct;
       if (isCorrect) quizScore += 1;
-      quizAnswers.push({ question: q.question, chosen: choice, correct: q.correct, explanation: q.explanation, options: q.options });
+      quizAnswers.push({
+        qIndex: quizIndex + 1,
+        question: q.question,
+        chosen: choice,
+        correct: q.correct,
+        isCorrect,
+        explanation: q.explanation,
+        options: q.options
+      });
       const btns = document.querySelectorAll(".opt-btn");
       btns.forEach((b, i) => {
         b.disabled = true;
@@ -1180,6 +1239,13 @@
         note.classList.remove("hidden");
         return;
       }
+      markNameUsedLocally(config.quizId, exactKey, normalizedKey);
+      const compactAnswers = quizAnswers.map(a => ({
+        q: a.qIndex,
+        chosen: a.chosen,
+        correct: a.correct,
+        ok: a.chosen === a.correct
+      }));
       try {
         await dbPut(`scores/${entryKey}`, {
           name,
@@ -1189,10 +1255,11 @@
           score: quizScore,
           total,
           date: dateStr,
-          createdAt
+          createdAt,
+          answers: compactAnswers
         }, false);
         note.className = "msg-ok";
-        note.textContent = "✓ Nəticə bazada saxlanıldı.";
+        note.textContent = "✓ Nəticə və cavablar bazada saxlanıldı.";
         note.classList.remove("hidden");
       } catch (err) {
         note.className = "msg-err";
@@ -1201,7 +1268,9 @@
       }
     }
     async function loadAdminPanel() {
-      config = await fetchRemoteConfig();
+      const synced = await fetchRemoteConfig();
+      config = synced;
+      localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(config));
       document.getElementById("adminStatus").value = config.isOpen ? "open" : "closed";
       document.getElementById("adminAutoCloseTime").value = config.autoCloseTime;
       document.getElementById("adminTime").value = config.timeLimit;
@@ -1337,6 +1406,38 @@
       sel.innerHTML = `<option value="">Bütün tarixlər</option>` + dates.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
       if (dates.includes(current)) sel.value = current;
     }
+    function showParticipantDetail(key) {
+      const item = latestAdminScores.find(s => s._key === key);
+      if (!item) return;
+      const box = document.getElementById("participantDetailBox");
+      const title = document.getElementById("participantDetailTitle");
+      const body = document.getElementById("participantDetailBody");
+      title.textContent = `${item.name || "İştirakçı"} — ${item.score}/${item.total} (${item.quizId || "tur_aktiv_001"})`;
+      const ans = Array.isArray(item.answers) ? item.answers : [];
+      body.innerHTML = ans.length
+        ? ans.map(a => `<div style="padding:4px 0; border-bottom:1px solid var(--border);">${a.q}. ${a.ok ? "✓ Düz" : "✕ Səhv"} (Seçim: ${a.chosen >= 0 ? LETTERS[a.chosen] : "Vaxt bitdi"}, Düzgün: ${LETTERS[a.correct]})</div>`).join("")
+        : "Bu qeyd üçün sual-cavab detalı saxlanmayıb.";
+      box.classList.remove("hidden");
+      box.scrollIntoView({ behavior: "smooth" });
+    }
+    function closeParticipantDetail() {
+      document.getElementById("participantDetailBox")?.classList.add("hidden");
+    }
+    function exportScoresJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        quizId: config.quizId,
+        count: latestAdminScores.length,
+        scores: latestAdminScores
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `maarif-neticeler-${config.quizId}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
     function applyDailyFilter() {
       const q = cleanSpaces(document.getElementById("searchParticipantName").value).toLowerCase();
       const d = document.getElementById("filterParticipantDate").value;
@@ -1380,7 +1481,7 @@
             const dateLabel = `${escapeHtml(formatted)}${timePart ? ` <span style="color:#b9a892;">${timePart}</span>` : ""}`;
             const dupKey = `${normalizePlayerKey(item.name)}__${String(item.quizId || "tur_aktiv_001")}`;
             const isDup = !hideDuplicates && (countByNameQuiz.get(dupKey) || 0) > 1;
-            return `<tr><td>${i + 1}</td><td>${escapeHtml(item.name || "")}${isDup ? `<span class="dup-tag">Təkrar</span>` : ""}</td><td>${item.score}/${item.total}</td><td class="date-cell">${dateLabel}</td><td><button class="btn-small" onclick="allowReentry('${escapeHtml(item._key)}')">Sil</button></td></tr>`;
+            return `<tr><td>${i + 1}</td><td>${escapeHtml(item.name || "")}${isDup ? `<span class="dup-tag">Təkrar</span>` : ""}</td><td>${item.score}/${item.total}</td><td class="date-cell">${dateLabel}</td><td><button class="btn-small" onclick="showParticipantDetail('${escapeHtml(item._key)}')">Bax</button> <button class="btn-small" onclick="allowReentry('${escapeHtml(item._key)}')">Sil</button></td></tr>`;
           }).join("")
         : `<tr><td colspan="5">Nəticə yoxdur</td></tr>`;
     }
@@ -1422,30 +1523,49 @@
     }
     async function allowReentry(key) {
       if (!key || !confirm("Silinsin?")) return;
-      try { await dbDelete(`scores/${key}`, true); await renderAdminLeaderboards(); showAdminSuccess("✓ Qeyd silindi."); } catch (err) { handleAuthError(err); }
+      const target = latestAdminScores.find(s => s._key === key);
+      try {
+        await dbDelete(`scores/${key}`, true);
+        if (target) {
+          clearNameUsedLocally(target.quizId || config.quizId, target.exactNameKey || normalizeExactNameKey(target.name), target.normalizedName || normalizePlayerKey(target.name));
+        }
+        closeParticipantDetail();
+        await renderAdminLeaderboards();
+        showAdminSuccess("✓ Qeyd silindi və təkrar giriş açıldı.");
+      } catch (err) { handleAuthError(err); }
     }
     async function clearLeaderboard() {
       if (!confirm("Hamısı silinsin?")) return;
-      try { await dbDelete("scores", true); await renderAdminLeaderboards(); showAdminSuccess("✓ Bütün nəticələr sıfırlandı."); } catch (err) { handleAuthError(err); }
+      try {
+        await dbDelete("scores", true);
+        localStorage.removeItem(getUsedNamesKey(config.quizId));
+        closeParticipantDetail();
+        await renderAdminLeaderboards();
+        showAdminSuccess("✓ Bütün nəticələr sıfırlandı.");
+      } catch (err) { handleAuthError(err); }
     }
     async function saveAdminSettings() {
       const updated = normalizeConfig({
         ...config,
+        updatedAt: Date.now(),
         audioEnabled: isAudioSystemEnabled(),
         isOpen: document.getElementById("adminStatus").value === "open",
         autoCloseTime: document.getElementById("adminAutoCloseTime").value || "23:59",
-        timeLimit: Number(document.getElementById("adminTime").value) || 35,
+        timeLimit: Number(document.getElementById("adminTime").value) || 40,
         newQuestionNotice: cleanSpaces(document.getElementById("adminNewQuestionNotice").value) || DEFAULT_NEW_QUESTION_NOTICE,
         notifyNewQuestions: document.getElementById("adminNotifyNewQuestions").checked,
         noticeTheme: document.getElementById("adminNoticeTheme").value
       });
+      config = updated;
+      localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(updated));
+      applyConfigToHome(updated);
       try {
         await dbPut("config", updated, true);
-        config = updated;
-        localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(updated));
-        applyConfigToHome(updated);
-        showAdminSuccess("✓ Yadda saxlanıldı.");
-      } catch (err) { handleAuthError(err); }
+        showAdminSuccess(`✓ Yadda saxlanıldı (Taymer: ${updated.timeLimit} san).`);
+      } catch (err) {
+        showAdminSuccess(`✓ Lokal yadda saxlanıldı (Taymer: ${updated.timeLimit} san). Baza sinxronunu yoxlayın.`);
+        handleAuthError(err, { silent: true });
+      }
     }
     async function launchStagedRound() {
       const staged = (config.stagedQuestions || []).map((q, i) => sanitizeQuestionItem(q, i)).filter(Boolean);
@@ -1455,25 +1575,29 @@
         ...config,
         quizId: `tur_${now}`,
         updateTag: `round_${now}`,
+        updatedAt: now,
         audioVersion: `v_${now}`,
         audioEnabled: isAudioSystemEnabled(),
         isOpen: document.getElementById("adminStatus").value === "open",
         autoCloseTime: document.getElementById("adminAutoCloseTime").value || "23:59",
-        timeLimit: Number(document.getElementById("adminTime").value) || 35,
+        timeLimit: Number(document.getElementById("adminTime").value) || 40,
         newQuestionNotice: cleanSpaces(document.getElementById("adminNewQuestionNotice").value) || DEFAULT_NEW_QUESTION_NOTICE,
         notifyNewQuestions: document.getElementById("adminNotifyNewQuestions").checked,
         noticeTheme: document.getElementById("adminNoticeTheme").value,
         questions: cloneData(staged),
         stagedQuestions: cloneData(staged)
       });
+      config = updated;
+      localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(updated));
+      applyConfigToHome(updated);
+      switchEditorTarget("active");
       try {
         await dbPut("config", updated, true);
-        config = updated;
-        localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(updated));
-        applyConfigToHome(updated);
-        switchEditorTarget("active");
-        showAdminSuccess(`✓ Yeni tur işə salındı (${updated.questions.length} sual, ID: ${updated.quizId}).`);
-      } catch (err) { handleAuthError(err); }
+        showAdminSuccess(`✓ Yeni tur işə salındı (${updated.questions.length} sual, Taymer: ${updated.timeLimit} san, ID: ${updated.quizId}).`);
+      } catch (err) {
+        showAdminSuccess(`✓ Yeni tur lokalda açıldı (${updated.questions.length} sual, ID: ${updated.quizId}).`);
+        handleAuthError(err, { silent: true });
+      }
     }
     function previewNoticeThemeFromAdmin() {
       const theme = document.getElementById("adminNoticeTheme").value;
