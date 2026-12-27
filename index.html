@@ -361,7 +361,9 @@
     <a href="./elanlar.html"><span>📢</span><span>Elanlar</span></a>
   </nav>
 
-  <script>
+  <script type="module">
+    import { loadQmiPrayerTimes } from "./prayer-qmi.js";
+
     const ENABLE_LOCAL_JSON_SYNC = true;
     const LOCAL_CAL_KEY = "resulullah_namaz_teqvim_v3";
     const OCCASION_OVERRIDE_KEY = "resulullah_occasion_override_v1";
@@ -369,7 +371,6 @@
     const SEEN_ANN_KEY = "resulullah_seen_announcement_id_v1";
     const REGION_KEY = "resulullah_region_v1";
     const HIDE_ASR_ISHA_KEY = "resulullah_hide_asr_isha_v1";
-    const LOCAL_SCHEDULE_KEY = "resulullah_monthly_schedule_v1";
 
     const DEC_2026_HIJRI = {
       "12-01": "22 Cəmadiyülaxır 1448", "12-02": "23 Cəmadiyülaxır 1448", "12-03": "24 Cəmadiyülaxır 1448",
@@ -425,8 +426,15 @@
     };
 
     let hijriOffset = 0;
-    let scheduleCache = null;
+    let qmiState = null;
+    let qmiKeyCache = "";
     let jsonSpecialDays = null;
+
+    function normalizeRegionKey(raw) {
+      const val = String(raw || "").trim().toLowerCase();
+      if (val === "baki" || val === "baku") return "baku";
+      return "sumqayit";
+    }
 
     function safeJsonParse(raw, fallback) {
       try { return JSON.parse(raw); } catch { return fallback; }
@@ -439,6 +447,7 @@
       const isHidden = box.classList.toggle("hidden");
       if (arrow) arrow.textContent = isHidden ? "▾" : "▴";
     }
+    window.toggleVerseContinuation = toggleVerseContinuation;
 
     function syncCopyrightYear() {
       const el = document.getElementById("copyrightLine");
@@ -552,15 +561,33 @@
       return `${h}:${m}:${s}`;
     }
 
-    function renderStrip() {
+    async function syncQmiState(now) {
+      const region = normalizeRegionKey(localStorage.getItem(REGION_KEY));
+      const isoKey = `${region}:${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      if (qmiState && qmiKeyCache === isoKey) return qmiState;
+      try {
+        const res = await loadQmiPrayerTimes(region, now);
+        if (res?.ok && res.timings) {
+          qmiState = res;
+          qmiKeyCache = isoKey;
+          return qmiState;
+        }
+      } catch {}
+      return null;
+    }
+
+    async function renderStrip() {
       const now = new Date();
       const dd = String(now.getDate()).padStart(2, "0");
       const mm = String(now.getMonth() + 1).padStart(2, "0");
       const mmdd = `${mm}-${dd}`;
-      const region = localStorage.getItem(REGION_KEY) || "sumqayit";
+      const region = normalizeRegionKey(localStorage.getItem(REGION_KEY));
       const hideAsrIsha = localStorage.getItem(HIDE_ASR_ISHA_KEY) === "1";
-      const regMap = scheduleCache?.[region] || scheduleCache?.baki || FALLBACK_TIMES;
-      const times = regMap[mmdd] || FALLBACK_TIMES[mmdd] || FALLBACK_TIMES["12-27"];
+
+      const qmi = await syncQmiState(now);
+      const times = qmi?.timings || FALLBACK_TIMES[mmdd] || FALLBACK_TIMES["12-27"];
+      const regionLabel = qmi?.label || (region === "baku" ? "Bakı" : "Sumqayıt");
+
       const prayers = [
         { name: "Sübh", time: times?.fajr, active: true },
         { name: "Zöhr", time: times?.dhuhr, active: true },
@@ -574,14 +601,14 @@
       const nextSec = next ? parseHm(next.time) * 60 : nowSec;
       const targetSec = nextSec > nowSec ? nextSec : nextSec + 86400;
 
-      document.getElementById("prayerRegionLabel").textContent = region === "baki" ? "Bakı • Növbəti namaz" : "Sumqayıt • Növbəti namaz";
+      document.getElementById("prayerRegionLabel").textContent = `${regionLabel} • Növbəti namaz`;
       document.getElementById("prayerCountdown").textContent = next ? formatCountdown(targetSec, nowSec) : "--:--:--";
       document.getElementById("stripNextPrayerText").textContent = next ? `${next.name} · ${next.time}` : "Vaxt seçin";
 
       const greg = `${dd}.${mm}.${now.getFullYear()}`;
       const h = getHijriParts(now);
       document.getElementById("gregorianDateText").textContent = greg;
-      document.getElementById("hijriDateText").textContent = h?.text || "—";
+      document.getElementById("hijriDateText").textContent = qmi?.hijri || h?.text || "—";
     }
 
     function normalizeAnnouncementList(data) {
@@ -610,6 +637,7 @@
       if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
       else document.exitFullscreen?.().catch(() => {});
     }
+    window.toggleFullscreen = toggleFullscreen;
 
     document.addEventListener("fullscreenchange", () => {
       const btn = document.getElementById("fullscreenBtn");
@@ -620,11 +648,10 @@
       syncCopyrightYear();
       const localCal = safeJsonParse(localStorage.getItem(LOCAL_CAL_KEY) || "null", null);
       if (localCal && typeof localCal.hijriOffset === "number") hijriOffset = localCal.hijriOffset;
-      scheduleCache = safeJsonParse(localStorage.getItem(LOCAL_SCHEDULE_KEY) || "null", null);
 
       renderOccasionBanner();
       renderStrip();
-      setInterval(renderStrip, 1000);
+      setInterval(() => { renderStrip(); }, 1000);
 
       const cachedAnn = normalizeAnnouncementList(safeJsonParse(localStorage.getItem(ANN_CACHE_KEY) || "[]", []));
       renderAnnouncementBadge(cachedAnn);
@@ -633,9 +660,11 @@
         fetch("./data/schedule.json", { cache: "no-store" })
           .then(r => r.ok ? r.json() : null)
           .then(data => {
-            if (data?.schedule && typeof data.schedule === "object") { scheduleCache = data.schedule; renderStrip(); }
+            if (!data) return;
             if (data?.specialDays && typeof data.specialDays === "object") { jsonSpecialDays = data.specialDays; renderOccasionBanner(); }
-            if (typeof data?.hijriOffset === "number") { hijriOffset = data.hijriOffset; renderStrip(); renderOccasionBanner(); }
+            if (typeof data?.hijriOffset === "number") { hijriOffset = data.hijriOffset; renderOccasionBanner(); }
+            qmiKeyCache = "";
+            renderStrip();
           })
           .catch(() => {});
 
@@ -655,9 +684,10 @@
           const list = normalizeAnnouncementList(safeJsonParse(localStorage.getItem(ANN_CACHE_KEY) || "[]", []));
           renderAnnouncementBadge(list);
         }
-        if (e.key === OCCASION_OVERRIDE_KEY || e.key === LOCAL_CAL_KEY) {
+        if (e.key === OCCASION_OVERRIDE_KEY || e.key === LOCAL_CAL_KEY || e.key === REGION_KEY || e.key === HIDE_ASR_ISHA_KEY) {
           const cal = safeJsonParse(localStorage.getItem(LOCAL_CAL_KEY) || "null", null);
           if (cal && typeof cal.hijriOffset === "number") hijriOffset = cal.hijriOffset;
+          qmiKeyCache = "";
           renderOccasionBanner();
           renderStrip();
         }
