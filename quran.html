@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="az">
 <head>
   <meta charset="UTF-8" />
@@ -94,9 +94,10 @@
     .surah-meta { font-size: 0.94rem; color: var(--muted); }
     .bismillah { text-align: center; font-size: 1.85rem; color: var(--gold); padding: 12px 10px 18px; font-family: var(--quran-font); }
     .ayah-list { display: flex; flex-direction: column; gap: 12px; }
-    .ayah-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+    .ayah-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; transition: box-shadow 0.25s ease, border-color 0.25s ease; }
     .ayah-card.bookmarked { border-color: var(--gold); }
     .ayah-card.playing { background: rgba(46, 125, 91, 0.26); border-color: #7ee0b3; }
+    .ayah-card.highlighted { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(235, 208, 162, 0.45); }
     .ayah-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
     .ayah-num { background: rgba(235, 208, 162, 0.14); color: var(--gold); border: 1px solid rgba(235, 208, 162, 0.35); border-radius: 999px; padding: 3px 11px; font-size: 0.88rem; font-weight: 700; }
     .ayah-actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -361,7 +362,13 @@
         const frag=document.createDocumentFragment();
         currentAyahItems.forEach(it=>{const card=document.createElement("article");card.className="ayah-card";card.id=`ayah-${num}-${it.numberInSurah}`;card.dataset.surah=String(num);card.dataset.ayah=String(it.numberInSurah);const isSaved=savedPos&&savedPos.surah===num&&savedPos.ayah===it.numberInSurah;card.innerHTML=`<div class="ayah-top"><span class="ayah-num">${num}:${it.numberInSurah}</span><div class="ayah-actions"><button type="button" class="chip-btn play-ayah-btn" data-ayah="${it.numberInSurah}">🔊 Tilavəti dinlə</button><button type="button" class="chip-btn save-pos-btn ${isSaved?"saved":""}" data-ayah="${it.numberInSurah}" data-surah-name="${escapeHtml(azName)}">${isSaved?"✓ Qaldığım yer":"📍 Burada saxla"}</button></div></div><div class="ayah-ar ${displayMode==="tr"?"hidden":""}">${escapeHtml(it.arText)}</div><div class="ayah-tr ${displayMode==="ar"?"hidden":""}">${escapeHtml(it.trText)}</div>`;frag.appendChild(card);});
         c.innerHTML="";c.appendChild(frag);highlightSavedAyah();
-        if(targetAyah)setTimeout(()=>document.getElementById(`ayah-${num}-${targetAyah}`)?.scrollIntoView({behavior:"smooth",block:"center"}),120);
+        if(targetAyah){
+          const targetEl=document.getElementById(`ayah-${num}-${targetAyah}`);
+          if(targetEl){
+            targetEl.classList.add("highlighted");
+            setTimeout(()=>{targetEl.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>targetEl.classList.remove("highlighted"),2600);},120);
+          }
+        }
       }catch(e){c.innerHTML=`<div class="status-box">Xəta: ${escapeHtml(e?.message||"")}</div>`;}
     }
     document.getElementById("ayahContainer").addEventListener("click",(e)=>{const p=e.target.closest(".play-ayah-btn");if(p)return playAyahByNumber(+p.dataset.ayah,false);const s=e.target.closest(".save-pos-btn");if(s)savePosition(currentSurahNum,+s.dataset.ayah,s.dataset.surahName||"");});
@@ -372,10 +379,17 @@
     window.toggleSurahAutoPlay=()=>{if(autoPlaySurah)return stopAudio();if(!currentAyahItems.length)return;autoPlaySurah=true;playAyahByNumber(playingAyahNum||currentAyahItems[0].numberInSurah,true);};
     window.stopAudio=stopAudio;
     loadPrefs();populateStaticSelects();renderSurahTiles();renderResumeBar();loadSurahMeta();
-    if(savedPos)loadSurah(savedPos.surah,savedPos.ayah);else loadSurah(1,null);
-    const initialTab = new URLSearchParams(location.search).get("tab") || location.hash.replace("#", "") || "tilavet";
+    const params=new URLSearchParams(location.search);
+    const paramSurah=Number(params.get("sura"));
+    const paramAyah=Number(params.get("aye"))||null;
+    const hasUrlSurah=Number.isInteger(paramSurah)&&paramSurah>=1&&paramSurah<=114;
+    if(hasUrlSurah)loadSurah(paramSurah,paramAyah);
+    else if(savedPos)loadSurah(savedPos.surah,savedPos.ayah);
+    else loadSurah(1,null);
+    const initialTab=params.get("tab")||location.hash.replace("#","")||"tilavet";
     switchQuranTab(initialTab);
   </script>
-    <script src="./sw-register.js"></script>
+  <script src="./sw-register.js"></script>
 </body>
 </html>
+```[cite: 18]
