@@ -1,4 +1,4 @@
-const CACHE_NAME = "resulullah-maarif-v26";
+const CACHE_NAME = "resulullah-maarif-v27";
 const AUDIO_CACHE_NAME = "resulullah-audio-v1";
 const STATIC_ASSETS = [
   "./",
@@ -15,6 +15,7 @@ const STATIC_ASSETS = [
   "./offline.html",
   "./manifest.json",
   "./sw-register.js",
+  "./prayer-qmi.js",
   "./data/schedule.json",
   "./apple-touch-icon.png",
   "./android-chrome-192x192.png",
@@ -71,7 +72,7 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req))
+        .catch(() => caches.match(req, { ignoreSearch: true }))
     );
     return;
   }
@@ -86,11 +87,11 @@ self.addEventListener("fetch", (event) => {
         .then((res) => {
           if (res && res.status === 200 && res.type === "basic") {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+            caches.open(CACHE_NAME).then((cache) => cache.put(url.pathname, copy)).catch(() => {});
           }
           return res;
         })
-        .catch(() => caches.match(req))
+        .catch(() => caches.match(req, { ignoreSearch: true }))
     );
     return;
   }
@@ -107,7 +108,11 @@ self.addEventListener("fetch", (event) => {
           return res;
         })
         .catch(async () => {
-          return (await caches.match(req)) || (await caches.match("./offline.html")) || (await caches.match("./index.html"));
+          return (
+            (await caches.match(req, { ignoreSearch: true })) ||
+            (await caches.match("./offline.html")) ||
+            (await caches.match("./index.html"))
+          );
         })
     );
     return;
@@ -115,7 +120,7 @@ self.addEventListener("fetch", (event) => {
 
   // Digər eyni-mənşəli statik resurslar: cache-first + arxa planda yeniləmə
   event.respondWith(
-    caches.match(req).then((cached) => {
+    caches.match(req, { ignoreSearch: true }).then((cached) => {
       const networkFetch = fetch(req)
         .then((res) => {
           if (res && res.status === 200 && res.type === "basic") {
