@@ -244,6 +244,16 @@
       }
     };
 
+        async function loadAprDecScheduleJson() {
+      try {
+        const res = await fetch('./schedule-2027-apr-dec.json', { cache: 'no-store' });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (e) {
+        return null;
+      }
+    }
+
     const YEARLY_SCHEDULE = {
       "2027-01": {
         baku: {
