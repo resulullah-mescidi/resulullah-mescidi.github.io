@@ -9,202 +9,485 @@
   <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#1b140f" />
+  <meta name="theme-color" content="#0f2520" />
   <style>
     :root {
-      --bg: #110d0a; --card: #1b140f; --card-2: #241b14; --border: #463425;
-      --gold: #ebd0a2; --gold-soft: #cfa76b; --text: #f7efe2; --muted: #c2b099;
+      --bg-dark: #0a1714;
+      --glass: rgba(18, 43, 37, 0.72);
+      --glass-strong: rgba(24, 56, 48, 0.88);
+      --border: rgba(235, 208, 162, 0.24);
+      --border-strong: rgba(235, 208, 162, 0.48);
+      --gold: #ebd0a2;
+      --gold-soft: #cfa76b;
+      --text: #f3f7f5;
+      --muted: #bdd0c8;
+      --accent: #35c48d;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-      background: radial-gradient(circle at top, #291c13 0%, var(--bg) 68%);
-      color: var(--text); min-height: 100vh; padding: 24px 14px 48px;
-      font-size: 17px; line-height: 1.55; display: flex; align-items: center; justify-content: center;
+      color: var(--text);
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1f4b3f 0%, var(--bg-dark) 70%);
+      padding: 16px 14px 92px;
+      font-size: 16px;
+      line-height: 1.55;
     }
-    .container { width: 100%; max-width: 760px; margin: 0 auto; }
-    .top-actions { display: flex; justify-content: flex-end; margin-bottom: 10px; min-height: 32px; }
-    .fullscreen-btn {
-      display: none; align-items: center; gap: 6px;
-      background: rgba(235, 208, 162, 0.12); color: var(--gold); border: 1px solid var(--border);
-      border-radius: 999px; padding: 6px 14px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    .container {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-    .fullscreen-btn:hover { background: rgba(235, 208, 162, 0.22); border-color: var(--gold-soft); }
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 2px;
+    }
+    .hero-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .hero-flag {
+      display: inline-flex;
+      border-radius: 4px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(235, 208, 162, 0.35);
+    }
+    .hero-flag svg { display: block; width: 28px; height: 18px; }
+    .hijri-title {
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 1.02rem;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      border-radius: 12px;
+      padding: 7px 11px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: 0.2s ease;
+    }
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      background: rgba(235, 208, 162, 0.14);
+    }
+    .fullscreen-btn { display: none; }
+    .prayer-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      transition: 0.2s ease;
+    }
+    .prayer-card:hover { border-color: var(--border-strong); }
+    .prayer-sub { color: var(--muted); font-size: 0.9rem; }
+    .prayer-main { font-weight: 700; color: var(--text); font-size: 1.02rem; margin-top: 2px; }
+    .prayer-time {
+      color: var(--gold);
+      font-size: 1.32rem;
+      font-weight: 800;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .quick-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .quick-btn {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 8px;
+      text-align: center;
+      color: var(--gold);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 700;
+      transition: 0.2s ease;
+    }
+    .quick-btn:hover {
+      border-color: var(--border-strong);
+      background: rgba(235, 208, 162, 0.13);
+    }
+    .verse-ar {
+      direction: rtl;
+      text-align: right;
+      font-size: 1.42rem;
+      line-height: 1.95;
+      color: #fff8ea;
+      margin-bottom: 10px;
+    }
+    .verse-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 9px;
+      font-size: 0.88rem;
+      color: var(--gold);
+    }
+    .verse-foot a { color: var(--gold); text-decoration: none; font-weight: 600; }
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+    }
+    .chip {
+      white-space: nowrap;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: 0.2s ease;
+    }
+    .chip:hover { border-color: var(--border-strong); }
+    .chip.active {
+      background: var(--gold);
+      color: #12211c;
+      border-color: var(--gold);
+      font-weight: 700;
+    }
     .jummah-banner {
-      background: linear-gradient(135deg, rgba(235, 208, 162, 0.14), rgba(36, 27, 20, 0.96));
-      border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; margin-bottom: 18px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35); text-align: center;
+      background: linear-gradient(135deg, rgba(235, 208, 162, 0.16), var(--glass-strong));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px 16px;
+      text-align: center;
     }
-    .jummah-badge { font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-soft); margin-bottom: 4px; }
-    .jummah-title { font-size: 1.22rem; font-weight: 700; color: var(--gold); margin-bottom: 4px; }
-    .jummah-text { font-size: 0.98rem; color: var(--text); }
+    .jummah-badge {
+      font-size: 0.82rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      margin-bottom: 4px;
+    }
+    .jummah-title { font-size: 1.15rem; font-weight: 700; color: var(--gold); margin-bottom: 4px; }
+    .jummah-text { font-size: 0.95rem; color: var(--text); }
     .occasion-banner {
-      display: block; text-decoration: none;
-      border-radius: 16px; padding: 16px 18px; margin-bottom: 18px; text-align: center;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35); transition: 0.2s;
+      display: block;
+      text-decoration: none;
+      border-radius: 18px;
+      padding: 15px 16px;
+      text-align: center;
+      transition: 0.2s ease;
     }
-    .occasion-banner:hover { transform: translateY(-2px); filter: brightness(1.05); }
+    .occasion-banner:hover { transform: translateY(-1px); filter: brightness(1.05); }
     .occasion-banner.eid {
-      background: linear-gradient(135deg, rgba(255, 216, 117, 0.22), rgba(36, 27, 20, 0.96));
-      border: 1px solid #ffd875; color: #fff3cc;
+      background: linear-gradient(135deg, rgba(255, 216, 117, 0.22), var(--glass-strong));
+      border: 1px solid #ffd875;
+      color: #fff3cc;
     }
     .occasion-banner.martyrdom {
-      background: linear-gradient(135deg, rgba(207, 167, 107, 0.12), rgba(24, 18, 14, 0.98));
-      border: 1px solid rgba(235, 208, 162, 0.48); color: #ece0cb;
+      background: linear-gradient(135deg, rgba(207, 167, 107, 0.14), var(--glass-strong));
+      border: 1px solid var(--border-strong);
+      color: #ece0cb;
     }
     .occasion-cta {
-      display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
-      padding: 5px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
-      color: var(--gold); background: rgba(235, 208, 162, 0.16);
-      border: 1px solid rgba(235, 208, 162, 0.45);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 9px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(235, 208, 162, 0.16);
+      border: 1px solid var(--border-strong);
     }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
-      padding: 26px 22px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
+    .quick-status-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
     }
-    .hero-header { text-align: center; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid rgba(235, 208, 162, 0.16); }
-    .hero-title {
-      display: inline-flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
-      font-size: 1.65rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--gold);
-    }
-    .hero-flag { display: inline-flex; border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 1px rgba(235, 208, 162, 0.35); }
-    .hero-flag svg { display: block; width: 36px; height: 24px; }
-    .section-subtitle { text-align: center; color: var(--muted); font-size: 0.95rem; margin: 4px 0 14px; }
-    .quick-status-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
     .status-window {
-      display: flex; flex-direction: column; justify-content: space-between; gap: 8px; text-decoration: none;
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; color: var(--gold); min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      text-decoration: none;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      color: var(--gold);
+      min-width: 0;
     }
-    .status-window:hover { background: rgba(235, 208, 162, 0.12); border-color: var(--gold-soft); }
+    .status-window:hover { border-color: var(--border-strong); background: rgba(235, 208, 162, 0.1); }
     .status-window-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .status-window-title { font-size: 0.8rem; font-weight: 700; color: var(--gold-soft); text-transform: uppercase; }
+    .status-window-title { font-size: 0.78rem; font-weight: 700; color: var(--gold-soft); text-transform: uppercase; }
     .status-chip-cta {
-      font-size: 0.74rem; font-weight: 700; color: var(--gold); background: rgba(235, 208, 162, 0.14);
-      border: 1px solid rgba(235, 208, 162, 0.35); border-radius: 999px; padding: 2px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(235, 208, 162, 0.14);
+      border: 1px solid rgba(235, 208, 162, 0.35);
+      border-radius: 999px;
+      padding: 2px 8px;
     }
-    .status-window-value { font-size: 0.98rem; font-weight: 700; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .status-window-value {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
     .menu-btn {
-      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; text-decoration: none; background: var(--card-2); border: 1px solid var(--border);
-      border-radius: 15px; padding: 18px 16px; color: var(--gold); min-height: 112px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      text-decoration: none;
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 14px;
+      color: var(--gold);
+      min-height: 108px;
+      transition: 0.2s ease;
     }
-    .menu-btn:hover { background: rgba(235, 208, 162, 0.12); border-color: var(--gold-soft); transform: translateY(-2px); }
+    .menu-btn:hover {
+      background: rgba(235, 208, 162, 0.12);
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
     .menu-badge {
-      position: absolute; top: 10px; right: 10px; font-size: 0.74rem; font-weight: 700; border-radius: 999px;
-      padding: 2px 9px; background: rgba(235, 208, 162, 0.2); color: var(--gold); border: 1px solid rgba(235, 208, 162, 0.5);
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 2px 9px;
+      background: rgba(235, 208, 162, 0.22);
+      color: var(--gold);
+      border: 1px solid rgba(235, 208, 162, 0.5);
     }
-    .menu-badge.urgent { background: rgba(224, 101, 90, 0.22); color: #ffb8b2; border-color: rgba(224, 101, 90, 0.55); }
-    .menu-icon { font-size: 1.55rem; margin-bottom: 7px; }
-    .menu-label { font-size: 1.12rem; font-weight: 700; color: var(--gold); margin-bottom: 4px; }
-    .menu-sub { font-size: 0.9rem; color: var(--muted); line-height: 1.42; }
-    .site-footer { text-align: center; margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(235, 208, 162, 0.16); }
-    .address-line { color: var(--gold-soft); font-size: 0.98rem; }
-    .author-line { color: var(--text); font-size: 0.94rem; margin-top: 4px; }
+    .menu-badge.urgent {
+      background: rgba(224, 101, 90, 0.24);
+      color: #ffb8b2;
+      border-color: rgba(224, 101, 90, 0.55);
+    }
+    .menu-icon { font-size: 1.45rem; margin-bottom: 6px; }
+    .menu-label { font-size: 1.06rem; font-weight: 700; color: var(--gold); margin-bottom: 3px; }
+    .menu-sub { font-size: 0.86rem; color: var(--muted); line-height: 1.4; }
+    .site-footer {
+      text-align: center;
+      padding-top: 14px;
+      border-top: 1px solid rgba(235, 208, 162, 0.16);
+    }
+    .address-line { color: var(--gold-soft); font-size: 0.94rem; }
+    .author-line { color: var(--text); font-size: 0.9rem; margin-top: 4px; }
     .author-line span { color: var(--gold); font-weight: 600; }
-    .copyright-line { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+    .copyright-line { color: var(--muted); font-size: 0.82rem; margin-top: 6px; }
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(11, 26, 22, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px 10px;
+    }
+    .bottom-nav a {
+      color: var(--muted);
+      text-decoration: none;
+      text-align: center;
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 2px 4px;
+    }
+    .bottom-nav a.active { color: var(--accent); font-weight: 700; }
     .hidden { display: none !important; }
     @media (min-width: 900px) {
-      body { padding: 24px 36px 40px; }
-      .container { max-width: 1360px; }
       .fullscreen-btn { display: inline-flex; }
-      .card { padding: 32px 34px; }
-      .hero-title { font-size: 2.1rem; letter-spacing: 3px; }
-      .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-      .menu-btn { min-height: 138px; padding: 24px 20px; }
+      .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
-    @media (max-width: 680px) { .quick-status-strip { grid-template-columns: 1fr; gap: 9px; } }
-    @media (max-width: 560px) {
-      .top-actions { display: none; }
-      .menu-grid { grid-template-columns: 1fr; gap: 12px; }
-      .hero-title { font-size: 1.38rem; }
-    }
+    @media (max-width: 680px) { .quick-status-strip { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .menu-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="top-actions">
-      <button type="button" class="fullscreen-btn" id="fullscreenBtn" onclick="toggleFullscreen()">⛶ Tam ekran</button>
+    <header class="topbar">
+      <div class="hero-brand">
+        <span class="hero-flag" aria-label="Azərbaycan bayrağı">
+          <svg viewBox="0 0 36 24" role="img" aria-hidden="true">
+            <rect width="36" height="8" y="0" fill="#00B5E2" />
+            <rect width="36" height="8" y="8" fill="#EF3340" />
+            <rect width="36" height="8" y="16" fill="#509E2F" />
+            <circle cx="17.2" cy="12" r="4.1" fill="#FFFFFF" />
+            <circle cx="18.5" cy="12" r="3.3" fill="#EF3340" />
+            <polygon fill="#FFFFFF" points="23.2,9.8 23.7,11.1 25,11.1 23.9,11.9 24.3,13.2 23.2,12.4 22.1,13.2 22.5,11.9 21.4,11.1 22.7,11.1" />
+          </svg>
+        </span>
+        <span class="hijri-title" id="topbarHijriTitle">RƏSULULLAH MƏSCİDİ</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn fullscreen-btn" id="fullscreenBtn" onclick="toggleFullscreen()">⛶ Tam ekran</button>
+        <a class="icon-btn" href="./elanlar.html">📢 Elanlar</a>
+      </div>
+    </header>
+
+    <a class="glass prayer-card" href="./namaz-teqvim.html" aria-label="Namaz vaxtları və geri sayım">
+      <div>
+        <div class="prayer-sub" id="prayerRegionLabel">Abşeron / Sumqayıt • Növbəti namaz</div>
+        <div class="prayer-main" id="stripNextPrayerText">Yüklənir...</div>
+      </div>
+      <div class="prayer-time" id="prayerCountdown">--:--:--</div>
+    </a>
+
+    <div class="quick-row">
+      <a class="quick-btn" href="./quran.html">📖 Quran</a>
+      <a class="quick-btn" href="./tecvid.html">🎓 Təcvid</a>
+      <a class="quick-btn" href="./xutbe.html">🕌 Xütbə</a>
     </div>
-    <main class="card">
-      <header class="hero-header">
-        <h1 class="hero-title">
-          <span class="hero-flag" aria-label="Azərbaycan bayrağı">
-            <svg viewBox="0 0 36 24" role="img" aria-hidden="true">
-              <rect width="36" height="8" y="0" fill="#00B5E2" />
-              <rect width="36" height="8" y="8" fill="#EF3340" />
-              <rect width="36" height="8" y="16" fill="#509E2F" />
-              <circle cx="17.2" cy="12" r="4.1" fill="#FFFFFF" />
-              <circle cx="18.5" cy="12" r="3.3" fill="#EF3340" />
-              <polygon fill="#FFFFFF" points="23.2,9.8 23.7,11.1 25,11.1 23.9,11.9 24.3,13.2 23.2,12.4 22.1,13.2 22.5,11.9 21.4,11.1 22.7,11.1" />
-            </svg>
-          </span>
-          <span>RƏSULULLAH MƏSCİDİ</span>
-        </h1>
-      </header>
-      <a id="occasionBanner" class="occasion-banner eid hidden" href="./teqvim.html" role="link" aria-live="polite">
-        <div class="jummah-badge" id="occasionBadge">✦ Xüsusi Gün ✦</div>
-        <div class="jummah-title" id="occasionTitle"></div>
-        <p class="jummah-text" id="occasionText"></p>
-        <span class="occasion-cta" id="occasionCta">Təqvimdə aç ›</span>
+
+    <section class="glass">
+      <div class="verse-ar">مَثَلُهُمْ كَمَثَلِ الَّذِي اسْتَوْقَدَ نَارًا...</div>
+      <div class="verse-foot">
+        <a href="./quran.html">Oxumağa davam et ›</a>
+        <span>Bəqərə, 17</span>
+      </div>
+    </section>
+
+    <div class="chips" role="navigation" aria-label="Sürətli bölmələr">
+      <a class="chip active" href="./elanlar.html">Günün əməlləri ›</a>
+      <a class="chip" href="./teqvim.html">Hicri təqvim</a>
+      <a class="chip" href="./meclisler.html">Məclislər cədvəli</a>
+      <a class="chip" href="./maarif.html">Maarif ocağı</a>
+    </div>
+
+    <a id="occasionBanner" class="occasion-banner eid hidden" href="./teqvim.html" role="link" aria-live="polite">
+      <div class="jummah-badge" id="occasionBadge">✦ Xüsusi Gün ✦</div>
+      <div class="jummah-title" id="occasionTitle"></div>
+      <p class="jummah-text" id="occasionText"></p>
+      <span class="occasion-cta" id="occasionCta">Təqvimdə aç ›</span>
+    </a>
+
+    <div id="jummahGreetingBanner" class="jummah-banner hidden">
+      <div class="jummah-badge">✦ Mübarək Cümə Günü ✦</div>
+      <div class="jummah-title">Cüməniz mübarək olsun!</div>
+      <p class="jummah-text">Uca Allah ibadətlərinizi, dualarınızı və xeyirli əməllərinizi qəbul etsin, ailənizə bərəkət, qəlblərinizə aramlıq versin.</p>
+    </div>
+
+    <div class="quick-status-strip" aria-label="Namaz vaxtları və təqvim pəncərəsi">
+      <a class="status-window" id="stripNextPrayer" href="./namaz-teqvim.html">
+        <div class="status-window-head">
+          <span class="status-window-title">🕰️ Namaz vaxtları</span>
+          <span class="status-chip-cta">Aç ›</span>
+        </div>
+        <div class="status-window-value" id="stripNextPrayerDetail">Yüklənir...</div>
       </a>
-      <div id="jummahGreetingBanner" class="jummah-banner hidden">
-        <div class="jummah-badge">✦ Mübarək Cümə Günü ✦</div>
-        <div class="jummah-title">Cüməniz mübarək olsun!</div>
-        <p class="jummah-text">Uca Allah ibadətlərinizi, dualarınızı və xeyirli əməllərinizi qəbul etsin, ailənizə bərəkət, qəlblərinizə aramlıq versin.</p>
-      </div>
-      <div class="quick-status-strip" aria-label="Namaz vaxtları və təqvim pəncərəsi">
-        <a class="status-window" id="stripNextPrayer" href="./namaz-teqvim.html">
-          <div class="status-window-head">
-            <span class="status-window-title">🕰️ Namaz vaxtları</span>
-            <span class="status-chip-cta">Aç ›</span>
-          </div>
-          <div class="status-window-value" id="stripNextPrayerText">Yüklənir...</div>
-        </a>
-        <a class="status-window" id="stripCombinedCalendar" href="./teqvim.html">
-          <div class="status-window-head">
-            <span class="status-window-title">📅🌙 Miladi və Hicri Təqvim</span>
-            <span class="status-chip-cta">Aç ›</span>
-          </div>
-          <div class="status-window-value" id="stripCombinedCalendarText">—</div>
-        </a>
-      </div>
-      <p class="section-subtitle">Bölmə seçin</p>
-      <nav class="menu-grid" aria-label="Əsas menyu">
-        <a class="menu-btn" href="./quran.html">
-          <span class="menu-icon">📖</span>
-          <span class="menu-label">Qurani-Kərim</span>
-          <span class="menu-sub">Surələr, cüzlər, tərcümə, audio tilavət, təcvid və xətm</span>
-        </a>
-        <a class="menu-btn" href="./xutbe.html">
-          <span class="menu-icon">🕌</span>
-          <span class="menu-label">Cümə xütbəsi</span>
-          <span class="menu-sub">Həftəlik xütbənin xülasəsi</span>
-        </a>
-        <a class="menu-btn" href="./meclisler.html">
-          <span class="menu-icon">📅</span>
-          <span class="menu-label">Məclislər</span>
-          <span class="menu-sub">Məclislər cədvəli</span>
-        </a>
-        <a class="menu-btn" href="./elanlar.html" id="announcementsMenuBtn">
-          <span class="menu-badge hidden" id="newAnnouncementBadge">Yeni</span>
-          <span class="menu-icon">📢</span>
-          <span class="menu-label">Elanlar</span>
-          <span class="menu-sub">Elanlar lövhəsi</span>
-        </a>
-        <a class="menu-btn" href="./maarif.html">
-          <span class="menu-icon">🎓</span>
-          <span class="menu-label">Maarif ocağı</span>
-          <span class="menu-sub">Bilik yarışması</span>
-        </a>
-      </nav>
-      <footer class="site-footer">
-        <p class="address-line">Ünvan: Abşeron rayonu, Güzdək qəsəbəsi</p>
-        <p class="author-line">Sayt tərtibatçısı: <span>Hacı Mirkazım Mirfazil oğlu Kazımlı</span></p>
-        <p class="copyright-line" id="copyrightLine">© 2026 Rəsulullah Məscidi. Müəllif hüquqları qorunur.</p>
-      </footer>
-    </main>
+      <a class="status-window" id="stripCombinedCalendar" href="./teqvim.html">
+        <div class="status-window-head">
+          <span class="status-window-title">📅🌙 Miladi və Hicri Təqvim</span>
+          <span class="status-chip-cta">Aç ›</span>
+        </div>
+        <div class="status-window-value" id="stripCombinedCalendarText">—</div>
+      </a>
+    </div>
+
+    <nav class="menu-grid" aria-label="Əsas menyu">
+      <a class="menu-btn" href="./quran.html">
+        <span class="menu-icon">📖</span>
+        <span class="menu-label">Qurani-Kərim</span>
+        <span class="menu-sub">Surələr, cüzlər, tərcümə, audio tilavət, təcvid və xətm</span>
+      </a>
+      <a class="menu-btn" href="./xutbe.html">
+        <span class="menu-icon">🕌</span>
+        <span class="menu-label">Cümə xütbəsi</span>
+        <span class="menu-sub">Həftəlik xütbənin xülasəsi</span>
+      </a>
+      <a class="menu-btn" href="./meclisler.html">
+        <span class="menu-icon">📅</span>
+        <span class="menu-label">Məclislər</span>
+        <span class="menu-sub">Məclislər cədvəli</span>
+      </a>
+      <a class="menu-btn" href="./elanlar.html" id="announcementsMenuBtn">
+        <span class="menu-badge hidden" id="newAnnouncementBadge">Yeni</span>
+        <span class="menu-icon">📢</span>
+        <span class="menu-label">Elanlar</span>
+        <span class="menu-sub">Elanlar lövhəsi</span>
+      </a>
+      <a class="menu-btn" href="./maarif.html">
+        <span class="menu-icon">🎓</span>
+        <span class="menu-label">Maarif ocağı</span>
+        <span class="menu-sub">Bilik yarışması</span>
+      </a>
+    </nav>
+
+    <footer class="glass site-footer">
+      <p class="address-line">Ünvan: Abşeron rayonu, Güzdək qəsəbəsi</p>
+      <p class="author-line">Sayt tərtibatçısı: <span>Hacı Mirkazım Mirfazil oğlu Kazımlı</span></p>
+      <p class="copyright-line" id="copyrightLine">© 2026 Rəsulullah Məscidi. Müəllif hüquqları qorunur.</p>
+    </footer>
   </div>
+
+  <nav class="bottom-nav" aria-label="Alt naviqasiya">
+    <a class="active" href="./index.html"><span>⌂</span><span>Əsas</span></a>
+    <a href="./tecvid.html"><span>⊞</span><span>Bölmələr</span></a>
+    <a href="./quran.html"><span>☆</span><span>Quran</span></a>
+    <a href="./elanlar.html"><span>📢</span><span>Elanlar</span></a>
+  </nav>
+
   <script>
     // Tam sərbəst/yerli rejim: xarici Firebase sorğuları söndürülüb
     const ENABLE_LOCAL_JSON_SYNC = true;
@@ -284,6 +567,7 @@
       "12-22": { fajr: "06:33", dhuhr: "12:39", asr: "15:37", maghrib: "17:34", isha: "18:40" },
       "12-25": { fajr: "06:34", dhuhr: "12:40", asr: "15:39", maghrib: "17:35", isha: "18:41" },
       "12-26": { fajr: "06:34", dhuhr: "12:41", asr: "15:40", maghrib: "17:36", isha: "18:42" },
+      "12-27": { fajr: "06:35", dhuhr: "12:41", asr: "15:41", maghrib: "17:37", isha: "18:43" },
       "12-31": { fajr: "06:36", dhuhr: "12:43", asr: "15:43", maghrib: "17:39", isha: "18:45" }
     };
 
@@ -375,9 +659,7 @@
       }
 
       const hOcc = h ? HIJRI_OCCASIONS[`${h.month}-${h.day}`] : null;
-      if (hOcc) {
-        return { ...hOcc, href: "./teqvim.html" };
-      }
+      if (hOcc) return { ...hOcc, href: "./teqvim.html" };
 
       const jsonGregTitles = jsonSpecialDays?.gregorian?.[mmdd];
       if (Array.isArray(jsonGregTitles) && jsonGregTitles.length) {
@@ -393,9 +675,7 @@
       }
 
       const gOcc = GREGORIAN_OCCASIONS[mmdd];
-      if (gOcc) {
-        return { ...gOcc, href: "./teqvim.html" };
-      }
+      if (gOcc) return { ...gOcc, href: "./teqvim.html" };
 
       return null;
     }
@@ -438,6 +718,14 @@
       return m ? Number(m[1]) * 60 + Number(m[2]) : null;
     }
 
+    function formatCountdown(targetSec, nowSec) {
+      const diff = Math.max(0, targetSec - nowSec);
+      const h = String(Math.floor(diff / 3600)).padStart(2, "0");
+      const m = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
+      const s = String(diff % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
     function renderStrip() {
       const now = new Date();
       const dd = String(now.getDate()).padStart(2, "0");
@@ -446,7 +734,7 @@
       const region = localStorage.getItem(REGION_KEY) || "absheron";
       const hideAsrIsha = localStorage.getItem(HIDE_ASR_ISHA_KEY) === "1";
       const regMap = scheduleCache?.[region] || FALLBACK_ABSH;
-      const times = regMap[mmdd] || FALLBACK_ABSH[mmdd] || FALLBACK_ABSH["12-26"];
+      const times = regMap[mmdd] || FALLBACK_ABSH[mmdd] || FALLBACK_ABSH["12-27"];
       const prayers = [
         { name: "Sübh", time: times?.fajr, active: true },
         { name: "Zöhr", time: times?.dhuhr, active: true },
@@ -454,13 +742,25 @@
         { name: "Məğrib", time: times?.maghrib, active: true },
         { name: "İşa", time: times?.isha, active: !hideAsrIsha }
       ].filter(p => p.active && parseHm(p.time) !== null);
-      const nowMins = now.getHours() * 60 + now.getMinutes();
-      const next = prayers.find(p => parseHm(p.time) > nowMins) || prayers[0];
 
+      const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const next = prayers.find(p => parseHm(p.time) * 60 > nowSec) || prayers[0];
+
+      let countdownText = "--:--:--";
+      if (next) {
+        const nextSec = parseHm(next.time) * 60;
+        const targetSec = nextSec > nowSec ? nextSec : nextSec + 86400;
+        countdownText = formatCountdown(targetSec, nowSec);
+      }
+
+      document.getElementById("prayerCountdown").textContent = countdownText;
       document.getElementById("stripNextPrayerText").textContent = next ? `${next.name} · ${next.time}` : "Vaxt seçin";
+      document.getElementById("stripNextPrayerDetail").textContent = next ? `${next.name} · ${next.time}` : "Vaxt seçin";
+
       const greg = `${dd}.${mm}.${now.getFullYear()}`;
       const h = getHijriParts(now);
       document.getElementById("stripCombinedCalendarText").textContent = h?.text ? `${greg} · ${h.text}` : greg;
+      document.getElementById("topbarHijriTitle").textContent = h?.text ? `${h.text} • RƏSULULLAH` : "RƏSULULLAH MƏSCİDİ";
     }
 
     function normalizeAnnouncementList(data) {
@@ -503,7 +803,7 @@
 
       renderOccasionBanner();
       renderStrip();
-      setInterval(renderStrip, 30000);
+      setInterval(renderStrip, 1000);
 
       const cachedAnn = normalizeAnnouncementList(safeJsonParse(localStorage.getItem(ANN_CACHE_KEY) || "[]", []));
       renderAnnouncementBadge(cachedAnn);
