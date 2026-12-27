@@ -174,7 +174,7 @@
       <div id="adminPreviewBanner" class="preview-banner hidden">İdarəçi sınaq rejimi aktivdir.</div>
       <div class="info-box">
         <h2>Xoş gəlmisiniz!</h2>
-        <p>Yarışmada iştirak etmək üçün ad və soyadınızı tam daxil edin (təkcə ad yazmaq olmaz). Hər sual toplusunda bir adla yalnız bir dəfə iştirak etmək mümkündür; yeni suallar açıldıqda yenidən qoşula bilərsiniz.</p>
+        <p>Yarışmada iştirak etmək üçün ad və soyadınızı tam daxil edin (təkcə ad yazmaq olmaz). Hər sual toplusunda bir adla yalnız bir dəfə iştirak etmək mümkündür; yeni suallar açıldıqda yenidən qoşula bilərsiniz. Nəticə yalnız bütün suallar bitdikdən sonra qeydə alınır.</p>
       </div>
       <div class="stats-row">
         <div class="stat-box"><div class="stat-label">Sual sayı</div><div class="stat-val" id="homeQCount">—</div></div>
@@ -319,6 +319,17 @@
         </label>
         <div id="dailyFilterCount" class="filter-count"></div>
         <div class="table-wrap"><table><thead><tr><th>#</th><th>Ad və Soyad</th><th>Xal</th><th>Tarix</th><th>Əməliyyat</th></tr></thead><tbody id="adminLeaderboardBody"></tbody></table></div>
+      </div>
+      <div class="info-box" style="margin-top: 16px; text-align: left;">
+        <h2 style="text-align: center;">Başlayanlar (yarımçıq girişlər)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Ad və Soyad</th><th>Başlama vaxtı</th><th>Status</th><th>Əməliyyat</th></tr>
+            </thead>
+            <tbody id="adminAttemptsBody"></tbody>
+          </table>
+        </div>
       </div>
       <button class="btn-danger" type="button" onclick="clearLeaderboard()">🗑️ Nəticələri sıfırla</button>
     </section>
@@ -622,6 +633,7 @@
           answers: item.answers
         };
         await dbPut(`scores/${item._key}`, payload, true);
+        dbDelete(`attempts/${item._key}`, true).catch(() => {});
         markNameUsedLocally(item.quizId, item.exactNameKey, item.normalizedName);
         input.value = "";
         setBackupCodeStatus(`Əlavə edildi: ${item.name} (${item.score}/${item.total}).`, "ok");
@@ -681,6 +693,7 @@
       return (exactKey && set.has(exactKey)) || (normKey && set.has(normKey));
     }
     function isPastAutoCloseTime(timeStr) {
+      if (String(timeStr || "") === "00:00") return false;
       const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(timeStr || ""));
       if (!m) return false;
       const now = new Date();
@@ -1233,6 +1246,16 @@
       isTestMode = false;
       sessionQuestions = cloneData(config.questions);
       quizIndex = 0; quizScore = 0; quizAnswers = [];
+      const attemptKey = sanitizeKeySegment(`${config.quizId}_${normalizePlayerKey(name)}`);
+      dbPut(`attempts/${attemptKey}`, {
+        name,
+        normalizedName: normalizePlayerKey(name),
+        exactNameKey: normalizeExactNameKey(name),
+        quizId: config.quizId,
+        startedAt: Date.now(),
+        date: getLocalDateKey(new Date()),
+        status: "started"
+      }, false).catch(() => {});
       showScreen("quizScreen");
       renderQuestion();
     }
@@ -1383,6 +1406,7 @@
       };
       try {
         await dbPut(`scores/${entryKey}`, scorePayload, false);
+        dbDelete(`attempts/${entryKey}`, false).catch(() => {});
         note.className = "msg-ok";
         note.textContent = "✓ Nəticə və cavablar bazada saxlanıldı.";
         note.classList.remove("hidden");
@@ -1649,6 +1673,36 @@
       } catch (err) {
         if (handleAuthError(err, { silent: true })) return;
       }
+      const attBody = document.getElementById("adminAttemptsBody");
+      if (attBody) {
+        try {
+          const attData = await dbGet("attempts", true);
+          const attempts = attData && typeof attData === "object"
+            ? Object.entries(attData)
+                .map(([k, v]) => ({ ...v, _key: k }))
+                .sort((a, b) => (Number(b.startedAt) || 0) - (Number(a.startedAt) || 0))
+            : [];
+          attBody.innerHTML = attempts.length
+            ? attempts.map((a, i) => {
+                const t = a.startedAt ? new Date(Number(a.startedAt)).toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" }) : "";
+                return `<tr>
+                  <td>${i + 1}</td>
+                  <td>${escapeHtml(a.name || "")}</td>
+                  <td class="date-cell">${escapeHtml(a.date || "")} ${t ? `<span style="color:#b9a892;">${t}</span>` : ""}</td>
+                  <td>Yarımçıq</td>
+                  <td><button class="btn-small" onclick="deleteAttempt('${escapeHtml(a._key)}')">Sil</button></td>
+                </tr>`;
+              }).join("")
+            : `<tr><td colspan="5">Yarımçıq giriş yoxdur</td></tr>`;
+        } catch {}
+      }
+    }
+    async function deleteAttempt(key) {
+      if (!key) return;
+      try {
+        await dbDelete(`attempts/${key}`, true);
+        await renderAdminLeaderboards();
+      } catch (err) { handleAuthError(err); }
     }
     async function allowReentry(key) {
       if (!key || !confirm("Silinsin?")) return;
