@@ -39,6 +39,20 @@ function addMinutes(hhmm, delta) {
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }
 
+function pickTimings(dayObj) {
+  return {
+    imsak: dayObj.imsak || "",
+    fajr: dayObj.fajr || "",
+    sunrise: dayObj.sunrise || "",
+    dhuhr: dayObj.dhuhr || "",
+    asr: dayObj.asr || "",
+    sunset: dayObj.sunset || "",
+    maghrib: dayObj.maghrib || "",
+    isha: dayObj.isha || "",
+    midnight: dayObj.midnight || ""
+  };
+}
+
 function applyOffsets(dayObj, offsets = {}) {
   return {
     imsak: addMinutes(dayObj.imsak, offsets.imsak ?? 0),
@@ -80,46 +94,68 @@ export async function loadQmiPrayerTimes(regionKey = "sumqayit", date = new Date
     }
 
     const isoDate = getBakuIsoDate(date);
-    let rawDay = regionCfg.days?.[isoDate] || null;
-    let offsets = regionCfg.offsets || {};
-    let source = "qmi";
+    const mmdd = isoDate.slice(5);
+    const ownDays = regionCfg.days || {};
 
-    if (!rawDay && activeRegion === "sumqayit" && regions.baku?.days?.[isoDate]) {
-      rawDay = regions.baku.days[isoDate];
-      offsets = {
+    // 1. Dəqiq cədvəl (ofsetsiz)
+    if (ownDays[isoDate]) {
+      const rawDay = ownDays[isoDate];
+      return {
+        ok: true,
+        mode: activeRegion === "sumqayit" ? "exact_schedule" : "qmi_only",
+        source: activeRegion === "sumqayit" ? "sumqayit_official" : "qmi",
+        sourceName: cfg.sourceName || "QMİ",
+        region: activeRegion,
+        label,
+        isoDate,
+        hijri: rawDay.hijri || "",
+        hijriOffset: Number(cfg.hijriOffset) || 0,
+        timings: pickTimings(rawDay)
+      };
+    }
+
+    // 2. Öz bölgəsinin illik MM-DD ehtiyatı (ofsetsiz)
+    const ownMatchKey = Object.keys(ownDays).find(k => k.endsWith(`-${mmdd}`));
+    if (ownMatchKey) {
+      const rawDay = ownDays[ownMatchKey];
+      return {
+        ok: true,
+        mode: "exact_schedule_fallback",
+        source: "qmi_mmdd_fallback",
+        sourceName: cfg.sourceName || "QMİ",
+        region: activeRegion,
+        label,
+        isoDate,
+        hijri: rawDay.hijri || "",
+        hijriOffset: Number(cfg.hijriOffset) || 0,
+        timings: pickTimings(rawDay)
+      };
+    }
+
+    // 3. Sumqayıt üçün Bakı + ofset ehtiyatı (yalnız days boş/natamam olduqda)
+    const bakuDays = regions.baku?.days || {};
+    const bakuDay = bakuDays[isoDate] || bakuDays[Object.keys(bakuDays).find(k => k.endsWith(`-${mmdd}`)) || ""];
+    if (activeRegion === "sumqayit" && bakuDay) {
+      const offsets = {
         ...DEFAULT_SUMQAYIT_OFFSETS,
-        ...(regions.baku.offsets || {}),
+        ...(regions.baku?.offsets || {}),
         ...(regionCfg.offsets || {})
       };
-      source = "qmi_baku_offset";
+      return {
+        ok: true,
+        mode: "offset_fallback",
+        source: "qmi_baku_offset",
+        sourceName: cfg.sourceName || "QMİ",
+        region: activeRegion,
+        label,
+        isoDate,
+        hijri: bakuDay.hijri || "",
+        hijriOffset: Number(cfg.hijriOffset) || 0,
+        timings: applyOffsets(bakuDay, offsets)
+      };
     }
 
-    if (!rawDay) {
-      const mmdd = isoDate.slice(5);
-      const pool = regionCfg.days || regions.baku?.days || {};
-      const matchKey = Object.keys(pool).find(k => k.endsWith(`-${mmdd}`));
-      if (matchKey) {
-        rawDay = pool[matchKey];
-        source = "qmi_mmdd_fallback";
-      }
-    }
-
-    if (!rawDay) {
-      return { ok: false, region: activeRegion, label, isoDate, source: "missing", timings: null };
-    }
-
-    return {
-      ok: true,
-      mode: "qmi_only",
-      source,
-      sourceName: cfg.sourceName || "QMİ",
-      region: activeRegion,
-      label,
-      isoDate,
-      hijri: rawDay.hijri || "",
-      hijriOffset: Number(cfg.hijriOffset) || 0,
-      timings: applyOffsets(rawDay, offsets)
-    };
+    return { ok: false, region: activeRegion, label, isoDate, source: "missing", timings: null };
   } catch {
     return {
       ok: false,
@@ -130,3 +166,10 @@ export async function loadQmiPrayerTimes(regionKey = "sumqayit", date = new Date
     };
   }
 }
+```[cite: 1]
+
+### Yerləşdirmədən sonra sürətli yoxlama
+* Faylı yadda saxlayıb `sw.js`-də `CACHE_NAME` versiyasını artırın.
+* Brauzer DevTools Console-da bu yoxlamanı işlədin (module kimi import edən səhifədə):
+  `import("./prayer-qmi.js").then(m => m.loadQmiPrayerTimes("sumqayit", new Date("2027-01-01T12:00:00+04:00")).then(console.log))`
+* `source: "sumqayit_official"`, `mode: "exact_schedule"` və `timings.fajr === "06:38"` çıxırsa, düzəliş tam işləyir[cite: 1, 2].
