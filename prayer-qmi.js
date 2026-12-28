@@ -2,8 +2,23 @@ const QMI_SCHEDULE_URL = "./data/schedule.json";
 const ALLOWED_REGIONS = ["baku", "sumqayit"];
 const REGION_LABELS = { baku: "Bakı", sumqayit: "Sumqayıt" };
 const DEFAULT_SUMQAYIT_OFFSETS = {
-  imsak: 1, fajr: 1, sunrise: 1, dhuhr: 1, asr: 0, sunset: 1, maghrib: 1, isha: 1, midnight: 1
+  imsak: 1,
+  fajr: 1,
+  sunrise: 1,
+  dhuhr: 1,
+  asr: 0,
+  sunset: 1,
+  maghrib: 1,
+  isha: 1,
+  midnight: 1
 };
+
+function normalizeRegion(regionKey) {
+  const raw = String(regionKey || "").trim().toLowerCase();
+  if (raw === "baki" || raw === "baku") return "baku";
+  if (raw === "sumqayit") return "sumqayit";
+  return "sumqayit";
+}
 
 function getBakuIsoDate(date = new Date()) {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -39,15 +54,23 @@ function applyOffsets(dayObj, offsets = {}) {
 }
 
 export async function loadQmiPrayerTimes(regionKey = "sumqayit", date = new Date()) {
+  const requestedRegion = normalizeRegion(regionKey);
+
   try {
     const res = await fetch(QMI_SCHEDULE_URL, { cache: "no-store" });
     if (!res.ok) {
-      return { ok: false, region: regionKey, source: `http_${res.status}`, timings: null };
+      return {
+        ok: false,
+        region: requestedRegion,
+        label: REGION_LABELS[requestedRegion],
+        source: `http_${res.status}`,
+        timings: null
+      };
     }
 
     const cfg = await res.json();
     const fallbackRegion = ALLOWED_REGIONS.includes(cfg?.defaultRegion) ? cfg.defaultRegion : "sumqayit";
-    const activeRegion = ALLOWED_REGIONS.includes(regionKey) ? regionKey : fallbackRegion;
+    const activeRegion = ALLOWED_REGIONS.includes(requestedRegion) ? requestedRegion : fallbackRegion;
     const regions = cfg?.regions || {};
     const regionCfg = regions[activeRegion] || regions.baku;
     const label = REGION_LABELS[activeRegion] || regionCfg?.label || activeRegion;
@@ -61,14 +84,16 @@ export async function loadQmiPrayerTimes(regionKey = "sumqayit", date = new Date
     let offsets = regionCfg.offsets || {};
     let source = "qmi";
 
-    // Sumqayıtın ayrıca günü yoxdursa, Bakı gününü ofsetlə götür
     if (!rawDay && activeRegion === "sumqayit" && regions.baku?.days?.[isoDate]) {
       rawDay = regions.baku.days[isoDate];
-      offsets = { ...DEFAULT_SUMQAYIT_OFFSETS, ...(regions.baku.offsets || {}), ...(regionCfg.offsets || {}) };
+      offsets = {
+        ...DEFAULT_SUMQAYIT_OFFSETS,
+        ...(regions.baku.offsets || {}),
+        ...(regionCfg.offsets || {})
+      };
       source = "qmi_baku_offset";
     }
 
-    // 2027-10-26-dan sonrakı günlər üçün eyni MM-DD açarını axtar
     if (!rawDay) {
       const mmdd = isoDate.slice(5);
       const pool = regionCfg.days || regions.baku?.days || {};
@@ -92,9 +117,16 @@ export async function loadQmiPrayerTimes(regionKey = "sumqayit", date = new Date
       label,
       isoDate,
       hijri: rawDay.hijri || "",
+      hijriOffset: Number(cfg.hijriOffset) || 0,
       timings: applyOffsets(rawDay, offsets)
     };
   } catch {
-    return { ok: false, region: regionKey, source: "network_error", timings: null };
+    return {
+      ok: false,
+      region: requestedRegion,
+      label: REGION_LABELS[requestedRegion],
+      source: "network_error",
+      timings: null
+    };
   }
 }
