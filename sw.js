@@ -1,4 +1,4 @@
-const CACHE_NAME = "resulullah-v2026-12-28-2";
+const CACHE_NAME = "resulullah-v2026-12-29-1";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -52,7 +52,7 @@ self.addEventListener("fetch", (event) => {
     url.pathname.endsWith(".js")
   ) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: "no-store" })
         .then((res) => {
           if (res.ok) {
             const copy = res.clone();
