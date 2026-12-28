@@ -1,4 +1,4 @@
-const CACHE_NAME = "resulullah-v2026-12-28-1";
+const CACHE_NAME = "resulullah-v2026-12-28-2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -8,14 +8,23 @@ const CORE_ASSETS = [
   "./sw-register.js",
   "./manifest.json",
   "./data/schedule.json",
-  "./data/announcements.json",
-  "./azan-shia.mp3",
-  "./azan-sunni.mp3"
+  "./data/announcements.json"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
+    caches.open(CACHE_NAME).then(async (cache) => {
+      for (const asset of CORE_ASSETS) {
+        try {
+          const res = await fetch(asset, { cache: "no-store" });
+          if (res.ok) {
+            await cache.put(asset, res);
+          }
+        } catch {
+          // Çatmayan fayl quraşdırmanı dayandırmasın
+        }
+      }
+    })
   );
   self.skipWaiting();
 });
@@ -36,8 +45,12 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // JSON və HTML fayllar üçün əvvəlcə şəbəkə, alınmasa keş (köhnə cədvəl ilişib qalmasın)
-  if (url.pathname.endsWith(".json") || url.pathname.endsWith(".html")) {
+  // JSON, HTML və JS modulları üçün əvvəlcə şəbəkə, alınmasa keş
+  if (
+    url.pathname.endsWith(".json") ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".js")
+  ) {
     event.respondWith(
       fetch(req)
         .then((res) => {
