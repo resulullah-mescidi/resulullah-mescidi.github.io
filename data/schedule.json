@@ -7,7 +7,6 @@
       "label": "Bakı",
       "offsets": { "imsak": 0, "fajr": 0, "sunrise": 0, "dhuhr": 0, "asr": 0, "sunset": 0, "maghrib": 0, "isha": 0, "midnight": 0 },
       "days": {
-"2026-12-28": { "imsak": "06:31", "fajr": "06:36", "sunrise": "08:03", "dhuhr": "12:42", "asr": "15:41", "sunset": "17:22", "maghrib": "17:38", "isha": "18:44", "midnight": "23:59", "hijri": "19 Rəcəb 1448" },
 "2027-01-01": { "imsak": "06:32", "fajr": "06:37", "sunrise": "08:04", "dhuhr": "12:44", "asr": "15:44", "sunset": "17:24", "maghrib": "17:40", "isha": "18:46", "midnight": "00:01", "hijri": "23 Rəcəb 1448" },
 "2027-01-02": { "imsak": "06:32", "fajr": "06:37", "sunrise": "08:04", "dhuhr": "12:44", "asr": "15:45", "sunset": "17:25", "maghrib": "17:41", "isha": "18:47", "midnight": "00:01", "hijri": "24 Rəcəb 1448" },
 "2027-01-03": { "imsak": "06:32", "fajr": "06:37", "sunrise": "08:04", "dhuhr": "12:45", "asr": "15:45", "sunset": "17:26", "maghrib": "17:42", "isha": "18:47", "midnight": "00:02", "hijri": "25 Rəcəb 1448" },
