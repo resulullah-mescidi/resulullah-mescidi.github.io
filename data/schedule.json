@@ -379,6 +379,9 @@
       "label": "Sumqayıt",
       "offsets": { "imsak": 1, "fajr": 1, "sunrise": 1, "dhuhr": 1, "asr": 0, "sunset": 1, "maghrib": 1, "isha": 1, "midnight": 1 },
       "days": {
+  "2026-12-29": { "imsak": "06:33", "fajr": "06:38", "sunrise": "08:05", "dhuhr": "12:45", "asr": "15:44", "sunset": "17:25", "maghrib": "17:39", "isha": "18:46", "midnight": "00:01", "hijri": "19 Rəcəb 1448" },
+  "2026-12-30": { "imsak": "06:33", "fajr": "06:38", "sunrise": "08:05", "dhuhr": "12:45", "asr": "15:45", "sunset": "17:26", "maghrib": "17:40", "isha": "18:47", "midnight": "00:01", "hijri": "20 Rəcəb 1448" },
+  "2026-12-31": { "imsak": "06:33", "fajr": "06:38", "sunrise": "08:05", "dhuhr": "12:46", "asr": "15:45", "sunset": "17:26", "maghrib": "17:41", "isha": "18:47", "midnight": "00:02", "hijri": "21 Rəcəb 1448" },
   "2027-01-01": { "imsak": "06:33", "fajr": "06:38", "sunrise": "08:05", "dhuhr": "12:45", "asr": "15:44", "sunset": "17:25", "maghrib": "17:41", "isha": "18:46", "midnight": "00:01", "hijri": "23 Rəcəb 1448" },
   "2027-01-02": { "imsak": "06:33", "fajr": "06:38", "sunrise": "08:05", "dhuhr": "12:45", "asr": "15:45", "sunset": "17:25", "maghrib": "17:41", "isha": "18:47", "midnight": "00:02", "hijri": "24 Rəcəb 1448" },
   "2027-01-03": { "imsak": "06:33", "fajr": "06:38", "sunrise": "08:05", "dhuhr": "12:46", "asr": "15:46", "sunset": "17:26", "maghrib": "17:42", "isha": "18:48", "midnight": "00:02", "hijri": "25 Rəcəb 1448" },
