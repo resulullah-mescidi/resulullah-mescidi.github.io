@@ -1,6 +1,9 @@
 const QMI_SCHEDULE_URL = "./data/schedule.json";
 const ALLOWED_REGIONS = ["baku", "sumqayit"];
 const REGION_LABELS = { baku: "Bakı", sumqayit: "Sumqayıt" };
+const DEFAULT_SUMQAYIT_OFFSETS = {
+  imsak: 1, fajr: 1, sunrise: 1, dhuhr: 1, asr: 0, sunset: 1, maghrib: 1, isha: 1, midnight: 1
+};
 
 function getBakuIsoDate(date = new Date()) {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -17,8 +20,22 @@ function addMinutes(hhmm, delta) {
   if (!hhmm) return "";
   const [h, m] = String(hhmm).split(":").map(Number);
   if (!Number.isFinite(h) || !Number.isFinite(m)) return hhmm;
-  const total = (h * 60 + m + delta + 1440) % 1440;
+  const total = (h * 60 + m + Number(delta || 0) + 1440) % 1440;
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
+function applyOffsets(dayObj, offsets = {}) {
+  return {
+    imsak: addMinutes(dayObj.imsak, offsets.imsak ?? 0),
+    fajr: addMinutes(dayObj.fajr, offsets.fajr ?? 0),
+    sunrise: addMinutes(dayObj.sunrise, offsets.sunrise ?? 0),
+    dhuhr: addMinutes(dayObj.dhuhr, offsets.dhuhr ?? 0),
+    asr: addMinutes(dayObj.asr, offsets.asr ?? 0),
+    sunset: addMinutes(dayObj.sunset, offsets.sunset ?? 0),
+    maghrib: addMinutes(dayObj.maghrib, offsets.maghrib ?? 0),
+    isha: addMinutes(dayObj.isha, offsets.isha ?? 0),
+    midnight: addMinutes(dayObj.midnight, offsets.midnight ?? 0)
+  };
 }
 
 export async function loadQmiPrayerTimes(regionKey = "sumqayit", date = new Date()) {
@@ -31,48 +48,51 @@ export async function loadQmiPrayerTimes(regionKey = "sumqayit", date = new Date
     const cfg = await res.json();
     const fallbackRegion = ALLOWED_REGIONS.includes(cfg?.defaultRegion) ? cfg.defaultRegion : "sumqayit";
     const activeRegion = ALLOWED_REGIONS.includes(regionKey) ? regionKey : fallbackRegion;
-    const regionCfg = cfg?.regions?.[activeRegion];
-    const label = regionCfg?.label || REGION_LABELS[activeRegion] || activeRegion;
+    const regions = cfg?.regions || {};
+    const regionCfg = regions[activeRegion] || regions.baku;
+    const label = REGION_LABELS[activeRegion] || regionCfg?.label || activeRegion;
 
     if (!regionCfg) {
       return { ok: false, region: activeRegion, label, source: "missing", timings: null };
     }
 
     const isoDate = getBakuIsoDate(date);
-    const rawDay = regionCfg.days?.[isoDate] || null;
-    const offsets = regionCfg.offsets || {};
+    let rawDay = regionCfg.days?.[isoDate] || null;
+    let offsets = regionCfg.offsets || {};
+    let source = "qmi";
+
+    // Sumqayıtın ayrıca günü yoxdursa, Bakı gününü ofsetlə götür
+    if (!rawDay && activeRegion === "sumqayit" && regions.baku?.days?.[isoDate]) {
+      rawDay = regions.baku.days[isoDate];
+      offsets = { ...DEFAULT_SUMQAYIT_OFFSETS, ...(regions.baku.offsets || {}), ...(regionCfg.offsets || {}) };
+      source = "qmi_baku_offset";
+    }
+
+    // 2027-10-26-dan sonrakı günlər üçün eyni MM-DD açarını axtar
+    if (!rawDay) {
+      const mmdd = isoDate.slice(5);
+      const pool = regionCfg.days || regions.baku?.days || {};
+      const matchKey = Object.keys(pool).find(k => k.endsWith(`-${mmdd}`));
+      if (matchKey) {
+        rawDay = pool[matchKey];
+        source = "qmi_mmdd_fallback";
+      }
+    }
 
     if (!rawDay) {
-      return {
-        ok: false,
-        region: activeRegion,
-        label,
-        isoDate,
-        source: "missing",
-        timings: null
-      };
+      return { ok: false, region: activeRegion, label, isoDate, source: "missing", timings: null };
     }
 
     return {
       ok: true,
       mode: "qmi_only",
-      source: "qmi",
+      source,
       sourceName: cfg.sourceName || "QMİ",
       region: activeRegion,
       label,
       isoDate,
       hijri: rawDay.hijri || "",
-      timings: {
-        imsak: rawDay.imsak || "",
-        fajr: addMinutes(rawDay.fajr, Number(offsets.fajr || 0)),
-        sunrise: addMinutes(rawDay.sunrise, Number(offsets.sunrise || 0)),
-        dhuhr: addMinutes(rawDay.dhuhr, Number(offsets.dhuhr || 0)),
-        asr: addMinutes(rawDay.asr, Number(offsets.asr || 0)),
-        sunset: rawDay.sunset || "",
-        maghrib: addMinutes(rawDay.maghrib, Number(offsets.maghrib || 0)),
-        isha: addMinutes(rawDay.isha, Number(offsets.isha || 0)),
-        midnight: rawDay.midnight || ""
-      }
+      timings: applyOffsets(rawDay, offsets)
     };
   } catch {
     return { ok: false, region: regionKey, source: "network_error", timings: null };
