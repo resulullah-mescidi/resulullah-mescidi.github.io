@@ -166,10 +166,4 @@ export async function loadQmiPrayerTimes(regionKey = "sumqayit", date = new Date
     };
   }
 }
-```[cite: 1]
 
-### Yerləşdirmədən sonra sürətli yoxlama
-* Faylı yadda saxlayıb `sw.js`-də `CACHE_NAME` versiyasını artırın.
-* Brauzer DevTools Console-da bu yoxlamanı işlədin (module kimi import edən səhifədə):
-  `import("./prayer-qmi.js").then(m => m.loadQmiPrayerTimes("sumqayit", new Date("2027-01-01T12:00:00+04:00")).then(console.log))`
-* `source: "sumqayit_official"`, `mode: "exact_schedule"` və `timings.fajr === "06:38"` çıxırsa, düzəliş tam işləyir[cite: 1, 2].
