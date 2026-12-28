@@ -373,9 +373,6 @@
 "2027-12-29": { "imsak": "06:31", "fajr": "06:36", "sunrise": "08:03", "dhuhr": "12:43", "asr": "15:42", "sunset": "17:23", "maghrib": "17:39", "isha": "18:44", "midnight": "23:59", "hijri": "2 Şaban 1449" },
 "2027-12-30": { "imsak": "06:31", "fajr": "06:36", "sunrise": "08:03", "dhuhr": "12:43", "asr": "15:43", "sunset": "17:23", "maghrib": "17:39", "isha": "18:45", "midnight": "00:00", "hijri": "3 Şaban 1449" },
 "2027-12-31": { "imsak": "06:31", "fajr": "06:36", "sunrise": "08:03", "dhuhr": "12:43", "asr": "15:43", "sunset": "17:23", "maghrib": "17:39", "isha": "18:45", "midnight": "00:00", "hijri": "4 Şaban 1449" }
-
-
-    }
     },
     "sumqayit": {
       "label": "Sumqayıt",
