@@ -246,8 +246,8 @@
 
     let currentUser = null;
     let remoteSchedule = { baku: {}, sumqayit: {} };
-    let qmiCache = null;
-    let qmiCacheKey = "";
+    let scheduleCache = null;
+    let scheduleCacheKey = "";
     let isRendering = false;
 
     function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
@@ -255,8 +255,8 @@
 
     function normalizeRegion(raw) {
       const val = String(raw || "").trim().toLowerCase();
-      if (val === "baki" || val === "baku") return "baku";
-      if (val === "sumqayit") return "sumqayit";
+      if (val === "baki" || val === "baku" || val === "bakı") return "baku";
+      if (val === "sumqayit" || val === "sumqayıt") return "sumqayit";
       return "sumqayit";
     }
 
@@ -290,6 +290,14 @@
       const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || "").trim());
       return m ? Number(m[1]) * 60 + Number(m[2]) : null;
     };
+
+    function extractTimings(entry) {
+      if (!entry || typeof entry !== "object") return null;
+      const src = entry.timings && typeof entry.timings === "object" ? entry.timings : entry;
+      const hasAny = ["imsak", "fajr", "sunrise", "dhuhr", "asr", "sunset", "maghrib", "isha", "midnight"]
+        .some(k => typeof src[k] === "string" && src[k].trim());
+      return hasAny ? src : null;
+    }
 
     function showAdminMsg(t) {
       document.getElementById("adminErrMsg").classList.add("hidden");
@@ -384,34 +392,40 @@
     }
 
     async function getTodaySchedule(now, regKey) {
-      const key = `${regKey}:${getIsoDate(now)}`;
-      if (qmiCache && qmiCacheKey === key) return qmiCache;
+      const iso = getIsoDate(now);
+      const mmdd = getMonthDayKey(now);
+      const cacheKey = `${regKey}:${iso}`;
+      if (scheduleCache && scheduleCacheKey === cacheKey) return scheduleCache;
 
-      const qmi = await loadQmiPrayerTimes(regKey, now);
-      if (qmi?.ok && qmi.timings) {
-        qmiCache = {
-          label: qmi.label || REGION_LABELS[regKey],
-          hijri: qmi.hijri || "",
-          times: qmi.timings,
-          source: `QMİ (${qmi.source || "data/schedule.json"})`
-        };
-        qmiCacheKey = key;
-        return qmiCache;
+      try {
+        const qmi = await loadQmiPrayerTimes(regKey, iso);
+        const qmiTimes = extractTimings(qmi);
+        if (qmiTimes) {
+          scheduleCache = {
+            label: qmi.label || REGION_LABELS[regKey],
+            hijri: qmi.hijri || "",
+            times: qmiTimes,
+            source: `QMİ (${qmi.source || "data/schedule.json"})`
+          };
+          scheduleCacheKey = cacheKey;
+          return scheduleCache;
+        }
+      } catch {
+        // Fallback to Firebase/local cache
       }
 
-      const mmdd = getMonthDayKey(now);
-      const iso = getIsoDate(now);
       const regMap = remoteSchedule[regKey] || remoteSchedule.baku || {};
       const entry = regMap[iso] || regMap[mmdd] || null;
-      if (entry) {
-        qmiCache = {
+      const localTimes = extractTimings(entry);
+      if (localTimes) {
+        scheduleCache = {
           label: REGION_LABELS[regKey],
-          hijri: entry.hijri || "",
-          times: entry,
+          hijri: entry?.hijri || "",
+          times: localTimes,
           source: "Firebase/Yerli keş"
         };
-        qmiCacheKey = key;
-        return qmiCache;
+        scheduleCacheKey = cacheKey;
+        return scheduleCache;
       }
 
       return null;
@@ -510,7 +524,7 @@
 
     function selectRegion(regKey) {
       selectedRegion = normalizeRegion(regKey);
-      qmiCacheKey = "";
+      scheduleCacheKey = "";
       safeSet(REGION_PREF_KEY, selectedRegion);
       const regSelect = document.getElementById("editRegionSelect");
       if (regSelect) regSelect.value = selectedRegion;
@@ -525,7 +539,7 @@
     }
 
     async function reloadScheduleFromDb() {
-      qmiCacheKey = "";
+      scheduleCacheKey = "";
       try {
         const res = await fetch(`${DB_URL}/${SCHEDULE_PATH}.json?_t=${Date.now()}`, { cache: "no-store" });
         if (res.ok) {
@@ -561,7 +575,7 @@
           showAdminErrMsg(`Bazaya yazma xətası [${res.status}].`);
           return false;
         }
-        qmiCacheKey = "";
+        scheduleCacheKey = "";
         await reloadScheduleFromDb();
         return true;
       } catch {
