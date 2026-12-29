@@ -1,4 +1,4 @@
-const CACHE_NAME = "resulullah-v2026-12-29-4";
+const CACHE_NAME = "resulullah-v2026-12-29-5";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -16,7 +16,8 @@ self.addEventListener("install", (event) => {
     caches.open(CACHE_NAME).then(async (cache) => {
       for (const asset of CORE_ASSETS) {
         try {
-          const res = await fetch(asset, { cache: "no-store" });
+          const req = new Request(asset, { cache: "no-store" });
+          const res = await fetch(req);
           if (res.ok) {
             await cache.put(asset, res);
           }
@@ -45,22 +46,25 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // JSON, HTML və JS modulları üçün əvvəlcə şəbəkə, alınmasa keş
-  if (
+  const isDynamic =
     url.pathname.endsWith(".json") ||
     url.pathname.endsWith(".html") ||
-    url.pathname.endsWith(".js")
-  ) {
+    url.pathname.endsWith(".js");
+
+  if (isDynamic) {
     event.respondWith(
-      fetch(req, { cache: "no-store" })
+      fetch(new Request(req.url, { cache: "no-store" }))
         .then((res) => {
           if (res.ok) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+            caches.open(CACHE_NAME).then((c) => c.put(url.pathname, copy)).catch(() => {});
           }
           return res;
         })
-        .catch(() => caches.match(req))
+        .catch(async () => {
+          const cache = await caches.open(CACHE_NAME);
+          return (await cache.match(url.pathname)) || (await caches.match(req));
+        })
     );
     return;
   }
