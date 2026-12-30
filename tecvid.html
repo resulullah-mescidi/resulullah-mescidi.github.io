@@ -34,6 +34,7 @@
       display: flex; justify-content: space-between; align-items: center;
       gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
     }
+    .top-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .pill-btn, .mini-btn {
       display: inline-flex; align-items: center; gap: 6px;
       background: var(--card-2); color: var(--gold); border: 1px solid var(--border);
@@ -43,6 +44,11 @@
     .pill-btn { border-radius: 999px; }
     .pill-btn:hover, .mini-btn:hover, .mini-btn.active {
       background: rgba(235, 208, 162, 0.2); border-color: var(--gold);
+    }
+    .btn-danger-sm {
+      background: rgba(158, 59, 51, 0.22); color: #ffb4ac;
+      border: 1px solid rgba(255, 130, 118, 0.35); border-radius: 8px;
+      padding: 5px 10px; font-size: 0.82rem; cursor: pointer;
     }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 18px;
@@ -63,7 +69,7 @@
     }
     .progress-bar { height: 100%; background: var(--gold); width: 0%; transition: width 0.25s ease; }
     .toolbar { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-bottom: 14px; }
-    .input-field, select {
+    .input-field, select, textarea {
       width: 100%; background: #091812; color: var(--text); border: 1px solid var(--border);
       border-radius: 11px; padding: 10px 13px; font-size: 0.95rem; font-family: inherit;
     }
@@ -116,19 +122,112 @@
       gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+    .admin-grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+    .filter-bar { display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 8px; margin: 10px 0; }
+    .table-wrap { width: 100%; overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { color: var(--gold); font-size: 0.78rem; text-transform: uppercase; white-space: nowrap; }
     .ok { color: var(--ok); font-weight: 700; }
     .bad { color: var(--bad); font-weight: 700; }
     .hidden { display: none !important; }
     @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } .lesson-nav { max-height: 220px; } }
-    @media (max-width: 680px) { .toolbar, .opts, .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 680px) { .toolbar, .opts, .grid-2, .admin-grid-4, .filter-bar { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="top-bar">
       <a class="pill-btn" href="./index.html">← Əsas menyu</a>
-      <a class="pill-btn" href="./quran.html">📖 Qurani-Kərim</a>
+      <div class="top-actions">
+        <a class="pill-btn" href="./quran.html">📖 Qurani-Kərim</a>
+        <button type="button" class="pill-btn" id="adminToggleBtn" onclick="openTecvidAdmin()">🔒 İdarəçi</button>
+      </div>
     </div>
+
+    <section class="card hidden" id="adminAuthCard">
+      <div class="badge">✦ İdarəçi Girişi ✦</div>
+      <p class="subtitle" style="margin-bottom:10px;">Təcvid imtahan nəticələrinə baxmaq üçün idarəçi hesabı ilə daxil olun.</p>
+      <div class="grid-2" style="grid-template-columns: 1fr 1fr auto;">
+        <input type="email" id="adminEmailInput" class="input-field" value="rasulullah2014@gmail.com" autocomplete="username" />
+        <input type="password" id="adminPasswordInput" class="input-field" placeholder="Şifrə" autocomplete="current-password" />
+        <button type="button" class="mini-btn active" id="adminLoginBtn" onclick="signInTecvidAdmin()">Daxil ol</button>
+      </div>
+      <div id="adminAuthErr" class="bad hidden" style="margin-top:8px;"></div>
+    </section>
+
+    <section class="card hidden" id="adminPanelCard">
+      <div class="header-row">
+        <div>
+          <div class="badge">✦ Təcvid İdarəçi Paneli ✦</div>
+          <p class="subtitle" id="adminSyncStatus">Firebase RTDB ilə sinxronlaşdırılır...</p>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="mini-btn" onclick="loadTecvidAdminData()">🔄 Yenilə</button>
+          <button type="button" class="mini-btn" onclick="exportTecvidCsv()">📄 CSV</button>
+          <button type="button" class="mini-btn" onclick="exportTecvidJson()">📥 JSON</button>
+          <button type="button" class="btn-danger-sm" onclick="clearAllTecvidResults()">🗑️ Hamısını sil</button>
+          <button type="button" class="mini-btn" onclick="signOutTecvidAdmin()">Çıxış</button>
+        </div>
+      </div>
+
+      <div class="sub-box">
+        <div style="font-weight:700;color:var(--gold);margin-bottom:6px;">Nəticə kodu idxalı (Base64)</div>
+        <div class="grid-2">
+          <input type="text" id="importCodeInput" class="input-field" placeholder="İştirakçının Base64 nəticə kodunu yapışdırın..." />
+          <button type="button" class="mini-btn active" onclick="importTecvidResultCode()">Əlavə et</button>
+        </div>
+        <div id="importCodeStatus" class="subtitle" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="sub-box">
+        <div style="font-weight:700;color:var(--gold);margin-bottom:6px;">İmtahan hovuzuna yeni sual əlavə et</div>
+        <input type="text" id="newQText" class="input-field" placeholder="Sual mətni..." />
+        <div class="admin-grid-4">
+          <input type="text" id="newQOpt0" class="input-field" placeholder="Variant 1 (doğru olması vacib deyil)" />
+          <input type="text" id="newQOpt1" class="input-field" placeholder="Variant 2" />
+          <input type="text" id="newQOpt2" class="input-field" placeholder="Variant 3" />
+          <input type="text" id="newQOpt3" class="input-field" placeholder="Variant 4" />
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <select id="newQAns">
+            <option value="0">Doğru cavab: Variant 1</option>
+            <option value="1">Doğru cavab: Variant 2</option>
+            <option value="2">Doğru cavab: Variant 3</option>
+            <option value="3">Doğru cavab: Variant 4</option>
+          </select>
+          <button type="button" class="mini-btn active" onclick="addCustomExamQuestion()">➕ Sualı əlavə et</button>
+        </div>
+        <div id="customQStatus" class="subtitle" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="search" id="adminSearchName" class="input-field" placeholder="İştirakçı adına görə axtar..." oninput="renderAdminSubmissionsTable()" />
+        <select id="adminStatusFilter" onchange="renderAdminSubmissionsTable()">
+          <option value="all">Bütün nəticələr</option>
+          <option value="timedOut">Yalnız vaxtı bitənlər</option>
+          <option value="completed">Vaxtında təhvil verilənlər</option>
+        </select>
+        <button type="button" class="mini-btn" onclick="resetAdminFilters()">Təmizlə</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Ad və soyad</th>
+              <th>Bal</th>
+              <th>Vaxt</th>
+              <th>Tarix</th>
+              <th>Xülasə</th>
+              <th>Əməliyyat</th>
+            </tr>
+          </thead>
+          <tbody id="adminSubmissionsBody"></tbody>
+        </table>
+      </div>
+    </section>
 
     <section class="card">
       <div class="header-row">
@@ -191,6 +290,13 @@
   </div>
 
   <script>
+    const FIREBASE_API_KEY = "AIzaSyALW0hM-ObvvcWdfTELDHusDWwbjX9t5bA";
+    const DB_URL = "https://resulullah-mescidi-default-rtdb.firebaseio.com";
+    const QUICK_ADMIN_EMAIL = "rasulullah2014@gmail.com";
+    const STORAGE_AUTH_KEY = "resulullah_mescidi_auth_session_v1";
+    const TECVID_EXAMS_PATH = "tecvidExams";
+    const TECVID_CONFIG_PATH = "tecvidConfig";
+
     const STORAGE_KEYS = {
       doneLessons: "resulullah_bt_done_lessons_v1",
       submissions: "resulullah_bt_submissions_v1",
@@ -276,11 +382,346 @@
     let remainingSeconds = EXAM_DURATION_SECONDS;
     let timerInterval = null;
     let pendingCodeConfirmed = false;
+    let adminSession = loadAdminSession();
+    let latestAdminSubmissions = [];
 
     const readJson = (k, fb) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fb; } catch { return fb; } };
     const writeJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
     const normName = (s) => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
     const esc = (s) => String(s || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+    const sanitizeKey = (s) => String(s || "").replace(/[.#$[\]/]/g, "_").replace(/\s+/g, "_");
+
+    function loadAdminSession() {
+      try {
+        const raw = sessionStorage.getItem(STORAGE_AUTH_KEY);
+        if (!raw) return null;
+        const p = JSON.parse(raw);
+        if (!p?.idToken || !p?.expiresAt || Date.now() >= Number(p.expiresAt)) return null;
+        return p;
+      } catch { return null; }
+    }
+
+    function saveAdminSession(authResp) {
+      const expiresInSec = Number(authResp.expiresIn) || 3600;
+      const session = {
+        idToken: authResp.idToken,
+        refreshToken: authResp.refreshToken || "",
+        email: String(authResp.email || "").trim().toLowerCase(),
+        expiresAt: Date.now() + Math.max(60, expiresInSec - 30) * 1000
+      };
+      adminSession = session;
+      sessionStorage.setItem(STORAGE_AUTH_KEY, JSON.stringify(session));
+    }
+
+    function clearAdminSession() {
+      adminSession = null;
+      sessionStorage.removeItem(STORAGE_AUTH_KEY);
+    }
+
+    function hasActiveAdminSession() {
+      return Boolean(
+        adminSession && adminSession.idToken &&
+        Date.now() < Number(adminSession.expiresAt) &&
+        String(adminSession.email || "").toLowerCase() === QUICK_ADMIN_EMAIL.toLowerCase()
+      );
+    }
+
+    async function refreshAdminTokenIfNeeded() {
+      if (hasActiveAdminSession()) return adminSession.idToken;
+      if (adminSession?.refreshToken && FIREBASE_API_KEY) {
+        try {
+          const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ grant_type: "refresh_token", refresh_token: adminSession.refreshToken })
+          });
+          if (res.ok) {
+            const d = await res.json();
+            if (d.id_token) {
+              saveAdminSession({
+                idToken: d.id_token,
+                refreshToken: d.refresh_token || adminSession.refreshToken,
+                expiresIn: d.expires_in,
+                email: adminSession.email || QUICK_ADMIN_EMAIL
+              });
+              return d.id_token;
+            }
+          }
+        } catch {}
+      }
+      clearAdminSession();
+      return null;
+    }
+
+    async function signInTecvidAdmin() {
+      const email = (document.getElementById("adminEmailInput").value || QUICK_ADMIN_EMAIL).trim().toLowerCase();
+      const password = document.getElementById("adminPasswordInput").value || "";
+      const errEl = document.getElementById("adminAuthErr");
+      const btn = document.getElementById("adminLoginBtn");
+      errEl.classList.add("hidden");
+      if (!password) {
+        errEl.textContent = "Şifrəni daxil edin.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      btn.disabled = true;
+      try {
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, returnSecureToken: true })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.idToken) throw new Error(data?.error?.message || "AUTH_FAILED");
+        if (String(data.email || "").toLowerCase() !== QUICK_ADMIN_EMAIL.toLowerCase()) {
+          clearAdminSession();
+          throw new Error("NOT_ADMIN_EMAIL");
+        }
+        saveAdminSession(data);
+        document.getElementById("adminPasswordInput").value = "";
+        document.getElementById("adminAuthCard").classList.add("hidden");
+        document.getElementById("adminPanelCard").classList.remove("hidden");
+        document.getElementById("adminToggleBtn").textContent = "🔓 İdarəçi açıqdır";
+        await loadTecvidAdminData();
+      } catch (e) {
+        errEl.textContent = `Giriş alınmadı: ${e?.message || "xəta"}`;
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function signOutTecvidAdmin() {
+      clearAdminSession();
+      document.getElementById("adminPanelCard").classList.add("hidden");
+      document.getElementById("adminAuthCard").classList.add("hidden");
+      document.getElementById("adminToggleBtn").textContent = "🔒 İdarəçi";
+    }
+
+    async function openTecvidAdmin() {
+      const panel = document.getElementById("adminPanelCard");
+      const auth = document.getElementById("adminAuthCard");
+      if (!panel.classList.contains("hidden")) {
+        panel.classList.add("hidden");
+        return;
+      }
+      const token = await refreshAdminTokenIfNeeded();
+      if (token && hasActiveAdminSession()) {
+        auth.classList.add("hidden");
+        panel.classList.remove("hidden");
+        document.getElementById("adminToggleBtn").textContent = "🔓 İdarəçi açıqdır";
+        await loadTecvidAdminData();
+        panel.scrollIntoView({ behavior: "smooth" });
+      } else {
+        panel.classList.add("hidden");
+        auth.classList.remove("hidden");
+        document.getElementById("adminAuthErr").classList.add("hidden");
+      }
+    }
+
+    async function syncCustomQuestionsFromRemote() {
+      try {
+        const res = await fetch(`${DB_URL}/${TECVID_CONFIG_PATH}/customQuestions.json`, { cache: "no-store" });
+        if (!res.ok) return;
+        const remote = await res.json();
+        if (Array.isArray(remote) && remote.length) {
+          writeJson(STORAGE_KEYS.customQuestions, remote);
+        }
+      } catch {}
+    }
+
+    async function addCustomExamQuestion() {
+      const q = (document.getElementById("newQText").value || "").trim();
+      const opts = [0, 1, 2, 3].map(i => (document.getElementById(`newQOpt${i}`).value || "").trim());
+      const ans = Number(document.getElementById("newQAns").value) || 0;
+      const status = document.getElementById("customQStatus");
+      if (!q || opts.some(o => !o)) {
+        status.innerHTML = `<span class="bad">✕ Sual və bütün 4 variant doldurulmalıdır.</span>`;
+        return;
+      }
+      const custom = readJson(STORAGE_KEYS.customQuestions, []);
+      custom.push({ id: `cq_${Date.now()}`, q, opts, ans });
+      writeJson(STORAGE_KEYS.customQuestions, custom);
+
+      const token = await refreshAdminTokenIfNeeded();
+      if (token) {
+        try {
+          await fetch(`${DB_URL}/${TECVID_CONFIG_PATH}/customQuestions.json?auth=${encodeURIComponent(token)}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(custom)
+          });
+          status.innerHTML = `<span class="ok">✓ Sual əlavə edildi və RTDB-də saxlanıldı (cəmi əlavə: ${custom.length}).</span>`;
+        } catch {
+          status.innerHTML = `<span class="ok">✓ Sual lokalda saxlanıldı (RTDB sinxronunu yoxlayın).</span>`;
+        }
+      }
+      document.getElementById("newQText").value = "";
+      [0, 1, 2, 3].forEach(i => { document.getElementById(`newQOpt${i}`).value = ""; });
+    }
+
+    async function loadTecvidAdminData() {
+      const statusEl = document.getElementById("adminSyncStatus");
+      const token = await refreshAdminTokenIfNeeded();
+      let list = [];
+      if (token) {
+        try {
+          const res = await fetch(`${DB_URL}/${TECVID_EXAMS_PATH}.json?auth=${encodeURIComponent(token)}`, { cache: "no-store" });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && typeof data === "object") {
+              list = Object.entries(data).map(([k, v]) => ({ ...v, _key: k }));
+            }
+            statusEl.textContent = `Firebase RTDB aktivdir (${list.length} qeyd)`;
+          } else {
+            throw new Error(`HTTP ${res.status}`);
+          }
+        } catch (err) {
+          list = readJson(STORAGE_KEYS.submissions, []).map((s, idx) => ({ ...s, _key: sanitizeKey(s.id || `local_${idx}`) }));
+          statusEl.textContent = `RTDB oxunmadı (${err.message}) — lokal ehtiyat siyahı göstərilir`;
+        }
+      } else {
+        list = readJson(STORAGE_KEYS.submissions, []).map((s, idx) => ({ ...s, _key: sanitizeKey(s.id || `local_${idx}`) }));
+        statusEl.textContent = "Lokal siyahı göstərilir";
+      }
+
+      latestAdminSubmissions = list.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+      renderAdminSubmissionsTable();
+    }
+
+    function resetAdminFilters() {
+      document.getElementById("adminSearchName").value = "";
+      document.getElementById("adminStatusFilter").value = "all";
+      renderAdminSubmissionsTable();
+    }
+
+    function renderAdminSubmissionsTable() {
+      const q = normName(document.getElementById("adminSearchName")?.value || "");
+      const mode = document.getElementById("adminStatusFilter")?.value || "all";
+      const rows = latestAdminSubmissions.filter(item => {
+        const matchName = !q || normName(item.student).includes(q);
+        const matchMode = mode === "all" || (mode === "timedOut" ? Boolean(item.timedOut) : !item.timedOut);
+        return matchName && matchMode;
+      });
+      const tbody = document.getElementById("adminSubmissionsBody");
+      if (!tbody) return;
+      tbody.innerHTML = rows.length
+        ? rows.map((r, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${esc(r.student || "")} ${r.timedOut ? '<span class="tag">Vaxt bitdi</span>' : ""}</td>
+            <td><strong>${esc(r.correct ?? 0)}/${esc(r.total ?? 14)}</strong> (${esc(r.score ?? 0)}%)</td>
+            <td>${esc(r.durationUsed || "—")}</td>
+            <td>${esc(r.time || "—")}</td>
+            <td style="max-width:260px;word-break:break-word;font-size:0.82rem;">${esc(r.summary || "")}</td>
+            <td><button type="button" class="btn-danger-sm" onclick="deleteTecvidSubmission('${esc(r._key)}')">Sil</button></td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="7" class="subtitle">Nəticə yoxdur.</td></tr>`;
+    }
+
+    async function deleteTecvidSubmission(key) {
+      if (!key || !confirm("Bu imtahan nəticəsi silinsin?")) return;
+      const token = await refreshAdminTokenIfNeeded();
+      if (token) {
+        try {
+          await fetch(`${DB_URL}/${TECVID_EXAMS_PATH}/${encodeURIComponent(key)}.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" });
+        } catch {}
+      }
+      const subs = readJson(STORAGE_KEYS.submissions, []).filter(s => sanitizeKey(s.id) !== key);
+      writeJson(STORAGE_KEYS.submissions, subs);
+      await loadTecvidAdminData();
+    }
+
+    async function clearAllTecvidResults() {
+      if (!confirm("Bütün təcvid imtahan nəticələri silinsin?")) return;
+      const token = await refreshAdminTokenIfNeeded();
+      if (token) {
+        try {
+          await fetch(`${DB_URL}/${TECVID_EXAMS_PATH}.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" });
+        } catch {}
+      }
+      writeJson(STORAGE_KEYS.submissions, []);
+      writeJson(STORAGE_KEYS.participants, []);
+      await loadTecvidAdminData();
+    }
+
+    function exportTecvidJson() {
+      const blob = new Blob([JSON.stringify(latestAdminSubmissions, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "tecvid-imtahan-neticeleri.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportTecvidCsv() {
+      const headers = ["Ad ve Soyad", "Dogru", "Cemi", "Faiz", "Vaxt", "Tarix", "Vaxt bitdi", "Xulase"];
+      const lines = [
+        headers.join(","),
+        ...latestAdminSubmissions.map(r => [
+          r.student || "", r.correct ?? 0, r.total ?? 14, r.score ?? 0,
+          r.durationUsed || "", r.time || "", r.timedOut ? "Beli" : "Xeyr", r.summary || ""
+        ].map(v => `"${String(v).replaceAll('"', '""')}"`).join(","))
+      ];
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "tecvid-imtahan-neticeleri.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function importTecvidResultCode() {
+      const input = document.getElementById("importCodeInput");
+      const st = document.getElementById("importCodeStatus");
+      const raw = (input?.value || "").trim().replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/");
+      if (!raw) {
+        st.innerHTML = `<span class="bad">✕ Kodu yapışdırın.</span>`;
+        return;
+      }
+      try {
+        const padded = raw + "=".repeat((4 - (raw.length % 4)) % 4);
+        const bin = atob(padded);
+        const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+        const parsed = JSON.parse(new TextDecoder("utf-8").decode(bytes));
+        if (!parsed?.student || typeof parsed.correct !== "number" || typeof parsed.total !== "number") {
+          throw new Error("INVALID_PAYLOAD");
+        }
+        const record = {
+          id: String(parsed.id || Date.now()),
+          time: String(parsed.time || new Date().toLocaleString("az-AZ")),
+          student: String(parsed.student).trim(),
+          student_norm: normName(parsed.student),
+          correct: parsed.correct,
+          total: parsed.total,
+          score: Number(parsed.score ?? Math.round((parsed.correct / parsed.total) * 100)),
+          durationUsed: String(parsed.durationUsed || "—"),
+          timedOut: Boolean(parsed.timedOut),
+          summary: String(parsed.summary || ""),
+          createdAt: Number(parsed.id) || Date.now()
+        };
+        const key = sanitizeKey(`${normName(record.student)}_${record.id}`);
+        const token = await refreshAdminTokenIfNeeded();
+        if (token) {
+          await fetch(`${DB_URL}/${TECVID_EXAMS_PATH}/${encodeURIComponent(key)}.json?auth=${encodeURIComponent(token)}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(record)
+          });
+        }
+        const subs = readJson(STORAGE_KEYS.submissions, []);
+        subs.unshift(record);
+        writeJson(STORAGE_KEYS.submissions, subs);
+        input.value = "";
+        st.innerHTML = `<span class="ok">✓ Əlavə edildi: ${esc(record.student)} (${record.correct}/${record.total}).</span>`;
+        await loadTecvidAdminData();
+      } catch {
+        st.innerHTML = `<span class="bad">✕ Kod düzgün deyil və ya RTDB yazısı alınmadı.</span>`;
+      }
+    }
 
     function formatTime(sec) {
       const m = String(Math.floor(sec / 60)).padStart(2, "0");
@@ -443,19 +884,13 @@
       if (!code) return;
 
       const finishCopy = () => {
-        if (chk) {
-          chk.disabled = false;
-          chk.checked = true;
-        }
+        if (chk) { chk.disabled = false; chk.checked = true; }
         pendingCodeConfirmed = true;
         if (st) st.innerHTML = `<span class="ok">✓ Kod kopyalandı və təsdiqləndi. İndi müəllimə/adminə göndərə bilərsiniz.</span>`;
       };
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(finishCopy).catch(() => {
-          fallbackCopy(code, st);
-          finishCopy();
-        });
+        navigator.clipboard.writeText(code).then(finishCopy).catch(() => { fallbackCopy(code, st); finishCopy(); });
       } else {
         fallbackCopy(code, st);
         finishCopy();
@@ -482,7 +917,7 @@
       if (notice) notice.classList.add("hidden");
     };
 
-    function submitExam(timedOut = false) {
+    async function submitExam(timedOut = false) {
       if (!currentStudent || !currentTicket.length) return;
       if (!timedOut && Object.keys(examSelections).length < currentTicket.length) {
         alert("Zəhmət olmasa, biletinizdəki bütün sualları cavablandırın.");
@@ -505,9 +940,11 @@
         writeJson(STORAGE_KEYS.participants, participants);
       }
 
+      const nowTs = Date.now();
       const payload = {
-        id: String(Date.now()),
-        time: new Date().toLocaleString("az-AZ"),
+        id: String(nowTs),
+        createdAt: nowTs,
+        time: new Date(nowTs).toLocaleString("az-AZ"),
         student: currentStudent.name,
         student_norm: currentStudent.norm,
         correct,
@@ -521,6 +958,17 @@
       const subs = readJson(STORAGE_KEYS.submissions, []);
       subs.unshift(payload);
       writeJson(STORAGE_KEYS.submissions, subs);
+
+      let syncedToDb = false;
+      try {
+        const entryKey = sanitizeKey(`${currentStudent.norm}_${nowTs}`);
+        const res = await fetch(`${DB_URL}/${TECVID_EXAMS_PATH}/${encodeURIComponent(entryKey)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        syncedToDb = res.ok;
+      } catch {}
 
       const bytes = new TextEncoder().encode(JSON.stringify(payload));
       let bin = "";
@@ -542,9 +990,10 @@
       notice.innerHTML = `
         <div style="font-weight:700;margin-bottom:6px;">
           ${timedOut ? "İmtahan vaxtı bitdi və cavablarınız avtomatik təhvil verildi." : "Cavablarınız qeydə alındı."}
+          ${syncedToDb ? ' <span class="ok">(Bazaya göndərildi)</span>' : ""}
         </div>
         <div class="subtitle" style="color:var(--text);margin-bottom:8px;">
-          <strong>Məcburi addım:</strong> Aşağıdakı nəticə kodunu kopyalayıb rəhbərliyə/adminə göndərin. Adınız və nəticəniz yalnız bu kod əsasında admin paneldə qeydə alınacaq.
+          <strong>Ehtiyat addım:</strong> Aşağıdakı nəticə kodunu kopyalayıb rəhbərliyə/adminə göndərin (baza yazısı alınmasa, bu kodla əlavə ediləcək).
         </div>
         <input id="resultCodeBox" class="input-field" type="text" readonly value="${esc(encodedResult)}" onclick="this.select()" />
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -559,8 +1008,14 @@
       `;
     }
 
-    updateProgress();
-    renderNav();
+    (async function initTecvid() {
+      updateProgress();
+      renderNav();
+      await syncCustomQuestionsFromRemote();
+      if (hasActiveAdminSession()) {
+        document.getElementById("adminToggleBtn").textContent = "🔓 İdarəçi açıqdır";
+      }
+    })();
   </script>
   <script src="./sw-register.js"></script>
 </body>
