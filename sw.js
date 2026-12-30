@@ -1,9 +1,10 @@
-const CACHE_NAME = "resulullah-v2026-12-29-5";
+const CACHE_NAME = "resulullah-v2026-12-30-1";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./namaz-teqvim.html",
   "./teqvim.html",
+  "./maarif.html",
   "./prayer-qmi.js",
   "./sw-register.js",
   "./manifest.json",
@@ -19,24 +20,23 @@ self.addEventListener("install", (event) => {
           const req = new Request(asset, { cache: "no-store" });
           const res = await fetch(req);
           if (res.ok) {
-            await cache.put(asset, res);
+            await cache.put(req, res);
           }
         } catch {
           // Çatmayan fayl quraşdırmanı dayandırmasın
         }
       }
+      await self.skipWaiting();
     })
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
@@ -57,13 +57,13 @@ self.addEventListener("fetch", (event) => {
         .then((res) => {
           if (res.ok) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(url.pathname, copy)).catch(() => {});
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
           }
           return res;
         })
         .catch(async () => {
           const cache = await caches.open(CACHE_NAME);
-          return (await cache.match(url.pathname)) || (await caches.match(req));
+          return (await cache.match(req)) || (await cache.match(url.pathname));
         })
     );
     return;
