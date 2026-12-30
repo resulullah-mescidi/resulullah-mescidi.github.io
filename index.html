@@ -140,37 +140,37 @@
     }
     .verse-head {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      flex-wrap: wrap; margin-bottom: 8px;
+      flex-wrap: wrap; margin-bottom: 6px;
     }
     .verse-tag {
-      font-size: 0.8rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+      font-size: 0.78rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
       color: var(--gold-soft);
     }
-    .verse-ref { font-size: 0.86rem; color: var(--gold); font-weight: 700; }
+    .verse-ref { font-size: 0.84rem; color: var(--gold); font-weight: 700; }
     .verse-summary {
-      font-size: 1rem; color: #fff8ea; line-height: 1.65; margin-bottom: 10px;
+      font-size: 0.97rem; color: #fff8ea; line-height: 1.55; margin-bottom: 8px;
     }
     .verse-continue {
       width: 100%; text-align: left; background: rgba(235, 208, 162, 0.12);
-      border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
-      color: var(--gold); font-weight: 700; font-size: 0.9rem; cursor: pointer;
+      border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px;
+      color: var(--gold); font-weight: 700; font-size: 0.88rem; cursor: pointer;
       display: flex; justify-content: space-between; align-items: center;
     }
     .verse-continue:hover { background: rgba(235, 208, 162, 0.2); border-color: var(--border-strong); }
     .verse-detail {
       margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
-      color: var(--muted); font-size: 0.92rem;
+      color: var(--muted); font-size: 0.9rem;
     }
     .verse-detail a { color: var(--accent); font-weight: 700; text-decoration: none; }
     .jummah-banner {
       background: linear-gradient(135deg, rgba(235, 208, 162, 0.16), var(--glass-strong));
-      border: 1px solid var(--border); border-radius: 18px; padding: 15px 16px; text-align: center;
+      border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; text-align: center;
     }
-    .jummah-badge { font-size: 0.82rem; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-soft); margin-bottom: 4px; }
-    .jummah-title { font-size: 1.15rem; font-weight: 700; color: var(--gold); margin-bottom: 4px; }
-    .jummah-text { font-size: 0.95rem; color: var(--text); }
+    .jummah-badge { font-size: 0.76rem; letter-spacing: 1.6px; text-transform: uppercase; color: var(--gold-soft); margin-bottom: 3px; }
+    .jummah-title { font-size: 1.06rem; font-weight: 700; color: var(--gold); margin-bottom: 2px; }
+    .jummah-text { font-size: 0.9rem; color: var(--text); }
     .occasion-banner {
-      display: block; text-decoration: none; border-radius: 18px; padding: 15px 16px; text-align: center;
+      display: block; text-decoration: none; border-radius: 16px; padding: 12px 14px; text-align: center;
     }
     .occasion-banner.eid {
       background: linear-gradient(135deg, rgba(255, 216, 117, 0.22), var(--glass-strong));
@@ -181,8 +181,8 @@
       border: 1px solid var(--border-strong); color: #ece0cb;
     }
     .occasion-cta {
-      display: inline-flex; align-items: center; gap: 6px; margin-top: 9px;
-      padding: 5px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 7px;
+      padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
       color: var(--gold); background: rgba(235, 208, 162, 0.16); border: 1px solid var(--border-strong);
     }
     .site-footer {
@@ -303,6 +303,41 @@
       </div>
     </header>
 
+    <a id="occasionBanner" class="occasion-banner eid hidden" href="./teqvim.html" role="link" aria-live="polite">
+      <div class="jummah-badge" id="occasionBadge">✦ Xüsusi Gün ✦</div>
+      <div class="jummah-title" id="occasionTitle"></div>
+      <p class="jummah-text" id="occasionText"></p>
+      <span class="occasion-cta" id="occasionCta">Təqvimdə aç ›</span>
+    </a>
+
+    <div id="jummahGreetingBanner" class="jummah-banner hidden">
+      <div class="jummah-badge">✦ Mübarək Cümə Günü ✦</div>
+      <div class="jummah-title">Cüməniz mübarək olsun!</div>
+      <p class="jummah-text">Uca Allah ibadətlərinizi, dualarınızı və xeyirli əməllərinizi qəbul etsin, ailənizə bərəkət, qəlblərinizə aramlıq versin.</p>
+    </div>
+
+    <section class="glass" aria-label="Günün ayəsi">
+      <div class="verse-head">
+        <span class="verse-tag">✦ Günün ayəsi</span>
+        <span class="verse-ref" id="verseRef">Bəqərə surəsi, 17-ci ayə</span>
+      </div>
+      <p class="verse-summary" id="verseSummary">
+        Haqq yolun nurunu görməzdən gələnlərin vəziyyəti qaranlıqda od yandırıb ətrafı işıqlandırarkən nurun əlindən alınması məsəlinə bənzədilir.
+      </p>
+      <button type="button" class="verse-continue" id="verseToggleBtn" onclick="toggleVerseContinuation()">
+        <span>Ayənin davamını oxu</span>
+        <span id="verseArrow">▾</span>
+      </button>
+      <div class="verse-detail hidden" id="verseContinuationBox">
+        <p id="verseDetailText">
+          Davamında ayə (Bəqərə, 17–18) xəbərdar edir ki, işıq zülmətə çevrildikdə onlar artıq nə görür, nə eşidir, nə də haqq yola qayıda bilirlər.
+        </p>
+        <p style="margin-top:8px;">
+          <a id="verseLink" href="./quran.html?sura=2&aye=17">Tam mətni və təfsiri Quran bölməsində aç ›</a>
+        </p>
+      </div>
+    </section>
+
     <section class="cal-strip" aria-label="Miladi və Hicri təqvim">
       <a class="cal-box" href="./teqvim.html">
         <div class="cal-label">📅 Miladi təqvim</div>
@@ -336,41 +371,6 @@
       <a class="sec-pill" href="./teqvim.html">🌙 Hicri təqvim</a>
       <a class="sec-pill" href="./elanlar.html#emeller">✨ Günün əməlləri</a>
     </nav>
-
-    <section class="glass" aria-label="Günün ayəsi">
-      <div class="verse-head">
-        <span class="verse-tag">✦ Günün ayəsi</span>
-        <span class="verse-ref" id="verseRef">Bəqərə surəsi, 17-ci ayə</span>
-      </div>
-      <p class="verse-summary" id="verseSummary">
-        Haqq yolun nurunu görməzdən gələnlərin vəziyyəti qaranlıqda od yandırıb ətrafı işıqlandırarkən nurun əlindən alınması məsəlinə bənzədilir.
-      </p>
-      <button type="button" class="verse-continue" id="verseToggleBtn" onclick="toggleVerseContinuation()">
-        <span>Ayənin davamını oxu</span>
-        <span id="verseArrow">▾</span>
-      </button>
-      <div class="verse-detail hidden" id="verseContinuationBox">
-        <p id="verseDetailText">
-          Davamında ayə (Bəqərə, 17–18) xəbərdar edir ki, işıq zülmətə çevrildikdə onlar artıq nə görür, nə eşidir, nə də haqq yola qayıda bilirlər.
-        </p>
-        <p style="margin-top:8px;">
-          <a id="verseLink" href="./quran.html?sura=2&aye=17">Tam mətni və təfsiri Quran bölməsində aç ›</a>
-        </p>
-      </div>
-    </section>
-
-    <a id="occasionBanner" class="occasion-banner eid hidden" href="./teqvim.html" role="link" aria-live="polite">
-      <div class="jummah-badge" id="occasionBadge">✦ Xüsusi Gün ✦</div>
-      <div class="jummah-title" id="occasionTitle"></div>
-      <p class="jummah-text" id="occasionText"></p>
-      <span class="occasion-cta" id="occasionCta">Təqvimdə aç ›</span>
-    </a>
-
-    <div id="jummahGreetingBanner" class="jummah-banner hidden">
-      <div class="jummah-badge">✦ Mübarək Cümə Günü ✦</div>
-      <div class="jummah-title">Cüməniz mübarək olsun!</div>
-      <p class="jummah-text">Uca Allah ibadətlərinizi, dualarınızı və xeyirli əməllərinizi qəbul etsin, ailənizə bərəkət, qəlblərinizə aramlıq versin.</p>
-    </div>
 
     <footer class="glass site-footer" aria-label="Sayt məlumatları">
       <div class="footer-row">
