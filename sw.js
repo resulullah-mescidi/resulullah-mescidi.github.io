@@ -1,4 +1,4 @@
-const CACHE_NAME = "resulullah-v2026-12-30-1";
+const CACHE_NAME = "resulullah-v2026-12-30-2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
