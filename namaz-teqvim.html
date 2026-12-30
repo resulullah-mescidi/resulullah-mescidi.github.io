@@ -44,6 +44,34 @@
     }
     .back-link:hover, .admin-btn:hover { background: rgba(235, 208, 162, 0.25); border-color: var(--gold); }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px 18px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); margin-bottom: 18px; }
+    .ann-banner {
+      background: linear-gradient(135deg, rgba(235, 208, 162, 0.16), rgba(22, 51, 40, 0.95));
+      border: 1px solid var(--gold-soft);
+      border-radius: 16px;
+      padding: 15px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .ann-banner.urgent {
+      border-color: var(--warn);
+      background: linear-gradient(135deg, rgba(247, 199, 115, 0.2), rgba(38, 30, 14, 0.92));
+    }
+    .ann-title { font-weight: 700; color: var(--gold); font-size: 1.05rem; margin-bottom: 4px; }
+    .ann-body { color: var(--text); font-size: 0.95rem; }
+    .ann-close {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 4px 9px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+    .ann-close:hover { color: var(--gold); border-color: var(--gold); }
     h1 { text-align: center; font-size: 1.65rem; color: var(--gold); margin-bottom: 6px; }
     h2 { font-size: 1.25rem; color: var(--gold); margin-bottom: 12px; }
     .subtitle { text-align: center; color: var(--muted); font-size: 0.98rem; margin-bottom: 16px; }
@@ -101,6 +129,14 @@
         <a class="back-link" href="./teqvim.html">📅 Təqvim</a>
       </div>
       <button class="admin-btn" id="topAdminBtn" type="button" onclick="toggleAdminBox()">🔒 İdarəçi</button>
+    </div>
+
+    <div id="announcementBanner" class="ann-banner hidden" role="status" aria-live="polite">
+      <div>
+        <div class="ann-title" id="annTitle"></div>
+        <div class="ann-body" id="annBody"></div>
+      </div>
+      <button type="button" class="ann-close" onclick="dismissAnnouncementBanner()">Bağla</button>
     </div>
 
     <section class="card">
@@ -230,6 +266,8 @@
     const AUTO_AZAN_KEY = "resulullah_auto_azan_v1";
     const LOCAL_SCHEDULE_KEY = "resulullah_monthly_schedule_v1";
     const LAST_AZAN_KEY = "resulullah_last_azan_stamp_v1";
+    const LAST_ANN_KEY = "resulullah_last_ann_notify_v1";
+    const DISMISSED_ANN_KEY = "resulullah_dismissed_ann_v1";
 
     const REGIONS = ["baku", "sumqayit"];
     const REGION_LABELS = { baku: "Bakı", sumqayit: "Sumqayıt" };
@@ -249,6 +287,7 @@
     let scheduleCache = null;
     let scheduleCacheKey = "";
     let isRendering = false;
+    let lastAnnCheckIso = "";
 
     function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
     function safeSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
@@ -290,6 +329,74 @@
       const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || "").trim());
       return m ? Number(m[1]) * 60 + Number(m[2]) : null;
     };
+
+    function dismissAnnouncementBanner() {
+      const banner = document.getElementById("announcementBanner");
+      if (banner) banner.classList.add("hidden");
+      if (lastAnnCheckIso) safeSet(DISMISSED_ANN_KEY, lastAnnCheckIso);
+    }
+
+    async function maybeNotifyAnnouncement(item, todayIso) {
+      if (!autoAzanAlert) return;
+      if (typeof window.Notification === "undefined") return;
+      const stamp = `${todayIso}:${item.id || item.title}`;
+      if (safeGet(LAST_ANN_KEY) === stamp) return;
+
+      try {
+        let perm = Notification.permission;
+        if (perm === "default") {
+          perm = await Notification.requestPermission();
+        }
+        if (perm === "granted") {
+          new Notification(item.title || "Əlamətdar gün / Elan", {
+            body: item.body || "",
+            tag: stamp
+          });
+          safeSet(LAST_ANN_KEY, stamp);
+        }
+      } catch {
+        // Bildiriş icazəsi və ya mühiti dəstəklənmədikdə səssiz keç
+      }
+    }
+
+    async function checkAnnouncements(now) {
+      const todayIso = getIsoDate(now);
+      if (lastAnnCheckIso === todayIso) return;
+      lastAnnCheckIso = todayIso;
+
+      const mmdd = getMonthDayKey(now);
+      const weekday = now.getDay();
+
+      try {
+        const res = await fetch(`./data/announcements.json?_t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const list = await res.json();
+        if (!Array.isArray(list)) return;
+
+        const match = list.find(item => {
+          if (!item || typeof item !== "object") return false;
+          if (item.date === todayIso) return true;
+          if (item.repeat === "weekly" && Number(item.weekday) === weekday) return true;
+          if (item.repeat === "annual" && item.mmdd === mmdd) return true;
+          return false;
+        });
+
+        const banner = document.getElementById("announcementBanner");
+        if (!match || !banner) return;
+
+        const dismissedFor = safeGet(DISMISSED_ANN_KEY);
+        if (dismissedFor !== todayIso) {
+          document.getElementById("annTitle").textContent = match.title || "Əlamətdar gün / Elan";
+          document.getElementById("annBody").textContent = match.body || "";
+          banner.classList.toggle("urgent", Boolean(match.urgent));
+          banner.classList.remove("hidden");
+        }
+
+        await maybeNotifyAnnouncement(match, todayIso);
+      } catch {
+        // announcements.json yoxdursa və ya əlçatan deyilsə səssiz keç
+      }
+    }
 
     function extractTimings(entry) {
       if (!entry || typeof entry !== "object") return null;
@@ -439,6 +546,8 @@
         const currentHM = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
         const weekday = AZ_WEEKDAYS[now.getDay()] || "";
 
+        await checkAnnouncements(now);
+
         const resolved = await getTodaySchedule(now, selectedRegion);
         const hijriPart = resolved?.hijri ? ` • ${resolved.hijri}` : "";
 
@@ -542,6 +651,7 @@
     async function reloadScheduleFromDb() {
       scheduleCache = null;
       scheduleCacheKey = "";
+      lastAnnCheckIso = "";
       try {
         const res = await fetch(`${DB_URL}/${SCHEDULE_PATH}.json?_t=${Date.now()}`, { cache: "no-store" });
         if (res.ok) {
@@ -724,7 +834,8 @@
     Object.assign(window, {
       selectRegion, reloadScheduleFromDb, toggleAsrIsha, changeAzanStyle, toggleAzanPlaybackMode,
       toggleAzanAudio, toggleAutoAzanAlert, toggleAdminBox, loginAdmin, logoutAdmin,
-      loadDayIntoEditor, saveSingleDayTime, exportScheduleJson, importBulkScheduleJson
+      loadDayIntoEditor, saveSingleDayTime, exportScheduleJson, importBulkScheduleJson,
+      dismissAnnouncementBanner
     });
 
     syncAzanUi();
