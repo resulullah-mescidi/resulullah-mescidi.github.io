@@ -77,6 +77,44 @@
     }
     .icon-btn:hover { border-color: var(--border-strong); background: rgba(235, 208, 162, 0.14); }
     .fullscreen-btn { display: none; }
+
+    /* Çərçivəsiz, axan əlamətdar gün / Cümə zolağı */
+    .ticker-wrap {
+      position: relative;
+      overflow: hidden;
+      text-decoration: none;
+      padding: 7px 2px;
+      border-bottom: 1px solid rgba(235, 208, 162, 0.22);
+      display: block;
+    }
+    .ticker-wrap.eid .ticker-text { color: #ffe79e; }
+    .ticker-wrap.martyrdom .ticker-text { color: #e8d5b7; }
+    .ticker-wrap.jummah .ticker-text { color: var(--gold); }
+    .ticker-track {
+      display: inline-flex;
+      align-items: center;
+      gap: 28px;
+      white-space: nowrap;
+      will-change: transform;
+      animation: tickerScroll 18s linear infinite;
+    }
+    .ticker-wrap:hover .ticker-track,
+    .ticker-wrap:focus-visible .ticker-track {
+      animation-play-state: paused;
+    }
+    .ticker-text {
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ticker-track { animation: none; }
+    }
+
     .cal-strip {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -162,29 +200,6 @@
       color: var(--muted); font-size: 0.9rem;
     }
     .verse-detail a { color: var(--accent); font-weight: 700; text-decoration: none; }
-    .jummah-banner {
-      background: linear-gradient(135deg, rgba(235, 208, 162, 0.16), var(--glass-strong));
-      border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; text-align: center;
-    }
-    .jummah-badge { font-size: 0.76rem; letter-spacing: 1.6px; text-transform: uppercase; color: var(--gold-soft); margin-bottom: 3px; }
-    .jummah-title { font-size: 1.06rem; font-weight: 700; color: var(--gold); margin-bottom: 2px; }
-    .jummah-text { font-size: 0.9rem; color: var(--text); }
-    .occasion-banner {
-      display: block; text-decoration: none; border-radius: 16px; padding: 12px 14px; text-align: center;
-    }
-    .occasion-banner.eid {
-      background: linear-gradient(135deg, rgba(255, 216, 117, 0.22), var(--glass-strong));
-      border: 1px solid #ffd875; color: #fff3cc;
-    }
-    .occasion-banner.martyrdom {
-      background: linear-gradient(135deg, rgba(207, 167, 107, 0.14), var(--glass-strong));
-      border: 1px solid var(--border-strong); color: #ece0cb;
-    }
-    .occasion-cta {
-      display: inline-flex; align-items: center; gap: 6px; margin-top: 7px;
-      padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
-      color: var(--gold); background: rgba(235, 208, 162, 0.16); border: 1px solid var(--border-strong);
-    }
     .site-footer {
       text-align: left;
       padding: 12px 14px;
@@ -303,18 +318,38 @@
       </div>
     </header>
 
-    <a id="occasionBanner" class="occasion-banner eid hidden" href="./teqvim.html" role="link" aria-live="polite">
-      <div class="jummah-badge" id="occasionBadge">✦ Xüsusi Gün ✦</div>
-      <div class="jummah-title" id="occasionTitle"></div>
-      <p class="jummah-text" id="occasionText"></p>
-      <span class="occasion-cta" id="occasionCta">Təqvimdə aç ›</span>
+    <a id="occasionTicker" class="ticker-wrap eid hidden" href="./teqvim.html" role="link" aria-live="polite">
+      <div class="ticker-track">
+        <span class="ticker-text" id="occasionTickerTextA"></span>
+        <span class="ticker-text" id="occasionTickerTextB" aria-hidden="true"></span>
+      </div>
     </a>
 
-    <div id="jummahGreetingBanner" class="jummah-banner hidden">
-      <div class="jummah-badge">✦ Mübarək Cümə Günü ✦</div>
-      <div class="jummah-title">Cüməniz mübarək olsun!</div>
-      <p class="jummah-text">Uca Allah ibadətlərinizi, dualarınızı və xeyirli əməllərinizi qəbul etsin, ailənizə bərəkət, qəlblərinizə aramlıq versin.</p>
+    <div id="jummahTicker" class="ticker-wrap jummah hidden" aria-live="polite">
+      <div class="ticker-track">
+        <span class="ticker-text">✦ Mübarək Cümə Günü — Cüməniz mübarək olsun! Uca Allah ibadətlərinizi və dualarınızı qəbul etsin.</span>
+        <span class="ticker-text" aria-hidden="true">✦ Mübarək Cümə Günü — Cüməniz mübarək olsun! Uca Allah ibadətlərinizi və dualarınızı qəbul etsin.</span>
+      </div>
     </div>
+
+    <section class="cal-strip" aria-label="Miladi və Hicri təqvim">
+      <a class="cal-box" href="./teqvim.html">
+        <div class="cal-label">📅 Miladi təqvim</div>
+        <div class="cal-val" id="gregorianDateText">—</div>
+      </a>
+      <a class="cal-box" href="./teqvim.html">
+        <div class="cal-label">🌙 Hicri təqvim</div>
+        <div class="cal-val" id="hijriDateText">—</div>
+      </a>
+    </section>
+
+    <a class="glass prayer-card" href="./namaz-teqvim.html" aria-label="Namaz vaxtları və geri sayım">
+      <div>
+        <div class="prayer-sub" id="prayerRegionLabel">Sumqayıt • Növbəti namaz</div>
+        <div class="prayer-main" id="stripNextPrayerText">Yüklənir...</div>
+      </div>
+      <div class="prayer-time" id="prayerCountdown">--:--:--</div>
+    </a>
 
     <section class="glass" aria-label="Günün ayəsi">
       <div class="verse-head">
@@ -337,25 +372,6 @@
         </p>
       </div>
     </section>
-
-    <section class="cal-strip" aria-label="Miladi və Hicri təqvim">
-      <a class="cal-box" href="./teqvim.html">
-        <div class="cal-label">📅 Miladi təqvim</div>
-        <div class="cal-val" id="gregorianDateText">—</div>
-      </a>
-      <a class="cal-box" href="./teqvim.html">
-        <div class="cal-label">🌙 Hicri təqvim</div>
-        <div class="cal-val" id="hijriDateText">—</div>
-      </a>
-    </section>
-
-    <a class="glass prayer-card" href="./namaz-teqvim.html" aria-label="Namaz vaxtları və geri sayım">
-      <div>
-        <div class="prayer-sub" id="prayerRegionLabel">Sumqayıt • Növbəti namaz</div>
-        <div class="prayer-main" id="stripNextPrayerText">Yüklənir...</div>
-      </div>
-      <div class="prayer-time" id="prayerCountdown">--:--:--</div>
-    </a>
 
     <nav class="section-pills" aria-label="Sayt bölmələri">
       <a class="sec-pill" href="./quran.html">📖 Qurani-Kərim</a>
@@ -613,30 +629,28 @@
     }
 
     function renderOccasionBanner() {
-      const banner = document.getElementById("occasionBanner");
-      const badgeEl = document.getElementById("occasionBadge");
-      const titleEl = document.getElementById("occasionTitle");
-      const textEl = document.getElementById("occasionText");
-      const ctaEl = document.getElementById("occasionCta");
-      const jummahBanner = document.getElementById("jummahGreetingBanner");
-      if (!banner || !badgeEl || !titleEl || !textEl) return;
+      const ticker = document.getElementById("occasionTicker");
+      const textA = document.getElementById("occasionTickerTextA");
+      const textB = document.getElementById("occasionTickerTextB");
+      const jummahTicker = document.getElementById("jummahTicker");
+      if (!ticker || !textA || !textB) return;
 
       const isFriday = new Date().getDay() === 5;
-      if (jummahBanner) jummahBanner.classList.toggle("hidden", !isFriday);
-
       const activeOccasion = resolveTodayOccasion(new Date());
+
       if (!activeOccasion) {
-        banner.classList.add("hidden");
+        ticker.classList.add("hidden");
+        if (jummahTicker) jummahTicker.classList.toggle("hidden", !isFriday);
         return;
       }
-      banner.href = activeOccasion.href || "./teqvim.html";
-      banner.classList.remove("eid", "martyrdom", "hidden");
-      banner.classList.add(activeOccasion.type === "martyrdom" ? "martyrdom" : "eid");
-      badgeEl.textContent = activeOccasion.badge;
-      titleEl.textContent = activeOccasion.title;
-      textEl.textContent = activeOccasion.text;
-      if (ctaEl) ctaEl.textContent = activeOccasion.type === "martyrdom" ? "Ehtiram / Dua ›" : "Təqvimdə aç ›";
-      if (jummahBanner && isFriday && activeOccasion.type === "eid") jummahBanner.classList.add("hidden");
+
+      const combined = `${activeOccasion.badge} ${activeOccasion.title}${activeOccasion.text ? " — " + activeOccasion.text : ""} · Təqvimdə aç ›`;
+      ticker.href = activeOccasion.href || "./teqvim.html";
+      ticker.classList.remove("eid", "martyrdom", "hidden");
+      ticker.classList.add(activeOccasion.type === "martyrdom" ? "martyrdom" : "eid");
+      textA.textContent = combined;
+      textB.textContent = combined;
+      if (jummahTicker) jummahTicker.classList.toggle("hidden", !isFriday || activeOccasion.type === "eid");
     }
 
     function parseHm(hm) {
