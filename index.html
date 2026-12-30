@@ -179,15 +179,18 @@
     .menu-label { font-size: 1.06rem; font-weight: 700; color: var(--gold); margin-bottom: 3px; }
     .menu-sub { font-size: 0.86rem; color: var(--muted); line-height: 1.4; }
     .site-footer {
-      text-align: center;
-      padding: 18px 20px;
-      border-top: 1px solid rgba(235, 208, 162, 0.22);
+      text-align: left;
+      padding: 16px 18px;
+      border-radius: 18px;
     }
     .footer-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
       margin: 0;
-      padding: 7px 0;
-      font-size: 0.96rem;
-      line-height: 1.55;
+      padding: 9px 0;
+      font-size: 0.94rem;
+      line-height: 1.5;
       color: var(--text);
       overflow-wrap: anywhere;
     }
@@ -195,12 +198,17 @@
       border-top: 1px solid rgba(235, 208, 162, 0.14);
     }
     .footer-label {
-      color: var(--gold);
-      font-weight: 600;
+      color: var(--gold-soft);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
     }
     .footer-copy {
+      text-align: center;
       color: var(--muted);
-      font-size: 0.86rem;
+      font-size: 0.82rem;
+      padding-top: 10px;
     }
     .nowrap {
       white-space: nowrap;
@@ -347,13 +355,14 @@
     </nav>
 
     <footer class="glass site-footer" aria-label="Sayt məlumatları">
-      <p class="footer-row">
-        <span class="footer-label">Ünvan:</span> Abşeron rayonu, Güzdək qəsəbəsi — Rəsulullah Məscidi
-      </p>
-      <p class="footer-row">
-        <span class="footer-label">Sayt tərtibatçısı:</span>
+      <div class="footer-row">
+        <span class="footer-label">Ünvan</span>
+        <span>Abşeron rayonu, Güzdək qəsəbəsi · Rəsulullah Məscidi</span>
+      </div>
+      <div class="footer-row">
+        <span class="footer-label">Sayt tərtibatçısı</span>
         <span class="nowrap">Hacı Mirkazım Mirfazil oğlu Kazımlı</span>
-      </p>
+      </div>
       <p class="footer-row footer-copy" id="copyrightLine">
         © 2026 Rəsulullah Məscidi. Müəllif hüquqları qorunur.
       </p>
@@ -396,7 +405,7 @@
       {
         sura: 3,
         aye: 139,
-        ref: "Ali-İmran surəsi, 139-cu ayə",
+        ref: "Ali-İmran surəsi, 139-ci ayə",
         summary: "Zəiflik göstərməyin və kədərlənməyin; əgər həqiqi iman gətirmişsinizsə, üstün olan sizsiniz.",
         detail: "Mənəvi mətanət və birlik çətin dövrlərdə icmanı ayaqda saxlayan əsas amildir."
       },
