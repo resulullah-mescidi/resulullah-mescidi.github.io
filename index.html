@@ -83,8 +83,8 @@
       position: relative;
       overflow: hidden;
       text-decoration: none;
-      padding: 7px 2px;
-      border-bottom: 1px solid rgba(235, 208, 162, 0.22);
+      padding: 9px 4px;
+      border-bottom: 1px solid rgba(235, 208, 162, 0.26);
       display: block;
     }
     .ticker-wrap.eid .ticker-text { color: #ffe79e; }
@@ -93,19 +93,20 @@
     .ticker-track {
       display: inline-flex;
       align-items: center;
-      gap: 28px;
+      gap: 36px;
       white-space: nowrap;
       will-change: transform;
-      animation: tickerScroll 18s linear infinite;
+      animation: tickerScroll 20s linear infinite;
     }
     .ticker-wrap:hover .ticker-track,
     .ticker-wrap:focus-visible .ticker-track {
       animation-play-state: paused;
     }
     .ticker-text {
-      font-size: 0.9rem;
+      font-size: 1.08rem;
       font-weight: 700;
-      letter-spacing: 0.2px;
+      letter-spacing: 0.25px;
+      line-height: 1.35;
     }
     @keyframes tickerScroll {
       0% { transform: translateX(0); }
@@ -257,6 +258,7 @@
       body { padding: 20px 28px 96px; }
       .container { max-width: min(96vw, 1380px); gap: 16px; }
       .fullscreen-btn { display: inline-flex; }
+      .ticker-text { font-size: 1.18rem; }
       .site-footer {
         display: grid;
         grid-template-columns: 1.2fr 1fr minmax(220px, auto);
@@ -281,6 +283,7 @@
       .cal-strip { grid-template-columns: 1fr; }
       .section-pills { gap: 7px; }
       .sec-pill { flex: 1 1 calc(50% - 7px); justify-content: center; padding: 10px 10px; font-size: 0.86rem; }
+      .ticker-text { font-size: 1.02rem; }
       .footer-row {
         flex-direction: row;
         flex-wrap: wrap;
@@ -644,7 +647,7 @@
         return;
       }
 
-      const combined = `${activeOccasion.badge} ${activeOccasion.title}${activeOccasion.text ? " — " + activeOccasion.text : ""} · Təqvimdə aç ›`;
+      const combined = `${activeOccasion.badge} ${activeOccasion.title}${activeOccasion.text ? " — " + activeOccasion.text : ""} · Təqvimdə aç › ✦`;
       ticker.href = activeOccasion.href || "./teqvim.html";
       ticker.classList.remove("eid", "martyrdom", "hidden");
       ticker.classList.add(activeOccasion.type === "martyrdom" ? "martyrdom" : "eid");
