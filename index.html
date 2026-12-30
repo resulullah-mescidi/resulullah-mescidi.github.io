@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="az">
 <head>
   <meta charset="UTF-8" />
@@ -54,25 +54,26 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
       padding: 4px 2px;
     }
-    .hero-brand { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+    .hero-brand { display: inline-flex; align-items: center; gap: 9px; min-width: 0; flex: 1 1 200px; }
     .hero-flag {
       display: inline-flex; border-radius: 4px; overflow: hidden; flex-shrink: 0;
       box-shadow: 0 0 0 1px rgba(235, 208, 162, 0.35);
     }
     .hero-flag svg { display: block; width: 28px; height: 18px; }
     .site-title {
-      color: var(--gold); font-weight: 800; font-size: 1.05rem; letter-spacing: 0.8px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      color: var(--gold); font-weight: 800; font-size: clamp(0.94rem, 3.6vw, 1.12rem);
+      letter-spacing: 0.6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .icon-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       background: var(--glass); border: 1px solid var(--border); color: var(--gold);
       border-radius: 12px; padding: 7px 11px; cursor: pointer; font-size: 0.86rem;
-      font-weight: 600; text-decoration: none; transition: 0.2s ease;
+      font-weight: 600; text-decoration: none; transition: 0.2s ease; white-space: nowrap;
     }
     .icon-btn:hover { border-color: var(--border-strong); background: rgba(235, 208, 162, 0.14); }
     .fullscreen-btn { display: none; }
@@ -106,7 +107,7 @@
     .quick-btn:hover { border-color: var(--border-strong); background: rgba(235, 208, 162, 0.13); }
     .verse-head {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      margin-bottom: 8px;
+      flex-wrap: wrap; margin-bottom: 8px;
     }
     .verse-tag {
       font-size: 0.8rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
@@ -128,11 +129,15 @@
       color: var(--muted); font-size: 0.92rem;
     }
     .verse-detail a { color: var(--accent); font-weight: 700; text-decoration: none; }
-    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+    .chips {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .chips::-webkit-scrollbar { display: none; }
     .chip {
       white-space: nowrap; background: var(--glass); border: 1px solid var(--border);
       color: var(--text); text-decoration: none; border-radius: 999px;
-      padding: 8px 14px; font-size: 0.88rem; font-weight: 600;
+      padding: 8px 14px; font-size: 0.88rem; font-weight: 600; flex-shrink: 0;
     }
     .chip.active { background: var(--gold); color: #12211c; border-color: var(--gold); font-weight: 700; }
     .jummah-banner {
@@ -184,6 +189,7 @@
       font-size: 0.96rem;
       line-height: 1.55;
       color: var(--text);
+      overflow-wrap: anywhere;
     }
     .footer-row + .footer-row {
       border-top: 1px solid rgba(235, 208, 162, 0.14);
@@ -272,9 +278,9 @@
     <section class="glass" aria-label="Günün ayəsi">
       <div class="verse-head">
         <span class="verse-tag">✦ Günün ayəsi</span>
-        <span class="verse-ref">Bəqərə surəsi, 17-ci ayə</span>
+        <span class="verse-ref" id="verseRef">Bəqərə surəsi, 17-ci ayə</span>
       </div>
-      <p class="verse-summary">
+      <p class="verse-summary" id="verseSummary">
         Haqq yolun nurunu görməzdən gələnlərin vəziyyəti qaranlıqda od yandırıb ətrafı işıqlandırarkən nurun əlindən alınması məsəlinə bənzədilir.
       </p>
       <button type="button" class="verse-continue" id="verseToggleBtn" onclick="toggleVerseContinuation()">
@@ -282,11 +288,11 @@
         <span id="verseArrow">▾</span>
       </button>
       <div class="verse-detail hidden" id="verseContinuationBox">
-        <p>
+        <p id="verseDetailText">
           Davamında ayə (Bəqərə, 17–18) xəbərdar edir ki, işıq zülmətə çevrildikdə onlar artıq nə görür, nə eşidir, nə də haqq yola qayıda bilirlər.
         </p>
         <p style="margin-top:8px;">
-          <a href="./quran.html?sura=2&aye=17">Tam mətni və təfsiri Quran bölməsində aç ›</a>
+          <a id="verseLink" href="./quran.html?sura=2&aye=17">Tam mətni və təfsiri Quran bölməsində aç ›</a>
         </p>
       </div>
     </section>
@@ -372,6 +378,44 @@
     const REGION_KEY = "resulullah_region_v1";
     const HIDE_ASR_ISHA_KEY = "resulullah_hide_asr_isha_v1";
 
+    const DAILY_VERSES = [
+      {
+        sura: 2,
+        aye: 17,
+        ref: "Bəqərə surəsi, 17-ci ayə",
+        summary: "Haqq yolun nurunu görməzdən gələnlərin vəziyyəti qaranlıqda od yandırıb ətrafı işıqlandırarkən nurun əlindən alınması məsəlinə bənzədilir.",
+        detail: "Davamında ayə (Bəqərə, 17–18) xəbərdar edir ki, işıq zülmətə çevrildikdə onlar artıq nə görür, nə eşidir, nə də haqq yola qayıda bilirlər."
+      },
+      {
+        sura: 2,
+        aye: 155,
+        ref: "Bəqərə surəsi, 155-ci ayə",
+        summary: "İnsanlar qorxu, aclıq, mal, can və məhsul itkisi ilə sınağa çəkilirlər; səbir edənlərə müjdə verilir.",
+        detail: "Sınaq anında sabitlik və təvəkkül möminin daxili dayaq nöqtəsini qoruyur."
+      },
+      {
+        sura: 3,
+        aye: 139,
+        ref: "Ali-İmran surəsi, 139-cu ayə",
+        summary: "Zəiflik göstərməyin və kədərlənməyin; əgər həqiqi iman gətirmişsinizsə, üstün olan sizsiniz.",
+        detail: "Mənəvi mətanət və birlik çətin dövrlərdə icmanı ayaqda saxlayan əsas amildir."
+      },
+      {
+        sura: 13,
+        aye: 28,
+        ref: "Rəd surəsi, 28-ci ayə",
+        summary: "İman gətirənlərin qəlbləri Allahı zikr etməklə aramlıq tapar.",
+        detail: "Daimi zikr narahatlığı sakitliyə, dağınıqlığı isə mənəvi mərkəzləşməyə çevirir."
+      },
+      {
+        sura: 94,
+        aye: 5,
+        ref: "Şərh surəsi, 5–6-cı ayələr",
+        summary: "Hər çətinliklə yanaşı, şübhəsiz ki, bir asanlıq da vardır.",
+        detail: "Ümid və səbir bir-birini tamamlayır; çıxış yolunun görünmədiyi anda belə rəhmət qapısı açıqdır."
+      }
+    ];
+
     const DEC_2026_HIJRI = {
       "12-01": "22 Cəmadiyülaxır 1448", "12-02": "23 Cəmadiyülaxır 1448", "12-03": "24 Cəmadiyülaxır 1448",
       "12-04": "25 Cəmadiyülaxır 1448", "12-05": "26 Cəmadiyülaxır 1448", "12-06": "27 Cəmadiyülaxır 1448",
@@ -438,6 +482,22 @@
 
     function safeJsonParse(raw, fallback) {
       try { return JSON.parse(raw); } catch { return fallback; }
+    }
+
+    function getDayOfYear(date) {
+      const start = new Date(date.getFullYear(), 0, 0);
+      const diff = (date - start) + ((start.getTimezoneOffset() - date.getTimezoneOffset()) * 60 * 1000);
+      return Math.floor(diff / 86400000);
+    }
+
+    function renderDailyVerse(now = new Date()) {
+      const idx = getDayOfYear(now) % DAILY_VERSES.length;
+      const v = DAILY_VERSES[idx];
+      if (!v) return;
+      document.getElementById("verseRef").textContent = v.ref;
+      document.getElementById("verseSummary").textContent = v.summary;
+      document.getElementById("verseDetailText").textContent = v.detail;
+      document.getElementById("verseLink").href = `./quran.html?sura=${v.sura}&aye=${v.aye}`;
     }
 
     function toggleVerseContinuation() {
@@ -646,6 +706,7 @@
 
     try {
       syncCopyrightYear();
+      renderDailyVerse(new Date());
       const localCal = safeJsonParse(localStorage.getItem(LOCAL_CAL_KEY) || "null", null);
       if (localCal && typeof localCal.hijriOffset === "number") hijriOffset = localCal.hijriOffset;
 
