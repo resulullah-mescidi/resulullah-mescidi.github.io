@@ -20,6 +20,7 @@
       --text: #f3f7f4;
       --muted: #a6bdb2;
       --ok: #7ee0b3;
+      --warn: #ffd875;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -58,23 +59,27 @@
     .dow { text-align: center; font-size: 0.82rem; font-weight: 700; color: var(--gold-soft); padding: 6px 2px; }
     .day-cell {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 8px 7px; min-height: 76px; cursor: pointer; transition: 0.15s; text-align: left;
+      padding: 8px 7px; min-height: 82px; cursor: pointer; transition: 0.15s; text-align: left;
+      display: flex; flex-direction: column; gap: 2px;
     }
     .day-cell:hover { border-color: var(--gold); }
     .day-cell.muted { opacity: 0.35; cursor: default; }
     .day-cell.today { border-color: var(--ok); box-shadow: 0 0 0 1px rgba(126, 224, 179, 0.4); }
     .day-cell.selected { border-color: var(--gold); background: rgba(235, 208, 162, 0.14); }
     .day-num { font-weight: 700; color: var(--gold); font-size: 0.98rem; }
-    .day-hijri { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
-    .day-event { font-size: 0.72rem; color: var(--ok); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .day-hijri { font-size: 0.74rem; color: var(--muted); }
+    .day-event { font-size: 0.72rem; color: var(--ok); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .day-event.hijri { color: var(--warn); }
     .detail-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .event-list { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+    .event-item { font-size: 0.9rem; color: var(--text); background: rgba(8, 21, 16, 0.45); border-left: 3px solid var(--gold); padding: 6px 10px; border-radius: 6px; }
     .times-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
     .time-chip { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; }
     .time-chip span { display: block; font-size: 0.78rem; color: var(--muted); }
     .time-chip strong { color: var(--gold); font-size: 1rem; }
     @media (max-width: 720px) {
       .calendar-grid { gap: 4px; }
-      .day-cell { min-height: 62px; padding: 6px 4px; }
+      .day-cell { min-height: 68px; padding: 6px 4px; }
     }
   </style>
 </head>
@@ -112,6 +117,7 @@
       <div class="detail-box" id="dayDetailBox">
         <div style="font-weight:700; color:var(--gold);" id="detailTitle">Gün seçin</div>
         <div style="color:var(--muted); font-size:0.92rem; margin-top:4px;" id="detailMeta">—</div>
+        <div class="event-list" id="detailEvents"></div>
         <div class="times-row" id="detailTimes"></div>
       </div>
     </section>
@@ -126,15 +132,61 @@
       "İyul", "Avqust", "Sentyabr", "Oktyabr", "Noyabr", "Dekabr"
     ];
     const AZ_DOW = ["B.e", "Ç.a", "Ç", "C.a", "C", "Ş", "B"];
+
     const EVENTS_BY_MMDD = {
-      "01-01": "Yeni il",
-      "01-20": "20 Yanvar — Ümumxalq Hüzn Günü",
-      "03-08": "Beynəlxalq Qadınlar Günü",
-      "05-09": "Qələbə Günü",
-      "05-28": "Müstəqillik Günü",
-      "11-08": "Zəfər Günü",
-      "12-31": "Dünya Azərbaycanlılarının Həmrəyliyi Günü"
+      "01-01": ["Yeni il bayramı"],
+      "01-20": ["20 Yanvar — Ümumxalq Hüzn Günü"],
+      "02-26": ["Xocalı Soyqırımı"],
+      "03-08": ["Beynəlxalq Qadınlar Günü"],
+      "03-20": ["Novruz bayramı"],
+      "03-21": ["Novruz bayramı"],
+      "05-09": ["Faşizm üzərində Qələbə Günü"],
+      "05-28": ["Müstəqillik Günü"],
+      "06-15": ["Milli Qurtuluş Günü"],
+      "11-08": ["Zəfər Günü"],
+      "11-09": ["Dövlət Bayrağı Günü"],
+      "12-31": ["Dünya Azərbaycanlılarının Həmrəyliyi Günü"]
     };
+
+    const HIJRI_EVENTS_BY_MD = {
+      "01-01": ["Yeni Hicri İl (1 Məhərrəm)"],
+      "01-09": ["Tasua günü"],
+      "01-10": ["Aşura günü — İmam Hüseynin (ə) şəhadəti"],
+      "02-20": ["Ərbəin günü"],
+      "02-28": ["Hz. Peyğəmbərin (s) vəfatı"],
+      "03-17": ["Hz. Peyğəmbərin (s) və İmam Sadiqin (ə) mövludu"],
+      "07-01": ["Rəcəb ayının başlanğıcı"],
+      "07-03": ["İmam Əliyyən-Nəqinin (ə) şəhadəti"],
+      "07-13": ["İmam Əlinin (ə) mövludu"],
+      "07-15": ["Məbəs günü"],
+      "07-27": ["Məbəs bayramı"],
+      "08-03": ["İmam Hüseynin (ə) mövludu"],
+      "08-15": ["İmam Zamanın (əc) mövludu"],
+      "09-01": ["Ramazan ayının başlanğıcı"],
+      "09-19": ["İmam Əlinin (ə) zərbətlənməsi"],
+      "09-21": ["İmam Əlinin (ə) şəhadəti"],
+      "10-01": ["Ramazan bayramı"],
+      "12-10": ["Qurban bayramı"],
+      "12-18": ["Qədir-Xum bayramı"]
+    };
+
+    const HIJRI_MONTH_MAP = {
+      "məhərrəm": 1,
+      "səfər": 2,
+      "rəbiüləvvəl": 3,
+      "rəbiülaxır": 4,
+      "cəmadiyüləvvəl": 5,
+      "cəmadiyülaxır": 6,
+      "cəmadiyüs-sani": 6,
+      "rəcəb": 7,
+      "şaban": 8,
+      "ramazan": 9,
+      "şəvval": 10,
+      "zilqədə": 11,
+      "zilhiccə": 12
+    };
+
+    let externalSpecialDays = null;
 
     const pad2 = n => String(n).padStart(2, "0");
     const toIso = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
@@ -142,6 +194,34 @@
     function normalizeRegion(raw) {
       const v = String(raw || "").trim().toLowerCase();
       return v === "baku" || v === "baki" ? "baku" : "sumqayit";
+    }
+
+    function parseHijriMd(hijriText) {
+      if (!hijriText || typeof hijriText !== "string") return "";
+      const parts = hijriText.trim().split(/\s+/);
+      const day = Number(parts[0]);
+      if (!Number.isFinite(day) || day < 1 || day > 30) return "";
+      const monthName = parts.slice(1, -1).join(" ").toLowerCase();
+      const month = HIJRI_MONTH_MAP[monthName];
+      if (!month) return "";
+      return `${pad2(month)}-${pad2(day)}`;
+    }
+
+    function getDayEvents(iso, hijriText) {
+      const mmdd = iso.slice(5);
+      const greg = [
+        ...(EVENTS_BY_MMDD[mmdd] || []),
+        ...(Array.isArray(externalSpecialDays?.gregorian?.[mmdd]) ? externalSpecialDays.gregorian[mmdd] : [])
+      ];
+      const hMd = parseHijriMd(hijriText);
+      const hijri = hMd ? [
+        ...(HIJRI_EVENTS_BY_MD[hMd] || []),
+        ...(Array.isArray(externalSpecialDays?.hijri?.[hMd]) ? externalSpecialDays.hijri[hMd] : [])
+      ] : [];
+      return {
+        greg: [...new Set(greg)],
+        hijri: [...new Set(hijri)]
+      };
     }
 
     let selectedRegion = normalizeRegion(localStorage.getItem(REGION_PREF_KEY) || "sumqayit");
@@ -175,14 +255,20 @@
 
     async function renderDetail(dateObj) {
       const iso = toIso(dateObj);
-      const res = await loadQmiPrayerTimes(selectedRegion, dateObj);
-      const mmdd = iso.slice(5);
-      const ev = EVENTS_BY_MMDD[mmdd] || "";
+      const res = (await loadQmiPrayerTimes(selectedRegion, dateObj)) || {};
+      const ev = getDayEvents(iso, res.hijri || "");
 
       document.getElementById("detailTitle").textContent =
         `${dateObj.getDate()} ${AZ_MONTHS[dateObj.getMonth()]} ${dateObj.getFullYear()} (${res.label || selectedRegion})`;
       document.getElementById("detailMeta").textContent =
-        `${res.hijri ? `Hicri: ${res.hijri}` : "Hicri məlumat yoxdur"}${ev ? ` • ${ev}` : ""}`;
+        `${res.hijri ? `Hicri: ${res.hijri}` : "Hicri məlumat yoxdur"}`;
+
+      const eventsEl = document.getElementById("detailEvents");
+      const allEvents = [
+        ...ev.hijri.map(t => `🌙 ${t}`),
+        ...ev.greg.map(t => `📅 ${t}`)
+      ];
+      eventsEl.innerHTML = allEvents.map(t => `<div class="event-item">${t}</div>`).join("");
 
       const timesEl = document.getElementById("detailTimes");
       if (!res.ok || !res.timings) {
@@ -216,7 +302,7 @@
       grid.innerHTML = AZ_DOW.map(d => `<div class="dow">${d}</div>`).join("");
 
       const firstDay = new Date(viewYear, viewMonth, 1);
-      const startOffset = (firstDay.getDay() + 6) % 7; // Bazar ertəsi = 0
+      const startOffset = (firstDay.getDay() + 6) % 7;
       const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
       const todayIso = toIso(new Date());
       const selIso = toIso(selectedDate);
@@ -229,25 +315,29 @@
       const dayPromises = [];
       for (let d = 1; d <= daysInMonth; d++) {
         const dt = new Date(viewYear, viewMonth, d);
-        dayPromises.push(loadQmiPrayerTimes(selectedRegion, dt).then(r => ({ dt, r })));
+        dayPromises.push(loadQmiPrayerTimes(selectedRegion, dt).then(r => ({ dt, r: r || {} })));
       }
       const results = await Promise.all(dayPromises);
 
       for (const { dt, r } of results) {
         const iso = toIso(dt);
-        const mmdd = iso.slice(5);
-        const ev = EVENTS_BY_MMDD[mmdd] || "";
+        const ev = getDayEvents(iso, r.hijri || "");
         const cls = [
           "day-cell",
           iso === todayIso ? "today" : "",
           iso === selIso ? "selected" : ""
         ].filter(Boolean).join(" ");
 
+        const eventHtml = [
+          ...ev.hijri.map(t => `<div class="day-event hijri">🌙 ${t}</div>`),
+          ...ev.greg.map(t => `<div class="day-event">📅 ${t}</div>`)
+        ].join("");
+
         cells.push(`
           <button type="button" class="${cls}" data-iso="${iso}">
             <div class="day-num">${dt.getDate()}</div>
             <div class="day-hijri">${r.hijri || ""}</div>
-            ${ev ? `<div class="day-event">${ev}</div>` : ""}
+            ${eventHtml}
           </button>
         `);
       }
@@ -264,6 +354,16 @@
 
       await renderDetail(selectedDate);
     }
+
+    fetch("./data/schedule.json", { cache: "no-store" })
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (data?.specialDays && typeof data.specialDays === "object") {
+          externalSpecialDays = data.specialDays;
+          renderCalendar();
+        }
+      })
+      .catch(() => {});
 
     document.querySelectorAll(".btn-pill[data-region]").forEach(btn => {
       btn.addEventListener("click", () => {
