@@ -11,6 +11,22 @@ const REGION_LABELS = {
   sumqayit: "Sumqayıt"
 };
 
+const HIJRI_MONTH_MAP = {
+  "məhərrəm": 1,
+  "səfər": 2,
+  "rəbiüləvvəl": 3,
+  "rəbiülaxır": 4,
+  "cəmadiyüləvvəl": 5,
+  "cəmadiyülaxır": 6,
+  "cəmadiyüs-sani": 6,
+  "rəcəb": 7,
+  "şaban": 8,
+  "ramazan": 9,
+  "şəvval": 10,
+  "zilqədə": 11,
+  "zilhiccə": 12
+};
+
 let cachedSchedule = null;
 let pendingRequest = null;
 let lastFailedAt = 0;
@@ -47,7 +63,9 @@ function extractScheduleRoot(json) {
 
   return {
     offsetMode,
-    regions: candidate
+    regions: candidate,
+    specialDays: json.specialDays || json.meta?.specialDays || null,
+    raw: json
   };
 }
 
@@ -84,6 +102,39 @@ function applyOffsetsIfNeeded(entry, regionEntry, offsetMode) {
     }
   }
   return result;
+}
+
+function normalizeEventList(val) {
+  if (!val) return [];
+  if (Array.isArray(val)) return val.map((v) => String(v || "").trim()).filter(Boolean);
+  if (typeof val === "string") return val.split(/[;|]/).map((s) => s.trim()).filter(Boolean);
+  return [];
+}
+
+function parseHijriMd(hijriText) {
+  if (!hijriText || typeof hijriText !== "string") return "";
+  const parts = hijriText.trim().split(/\s+/);
+  const day = Number(parts[0]);
+  if (!Number.isFinite(day) || day < 1 || day > 30) return "";
+  const monthName = parts.slice(1, -1).join(" ").toLowerCase();
+  const month = HIJRI_MONTH_MAP[monthName];
+  if (!month) return "";
+  return `${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+function pickEventsFromMap(mapObj, isoDate, mmdd, hMd) {
+  if (!mapObj || typeof mapObj !== "object") return [];
+  return [
+    ...normalizeEventList(mapObj[isoDate]),
+    ...normalizeEventList(mapObj[mmdd]),
+    ...(hMd ? normalizeEventList(mapObj[hMd]) : [])
+  ];
+}
+
+export function clearQmiScheduleCache() {
+  cachedSchedule = null;
+  pendingRequest = null;
+  lastFailedAt = 0;
 }
 
 async function fetchScheduleOnce() {
@@ -170,5 +221,70 @@ export async function loadQmiPrayerTimes(region, dateInput) {
     timings,
     source: "data/schedule.json",
     ...timings
+  };
+}
+
+export async function loadQmiSpecialDays(region, dateInput, hijriText = "") {
+  const payload = await fetchScheduleOnce();
+  const isoDate = toBakuIsoDate(dateInput);
+  const mmdd = isoDate.slice(5);
+  const regionKey = normalizeRegion(region);
+
+  const dayPrayer = await loadQmiPrayerTimes(regionKey, dateInput).catch(() => null);
+  const effectiveHijri = hijriText || dayPrayer?.hijri || "";
+  const hMd = parseHijriMd(effectiveHijri);
+
+  let dayGreg = [];
+  let dayHijri = [];
+  if (payload) {
+    const bucket = resolveRegionDaysBucket(payload.regions?.[regionKey]);
+    const entry = bucket?.[isoDate] || bucket?.[mmdd];
+    if (entry && typeof entry === "object") {
+      dayGreg = [
+        ...normalizeEventList(entry.events),
+        ...normalizeEventList(entry.holidays),
+        ...normalizeEventList(entry.occasion),
+        ...normalizeEventList(entry.holiday)
+      ];
+      dayHijri = normalizeEventList(entry.hijriEvents || entry.hijriOccasion);
+    }
+  }
+
+  const special = payload?.raw?.specialDays || payload?.specialDays || null;
+  const schedGreg = pickEventsFromMap(special?.gregorian, isoDate, mmdd, "");
+  const schedHijri = pickEventsFromMap(special?.hijri, isoDate, mmdd, hMd);
+
+  let fileGreg = [];
+  let fileHijri = [];
+  let usedFile = false;
+
+  if (!dayGreg.length && !dayHijri.length && !schedGreg.length && !schedHijri.length) {
+    const qmiUrls = [
+      new URL("./data/qmi-special-days.json", import.meta.url).href,
+      new URL("../data/qmi-special-days.json", import.meta.url).href
+    ];
+    for (const url of [...new Set(qmiUrls)]) {
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) continue;
+        const data = await res.json();
+        if (data && typeof data === "object") {
+          fileGreg = pickEventsFromMap(data.gregorian, isoDate, mmdd, "");
+          fileHijri = pickEventsFromMap(data.hijri, isoDate, mmdd, hMd);
+          usedFile = true;
+          break;
+        }
+      } catch (_) {}
+    }
+  }
+
+  const gregorian = [...new Set([...dayGreg, ...schedGreg, ...fileGreg])];
+  const hijri = [...new Set([...dayHijri, ...schedHijri, ...fileHijri])];
+
+  return {
+    ok: true,
+    source: usedFile ? "data/qmi-special-days.json" : "data/schedule.json",
+    gregorian,
+    hijri
   };
 }
