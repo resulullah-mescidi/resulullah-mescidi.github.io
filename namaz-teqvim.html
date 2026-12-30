@@ -74,7 +74,14 @@
     .ann-close:hover { color: var(--gold); border-color: var(--gold); }
     h1 { text-align: center; font-size: 1.65rem; color: var(--gold); margin-bottom: 6px; }
     h2 { font-size: 1.25rem; color: var(--gold); margin-bottom: 12px; }
-    .subtitle { text-align: center; color: var(--muted); font-size: 0.98rem; margin-bottom: 16px; }
+    .subtitle { text-align: center; color: var(--muted); font-size: 0.98rem; margin-bottom: 6px; }
+    .occasion-line {
+      text-align: center;
+      color: var(--warn);
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
     .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
     .summary-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
     .summary-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.7px; color: var(--gold-soft); margin-bottom: 4px; }
@@ -142,6 +149,7 @@
     <section class="card">
       <h1>Namaz Vaxtları</h1>
       <p class="subtitle" id="currentDateLine">Yüklənir...</p>
+      <p class="occasion-line hidden" id="occasionLine"></p>
       <div class="summary-grid">
         <div class="summary-box">
           <div class="summary-label">Bölgə</div>
@@ -274,6 +282,49 @@
     const AZ_WEEKDAYS = ["Bazar", "Bazar ertəsi", "Çərşənbə axşamı", "Çərşənbə", "Cümə axşamı", "Cümə", "Şənbə"];
     const AZAN_FILES = { "./azan-shia.mp3": "Şiə azanı", "./azan-sunni.mp3": "Sünni azanı" };
 
+    const EVENTS_BY_MMDD = {
+      "01-01": ["Yeni il bayramı"],
+      "01-20": ["20 Yanvar — Ümumxalq Hüzn Günü"],
+      "02-26": ["Xocalı Soyqırımı"],
+      "03-08": ["Beynəlxalq Qadınlar Günü"],
+      "03-20": ["Novruz bayramı"],
+      "03-21": ["Novruz bayramı"],
+      "05-09": ["Faşizm üzərində Qələbə Günü"],
+      "05-28": ["Müstəqillik Günü"],
+      "06-15": ["Milli Qurtuluş Günü"],
+      "11-08": ["Zəfər Günü"],
+      "11-09": ["Dövlət Bayrağı Günü"],
+      "12-31": ["Dünya Azərbaycanlılarının Həmrəyliyi Günü"]
+    };
+
+    const HIJRI_EVENTS_BY_MD = {
+      "01-01": ["Yeni Hicri İl (1 Məhərrəm)"],
+      "01-09": ["Tasua günü"],
+      "01-10": ["Aşura günü — İmam Hüseynin (ə) şəhadəti"],
+      "02-20": ["Ərbəin günü"],
+      "02-28": ["Hz. Peyğəmbərin (s) vəfatı"],
+      "03-17": ["Hz. Peyğəmbərin (s) və İmam Sadiqin (ə) mövludu"],
+      "07-01": ["Rəcəb ayının başlanğıcı"],
+      "07-03": ["İmam Əliyyən-Nəqinin (ə) şəhadəti"],
+      "07-13": ["İmam Əlinin (ə) mövludu"],
+      "07-15": ["Məbəs günü"],
+      "07-27": ["Məbəs bayramı"],
+      "08-03": ["İmam Hüseynin (ə) mövludu"],
+      "08-15": ["İmam Zamanın (əc) mövludu"],
+      "09-01": ["Ramazan ayının başlanğıcı"],
+      "09-19": ["İmam Əlinin (ə) zərbətlənməsi"],
+      "09-21": ["İmam Əlinin (ə) şəhadəti"],
+      "10-01": ["Ramazan bayramı"],
+      "12-10": ["Qurban bayramı"],
+      "12-18": ["Qədir-Xum bayramı"]
+    };
+
+    const HIJRI_MONTH_MAP = {
+      "məhərrəm": 1, "səfər": 2, "rəbiüləvvəl": 3, "rəbiülaxır": 4,
+      "cəmadiyüləvvəl": 5, "cəmadiyülaxır": 6, "cəmadiyüs-sani": 6,
+      "rəcəb": 7, "şaban": 8, "ramazan": 9, "şəvval": 10, "zilqədə": 11, "zilhiccə": 12
+    };
+
     const app = initializeApp({
       apiKey: FIREBASE_API_KEY,
       authDomain: "resulullah-klub.firebaseapp.com",
@@ -284,6 +335,7 @@
 
     let currentUser = null;
     let remoteSchedule = { baku: {}, sumqayit: {} };
+    let externalSpecialDays = null;
     let scheduleCache = null;
     let scheduleCacheKey = "";
     let isRendering = false;
@@ -330,6 +382,38 @@
       return m ? Number(m[1]) * 60 + Number(m[2]) : null;
     };
 
+    function parseHijriMd(hijriText) {
+      if (!hijriText || typeof hijriText !== "string") return "";
+      const parts = hijriText.trim().split(/\s+/);
+      const day = Number(parts[0]);
+      if (!Number.isFinite(day) || day < 1 || day > 30) return "";
+      const monthName = parts.slice(1, -1).join(" ").toLowerCase();
+      const month = HIJRI_MONTH_MAP[monthName];
+      if (!month) return "";
+      return `${pad2(month)}-${pad2(day)}`;
+    }
+
+    function renderOccasionLine(now, hijriText) {
+      const el = document.getElementById("occasionLine");
+      if (!el) return;
+      const mmdd = getMonthDayKey(now);
+      const hMd = parseHijriMd(hijriText);
+      const items = [
+        ...(hMd ? (HIJRI_EVENTS_BY_MD[hMd] || []).map(t => `🌙 ${t}`) : []),
+        ...(hMd && Array.isArray(externalSpecialDays?.hijri?.[hMd]) ? externalSpecialDays.hijri[hMd].map(t => `🌙 ${t}`) : []),
+        ...(EVENTS_BY_MMDD[mmdd] || []).map(t => `📅 ${t}`),
+        ...(Array.isArray(externalSpecialDays?.gregorian?.[mmdd]) ? externalSpecialDays.gregorian[mmdd].map(t => `📅 ${t}`) : [])
+      ];
+      const unique = [...new Set(items)];
+      if (!unique.length) {
+        el.textContent = "";
+        el.classList.add("hidden");
+        return;
+      }
+      el.textContent = unique.join(" • ");
+      el.classList.remove("hidden");
+    }
+
     function dismissAnnouncementBanner() {
       const banner = document.getElementById("announcementBanner");
       if (banner) banner.classList.add("hidden");
@@ -344,19 +428,12 @@
 
       try {
         let perm = Notification.permission;
-        if (perm === "default") {
-          perm = await Notification.requestPermission();
-        }
+        if (perm === "default") perm = await Notification.requestPermission();
         if (perm === "granted") {
-          new Notification(item.title || "Əlamətdar gün / Elan", {
-            body: item.body || "",
-            tag: stamp
-          });
+          new Notification(item.title || "Əlamətdar gün / Elan", { body: item.body || "", tag: stamp });
           safeSet(LAST_ANN_KEY, stamp);
         }
-      } catch {
-        // Bildiriş icazəsi və ya mühiti dəstəklənmədikdə səssiz keç
-      }
+      } catch {}
     }
 
     async function checkAnnouncements(now) {
@@ -391,11 +468,8 @@
           banner.classList.toggle("urgent", Boolean(match.urgent));
           banner.classList.remove("hidden");
         }
-
         await maybeNotifyAnnouncement(match, todayIso);
-      } catch {
-        // announcements.json yoxdursa və ya əlçatan deyilsə səssiz keç
-      }
+      } catch {}
     }
 
     function extractTimings(entry) {
@@ -517,9 +591,7 @@
           scheduleCacheKey = cacheKey;
           return scheduleCache;
         }
-      } catch {
-        // Fallback to Firebase/local cache
-      }
+      } catch {}
 
       const regMap = remoteSchedule[regKey] || {};
       const entry = regMap[iso] || regMap[mmdd] || null;
@@ -534,7 +606,6 @@
         scheduleCacheKey = cacheKey;
         return scheduleCache;
       }
-
       return null;
     }
 
@@ -552,6 +623,7 @@
         const hijriPart = resolved?.hijri ? ` • ${resolved.hijri}` : "";
 
         document.getElementById("currentDateLine").textContent = `${formatDotDate(now)} (${weekday})${hijriPart}`;
+        renderOccasionLine(now, resolved?.hijri || "");
         document.getElementById("clockDisplay").textContent = `Saat: ${currentHM}:${pad2(now.getSeconds())}`;
         document.getElementById("regionDisplay").textContent = REGION_LABELS[selectedRegion];
 
@@ -652,6 +724,15 @@
       scheduleCache = null;
       scheduleCacheKey = "";
       lastAnnCheckIso = "";
+      try {
+        const schedRes = await fetch("./data/schedule.json?_t=" + Date.now(), { cache: "no-store" });
+        if (schedRes.ok) {
+          const schedJson = await schedRes.json();
+          if (schedJson?.specialDays && typeof schedJson.specialDays === "object") {
+            externalSpecialDays = schedJson.specialDays;
+          }
+        }
+      } catch {}
       try {
         const res = await fetch(`${DB_URL}/${SCHEDULE_PATH}.json?_t=${Date.now()}`, { cache: "no-store" });
         if (res.ok) {
