@@ -6,6 +6,11 @@ const REGION_MAP = {
   "sumqayit": "sumqayit"
 };
 
+const REGION_LABELS = {
+  baku: "Bakı",
+  sumqayit: "Sumqayıt"
+};
+
 let cachedSchedule = null;
 let pendingRequest = null;
 let lastFailedAt = 0;
@@ -104,8 +109,8 @@ async function fetchScheduleOnce() {
         const json = await res.json();
         const root = extractScheduleRoot(json);
         if (root) {
-          cachedSchedule = root;
-          return root;
+          cachedSchedule = { ...root, sourceUrl: url };
+          return cachedSchedule;
         }
       } catch (_) {
         // Növbəti ehtiyat yola keç
@@ -152,5 +157,18 @@ export async function loadQmiPrayerTimes(region, dateInput) {
   }
 
   if (!rawEntry) return null;
-  return applyOffsetsIfNeeded(rawEntry, regionEntry, payload.offsetMode);
+
+  const timings = applyOffsetsIfNeeded(rawEntry, regionEntry, payload.offsetMode);
+  const label = regionEntry?.label || REGION_LABELS[regionKey] || regionKey;
+  const hijri = timings?.hijri || rawEntry?.hijri || "";
+
+  return {
+    ok: true,
+    region: regionKey,
+    label,
+    hijri,
+    timings,
+    source: "data/schedule.json",
+    ...timings
+  };
 }
