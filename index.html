@@ -226,8 +226,29 @@
     .bottom-nav a.active { color: var(--accent); font-weight: 700; }
     .hidden { display: none !important; }
     @media (min-width: 900px) {
+      body { padding: 20px 28px 96px; }
+      .container { max-width: min(96vw, 1380px); gap: 16px; }
       .fullscreen-btn { display: inline-flex; }
-      .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+      .site-footer {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr minmax(220px, auto);
+        align-items: center;
+        gap: 16px;
+        text-align: left;
+      }
+      .footer-row + .footer-row {
+        border-top: none;
+        border-left: 1px solid rgba(235, 208, 162, 0.14);
+        padding-left: 16px;
+      }
+      .footer-copy { text-align: right; padding-top: 7px; }
+      .bottom-nav {
+        max-width: min(96vw, 1380px);
+        left: 50%;
+        transform: translateX(-50%);
+        border-radius: 16px 16px 0 0;
+      }
     }
     @media (max-width: 560px) {
       .cal-strip { grid-template-columns: 1fr; }
