@@ -125,7 +125,7 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <button type="button" class="btn-pill" onclick="reloadScheduleFromDb()">🔄 Bazadan yenilə</button>
-          <button type="button" class="btn-pill" id="toggleAsrIshaBtn" onclick="toggleAsrIsha()">Əsr və İşa: Aktiv (Söndür)</button>
+          <button type="button" class="btn-pill" id="toggleAsrIshaBtn" onclick="toggleAsrIsha()">Əsr və İşa: Görünür</button>
         </div>
       </div>
       <div class="prayer-grid" id="prayerGrid"></div>
@@ -402,7 +402,7 @@
         const qmiTimes = extractTimings(qmi);
         if (qmiTimes) {
           scheduleCache = {
-            label: qmi.label || REGION_LABELS[regKey],
+            label: REGION_LABELS[regKey],
             hijri: qmi.hijri || "",
             times: qmiTimes,
             source: `QMİ (${qmi.source || "data/schedule.json"})`
@@ -414,7 +414,7 @@
         // Fallback to Firebase/local cache
       }
 
-      const regMap = remoteSchedule[regKey] || remoteSchedule.baku || {};
+      const regMap = remoteSchedule[regKey] || {};
       const entry = regMap[iso] || regMap[mmdd] || null;
       const localTimes = extractTimings(entry);
       if (localTimes) {
@@ -444,14 +444,14 @@
 
         document.getElementById("currentDateLine").textContent = `${formatDotDate(now)} (${weekday})${hijriPart}`;
         document.getElementById("clockDisplay").textContent = `Saat: ${currentHM}:${pad2(now.getSeconds())}`;
-        document.getElementById("regionDisplay").textContent = resolved?.label || REGION_LABELS[selectedRegion];
+        document.getElementById("regionDisplay").textContent = REGION_LABELS[selectedRegion];
 
         document.querySelectorAll(".btn-pill[data-region]").forEach(btn => {
           btn.classList.toggle("active", btn.dataset.region === selectedRegion);
         });
 
         const asrIshaBtn = document.getElementById("toggleAsrIshaBtn");
-        asrIshaBtn.textContent = hideAsrIsha ? "Əsr və İşa: Söndürülüb (Yandır)" : "Əsr və İşa: Aktiv (Söndür)";
+        asrIshaBtn.textContent = hideAsrIsha ? "Əsr və İşa: Gizlədilib" : "Əsr və İşa: Görünür";
         asrIshaBtn.classList.toggle("off", hideAsrIsha);
 
         document.getElementById("syncSourceNote").textContent = resolved
@@ -524,6 +524,7 @@
 
     function selectRegion(regKey) {
       selectedRegion = normalizeRegion(regKey);
+      scheduleCache = null;
       scheduleCacheKey = "";
       safeSet(REGION_PREF_KEY, selectedRegion);
       const regSelect = document.getElementById("editRegionSelect");
@@ -539,6 +540,7 @@
     }
 
     async function reloadScheduleFromDb() {
+      scheduleCache = null;
       scheduleCacheKey = "";
       try {
         const res = await fetch(`${DB_URL}/${SCHEDULE_PATH}.json?_t=${Date.now()}`, { cache: "no-store" });
@@ -575,6 +577,7 @@
           showAdminErrMsg(`Bazaya yazma xətası [${res.status}].`);
           return false;
         }
+        scheduleCache = null;
         scheduleCacheKey = "";
         await reloadScheduleFromDb();
         return true;
