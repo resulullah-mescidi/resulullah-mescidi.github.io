@@ -291,7 +291,7 @@
 
   <script>
     const FIREBASE_API_KEY = "AIzaSyALW0hM-ObvvcWdfTELDHusDWwbjX9t5bA";
-    const DB_URL = "https://resulullah-mescidi-default-rtdb.firebaseio.com";
+    const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
     const QUICK_ADMIN_EMAIL = "rasulullah2014@gmail.com";
     const STORAGE_AUTH_KEY = "resulullah_mescidi_auth_session_v1";
     const TECVID_EXAMS_PATH = "tecvidExams";
@@ -453,6 +453,18 @@
       return null;
     }
 
+    function forceReauthPrompt(message) {
+      clearAdminSession();
+      document.getElementById("adminPanelCard").classList.add("hidden");
+      document.getElementById("adminAuthCard").classList.remove("hidden");
+      document.getElementById("adminToggleBtn").textContent = "🔒 İdarəçi";
+      const errEl = document.getElementById("adminAuthErr");
+      if (errEl) {
+        errEl.textContent = message || "Sessiya bitdi və ya layihə açarı uyğun gəlmir. Yenidən daxil olun.";
+        errEl.classList.remove("hidden");
+      }
+    }
+
     async function signInTecvidAdmin() {
       const email = (document.getElementById("adminEmailInput").value || QUICK_ADMIN_EMAIL).trim().toLowerCase();
       const password = document.getElementById("adminPasswordInput").value || "";
@@ -546,11 +558,16 @@
       const token = await refreshAdminTokenIfNeeded();
       if (token) {
         try {
-          await fetch(`${DB_URL}/${TECVID_CONFIG_PATH}/customQuestions.json?auth=${encodeURIComponent(token)}`, {
+          const res = await fetch(`${DB_URL}/${TECVID_CONFIG_PATH}/customQuestions.json?auth=${encodeURIComponent(token)}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(custom)
           });
+          if (res.status === 401 || res.status === 403) {
+            forceReauthPrompt("Sessiya bitdi və ya layihə açarı uyğun gəlmir. Yenidən daxil olun.");
+            return;
+          }
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
           status.innerHTML = `<span class="ok">✓ Sual əlavə edildi və RTDB-də saxlanıldı (cəmi əlavə: ${custom.length}).</span>`;
         } catch {
           status.innerHTML = `<span class="ok">✓ Sual lokalda saxlanıldı (RTDB sinxronunu yoxlayın).</span>`;
@@ -567,6 +584,10 @@
       if (token) {
         try {
           const res = await fetch(`${DB_URL}/${TECVID_EXAMS_PATH}.json?auth=${encodeURIComponent(token)}`, { cache: "no-store" });
+          if (res.status === 401 || res.status === 403) {
+            forceReauthPrompt("Sessiya bitdi və ya layihə açarı uyğun gəlmir. Yenidən daxil olun.");
+            return;
+          }
           if (res.ok) {
             const data = await res.json();
             if (data && typeof data === "object") {
@@ -625,7 +646,11 @@
       const token = await refreshAdminTokenIfNeeded();
       if (token) {
         try {
-          await fetch(`${DB_URL}/${TECVID_EXAMS_PATH}/${encodeURIComponent(key)}.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" });
+          const res = await fetch(`${DB_URL}/${TECVID_EXAMS_PATH}/${encodeURIComponent(key)}.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" });
+          if (res.status === 401 || res.status === 403) {
+            forceReauthPrompt("Sessiya bitdi və ya layihə açarı uyğun gəlmir. Yenidən daxil olun.");
+            return;
+          }
         } catch {}
       }
       const subs = readJson(STORAGE_KEYS.submissions, []).filter(s => sanitizeKey(s.id) !== key);
@@ -638,7 +663,11 @@
       const token = await refreshAdminTokenIfNeeded();
       if (token) {
         try {
-          await fetch(`${DB_URL}/${TECVID_EXAMS_PATH}.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" });
+          const res = await fetch(`${DB_URL}/${TECVID_EXAMS_PATH}.json?auth=${encodeURIComponent(token)}`, { method: "DELETE" });
+          if (res.status === 401 || res.status === 403) {
+            forceReauthPrompt("Sessiya bitdi və ya layihə açarı uyğun gəlmir. Yenidən daxil olun.");
+            return;
+          }
         } catch {}
       }
       writeJson(STORAGE_KEYS.submissions, []);
@@ -706,11 +735,15 @@
         const key = sanitizeKey(`${normName(record.student)}_${record.id}`);
         const token = await refreshAdminTokenIfNeeded();
         if (token) {
-          await fetch(`${DB_URL}/${TECVID_EXAMS_PATH}/${encodeURIComponent(key)}.json?auth=${encodeURIComponent(token)}`, {
+          const res = await fetch(`${DB_URL}/${TECVID_EXAMS_PATH}/${encodeURIComponent(key)}.json?auth=${encodeURIComponent(token)}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(record)
           });
+          if (res.status === 401 || res.status === 403) {
+            forceReauthPrompt("Sessiya bitdi və ya layihə açarı uyğun gəlmir. Yenidən daxil olun.");
+            return;
+          }
         }
         const subs = readJson(STORAGE_KEYS.submissions, []);
         subs.unshift(record);
