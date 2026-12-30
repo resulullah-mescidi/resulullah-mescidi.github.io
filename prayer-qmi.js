@@ -34,9 +34,51 @@ function toBakuIsoDate(dateInput) {
 
 function extractScheduleRoot(json) {
   if (!json || typeof json !== "object") return null;
+
+  const offsetMode = json.offsetMode || "raw";
   const candidate = json.regions && typeof json.regions === "object" ? json.regions : json;
-  if (candidate.baku || candidate.sumqayit) return candidate;
-  return null;
+
+  if (!candidate.baku && !candidate.sumqayit) return null;
+
+  return {
+    offsetMode,
+    regions: candidate
+  };
+}
+
+function resolveRegionDaysBucket(regionEntry) {
+  if (!regionEntry || typeof regionEntry !== "object") return null;
+  if (regionEntry.days && typeof regionEntry.days === "object") {
+    return regionEntry.days;
+  }
+  return regionEntry;
+}
+
+function shiftHhMm(timeStr, deltaMinutes) {
+  if (typeof timeStr !== "string" || !/^\d{2}:\d{2}$/.test(timeStr) || !deltaMinutes) {
+    return timeStr;
+  }
+  const [hh, mm] = timeStr.split(":").map(Number);
+  const total = (((hh * 60 + mm + deltaMinutes) % 1440) + 1440) % 1440;
+  const nh = String(Math.floor(total / 60)).padStart(2, "0");
+  const nm = String(total % 60).padStart(2, "0");
+  return `${nh}:${nm}`;
+}
+
+function applyOffsetsIfNeeded(entry, regionEntry, offsetMode) {
+  if (!entry || typeof entry !== "object") return entry;
+  if (offsetMode === "prebaked") return entry;
+
+  const offsets = regionEntry?.offsets;
+  if (!offsets || typeof offsets !== "object") return entry;
+
+  const result = { ...entry };
+  for (const [key, delta] of Object.entries(offsets)) {
+    if (typeof delta === "number" && delta !== 0 && typeof result[key] === "string") {
+      result[key] = shiftHhMm(result[key], delta);
+    }
+  }
+  return result;
 }
 
 async function fetchScheduleOnce() {
@@ -81,23 +123,34 @@ async function fetchScheduleOnce() {
 }
 
 export async function loadQmiPrayerTimes(region, dateInput) {
-  const data = await fetchScheduleOnce();
-  if (!data) return null;
+  const payload = await fetchScheduleOnce();
+  if (!payload) return null;
 
   const regionKey = normalizeRegion(region);
-  const bucket = data[regionKey];
+  const regionEntry = payload.regions[regionKey];
+  const bucket = resolveRegionDaysBucket(regionEntry);
   if (!bucket || typeof bucket !== "object") return null;
 
   const isoDate = toBakuIsoDate(dateInput);
-  if (bucket[isoDate]) return bucket[isoDate];
+  let rawEntry = bucket[isoDate];
 
-  const [y, m, d] = isoDate.split("-");
-  const altKeys = [`${d}.${m}.${y}`, `${d}/${m}/${y}`, `${isoDate}T00:00:00`];
-  for (const key of altKeys) {
-    if (bucket[key]) return bucket[key];
+  if (!rawEntry) {
+    const [y, m, d] = isoDate.split("-");
+    const altKeys = [`${d}.${m}.${y}`, `${d}/${m}/${y}`, `${isoDate}T00:00:00`];
+    for (const key of altKeys) {
+      if (bucket[key]) {
+        rawEntry = bucket[key];
+        break;
+      }
+    }
   }
 
-  const mmdd = isoDate.slice(5);
-  const fallbackKey = Object.keys(bucket).find((k) => k.endsWith("-" + mmdd));
-  return fallbackKey ? bucket[fallbackKey] : null;
+  if (!rawEntry) {
+    const mmdd = isoDate.slice(5);
+    const fallbackKey = Object.keys(bucket).find((k) => k.endsWith("-" + mmdd));
+    rawEntry = fallbackKey ? bucket[fallbackKey] : null;
+  }
+
+  if (!rawEntry) return null;
+  return applyOffsetsIfNeeded(rawEntry, regionEntry, payload.offsetMode);
 }
