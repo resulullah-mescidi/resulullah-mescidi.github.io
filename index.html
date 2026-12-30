@@ -187,17 +187,17 @@
     }
     .site-footer {
       text-align: left;
-      padding: 16px 18px;
-      border-radius: 18px;
+      padding: 12px 14px;
+      border-radius: 16px;
     }
     .footer-row {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
       margin: 0;
-      padding: 9px 0;
-      font-size: 0.94rem;
-      line-height: 1.5;
+      padding: 7px 0;
+      font-size: 0.9rem;
+      line-height: 1.42;
       color: var(--text);
       overflow-wrap: anywhere;
     }
@@ -206,16 +206,22 @@
     }
     .footer-label {
       color: var(--gold-soft);
-      font-size: 0.76rem;
+      font-size: 0.72rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.6px;
     }
+    .footer-addr {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      align-items: center;
+    }
     .footer-copy {
       text-align: center;
       color: var(--muted);
-      font-size: 0.82rem;
-      padding-top: 10px;
+      font-size: 0.78rem;
+      padding-top: 8px;
     }
     .nowrap {
       white-space: nowrap;
@@ -260,6 +266,17 @@
       .cal-strip { grid-template-columns: 1fr; }
       .section-pills { gap: 7px; }
       .sec-pill { flex: 1 1 calc(50% - 7px); justify-content: center; padding: 10px 10px; font-size: 0.86rem; }
+      .footer-row {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 4px 10px;
+      }
+      .footer-copy {
+        justify-content: center;
+        text-align: center;
+      }
       .nowrap { white-space: normal; }
     }
   </style>
@@ -358,7 +375,11 @@
     <footer class="glass site-footer" aria-label="Sayt məlumatları">
       <div class="footer-row">
         <span class="footer-label">Ünvan</span>
-        <span>Abşeron rayonu, Güzdək qəsəbəsi · Rəsulullah Məscidi</span>
+        <span class="footer-addr">
+          <span>Abşeron r., Güzdək qəs.</span>
+          <span aria-hidden="true">·</span>
+          <span>Rəsulullah Məscidi</span>
+        </span>
       </div>
       <div class="footer-row">
         <span class="footer-label">Sayt tərtibatçısı</span>
