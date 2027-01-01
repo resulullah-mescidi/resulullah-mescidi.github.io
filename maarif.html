@@ -10,6 +10,17 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#1b140f" />
+  <script>
+    (() => {
+      try {
+        const s = parseFloat(localStorage.getItem("resulullah_font_scale_v1") || "1");
+        if (Number.isFinite(s) && s >= 0.85 && s <= 1.45) {
+          document.documentElement.style.setProperty("--font-scale", String(s));
+          document.documentElement.style.fontSize = `${Math.round(s * 100)}%`;
+        }
+      } catch {}
+    })();
+  </script>
   <style>
     :root {
       --bg: #110d0a;
@@ -1834,6 +1845,7 @@
     }
     initApp();
   </script>
+  <script src="./font-size.js" defer></script>
   <script src="./sw-register.js"></script>
 </body>
 </html>
