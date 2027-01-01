@@ -9,6 +9,17 @@
   <title>12 Aylıq Təqvim</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#081510" />
+  <script>
+    (() => {
+      try {
+        const s = parseFloat(localStorage.getItem("resulullah_font_scale_v1") || "1");
+        if (Number.isFinite(s) && s >= 0.85 && s <= 1.45) {
+          document.documentElement.style.setProperty("--font-scale", String(s));
+          document.documentElement.style.fontSize = `${Math.round(s * 100)}%`;
+        }
+      } catch {}
+    })();
+  </script>
   <style>
     :root {
       --bg: #081510;
@@ -21,6 +32,7 @@
       --muted: #a6bdb2;
       --ok: #7ee0b3;
       --warn: #ffd875;
+      --font-scale: 1;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -29,7 +41,7 @@
       color: var(--text);
       min-height: 100vh;
       padding: 20px 14px 52px;
-      font-size: 16px;
+      font-size: calc(16px * var(--font-scale));
       line-height: 1.5;
     }
     .container { width: 100%; max-width: 1120px; margin: 0 auto; }
@@ -395,6 +407,7 @@
 
     renderCalendar();
   </script>
+  <script src="./font-size.js" defer></script>
   <script src="./sw-register.js"></script>
 </body>
 </html>
