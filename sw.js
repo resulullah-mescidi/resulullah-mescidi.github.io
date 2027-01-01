@@ -1,11 +1,14 @@
-const CACHE_NAME = "resulullah-v2026-12-30-2";
+const CACHE_NAME = "resulullah-v2027-01-01-1";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./namaz-teqvim.html",
   "./teqvim.html",
   "./maarif.html",
+  "./elanlar.html",
+  "./offline.html",
   "./prayer-qmi.js",
+  "./font-size.js",
   "./sw-register.js",
   "./manifest.json",
   "./data/schedule.json",
@@ -20,7 +23,7 @@ self.addEventListener("install", (event) => {
           const req = new Request(asset, { cache: "no-store" });
           const res = await fetch(req);
           if (res.ok) {
-            await cache.put(req, res);
+            await cache.put(asset, res);
           }
         } catch {
           // Çatmayan fayl quraşdırmanı dayandırmasın
@@ -46,9 +49,10 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  const isHtml = req.mode === "navigate" || url.pathname.endsWith(".html");
   const isDynamic =
     url.pathname.endsWith(".json") ||
-    url.pathname.endsWith(".html") ||
+    isHtml ||
     url.pathname.endsWith(".js");
 
   if (isDynamic) {
@@ -63,7 +67,15 @@ self.addEventListener("fetch", (event) => {
         })
         .catch(async () => {
           const cache = await caches.open(CACHE_NAME);
-          return (await cache.match(req)) || (await cache.match(url.pathname));
+          const cached =
+            (await cache.match(req)) ||
+            (await cache.match(url.pathname)) ||
+            (await cache.match(new URL(url.pathname, self.location.origin).pathname));
+          if (cached) return cached;
+          if (isHtml) {
+            return (await cache.match("./offline.html")) || Response.error();
+          }
+          return Response.error();
         })
     );
     return;
